@@ -157,6 +157,8 @@ public class Bootstrap {
         );
         DownloadImage downloadImage = new DownloadImage(imageProvider);
         VideoProvider videoProvider = jdbcConfiguration.videos();
+        UploadVideoOfJewel uploadVideoOfJewel = new UploadVideoOfJewel(jewelProvider, videoProvider);
+        RemoveVideoFromJewel removeVideoFromJewel = new RemoveVideoFromJewel(jewelProvider, videoProvider);
         CollectionProvider collectionProvider = jdbcConfiguration.collections();
         DownloadVideoRange downloadVideoRange = new DownloadVideoRange(videoProvider);
         CreateCollection createCollection = new CreateCollection(collectionProvider);
@@ -1042,6 +1044,8 @@ public class Bootstrap {
                 "/jewels/{id}/row",
                 new GetAdminJewelRowHandler(readJewel)
             );
+            javalinConfig.routes.post("/jewels/{id}/video", new UploadVideoOfJewelHandler(uploadVideoOfJewel));
+            javalinConfig.routes.delete("/jewels/{id}/video", new DeleteVideoOfJewelHandler(removeVideoFromJewel));
             javalinConfig.routes.post(
                 "/jewels/{id}/images",
                 new AddImagesToJewelHandler(addImagesToJewel)

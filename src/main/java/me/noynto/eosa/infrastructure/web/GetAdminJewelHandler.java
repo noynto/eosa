@@ -34,6 +34,8 @@ public record GetAdminJewelHandler(ReadJewel readJewel) implements Handler {
                     ? jewel.getPublishedAt().atZone(BusinessTime.ZONE).toLocalDate().toString() : "");
             model.put("hasImages", !jewel.getImageIds().isEmpty());
             model.put("images", jewel.getImageIds().stream().map(id -> Map.of("id", id.value())).toList());
+            model.put("hasVideo", jewel.getVideoId() != null);
+            model.put("videoId", jewel.getVideoId() != null ? jewel.getVideoId().value() : "");
             ctx.render("admin/jewel.mustache", model);
         } catch (RuntimeException e) {
             ctx.status(404);

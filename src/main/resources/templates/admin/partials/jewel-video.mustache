@@ -1,0 +1,32 @@
+<section class="bg-bg border border-bg-border rounded-xl p-5 mt-4">
+    <div class="flex items-center justify-between gap-3 mb-1">
+        <h2 class="text-sm font-medium">Vidéo</h2>
+        <span id="toast-video" class="text-xs text-right" aria-live="polite"></span>
+    </div>
+    <p class="text-xs text-muted mb-4">Montrée en premier sur la fiche et dans le catalogue. MP4 en H.264, 8 Mo au plus, sans son ; courte et légère de préférence. La première image du bijou sert d'affiche.</p>
+
+    {{#hasVideo}}
+    <video src="/videos/{{videoId}}" controls muted playsinline preload="metadata" class="w-full max-w-xs rounded-lg bg-bg-soft mb-3"></video>
+    <button type="button"
+            hx-delete="/jewels/{{jewelId}}/video"
+            hx-confirm="Supprimer définitivement cette vidéo ?"
+            hx-target="#toast-video" hx-swap="innerHTML"
+            class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center rounded-lg text-sm text-error hover:border-error transition-colors mb-4">
+        Supprimer la vidéo
+    </button>
+    {{/hasVideo}}
+
+    <form hx-post="/jewels/{{jewelId}}/video"
+          hx-target="#toast-video" hx-swap="innerHTML"
+          hx-encoding="multipart/form-data"
+          hx-disabled-elt="find button"
+          class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-col gap-1.5 grow min-w-0">
+            <label for="jewel-video" class="text-xs text-secondary">{{#hasVideo}}Remplacer la vidéo{{/hasVideo}}{{^hasVideo}}Ajouter une vidéo{{/hasVideo}}</label>
+            <input id="jewel-video" type="file" name="video" accept="video/mp4" required class="text-xs text-secondary w-full min-h-11 md:min-h-9">
+        </div>
+        <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors shrink-0">
+            Envoyer
+        </button>
+    </form>
+</section>

@@ -20,6 +20,8 @@ public record GetJewelCardHandler(ReadJewel readJewel) implements Handler {
             model.put("jewelId", jewel.getId().value());
             model.put("hasImage", hasImage);
             model.put("mainImageId", hasImage ? jewel.getImageIds().getFirst().value() : "");
+            model.put("hasVideo", jewel.getVideoId() != null);
+            model.put("videoId", jewel.getVideoId() != null ? jewel.getVideoId().value() : "");
             model.put("name", jewel.getName());
             model.put("price", PriceFormat.price(jewel.getPrice()));
             model.put("hasTagline", hasTagline);

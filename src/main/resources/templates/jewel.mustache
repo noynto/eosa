@@ -8,35 +8,56 @@
 
     <div class="min-w-0 flex flex-col-reverse md:flex-row gap-3.5">
         <div class="flex md:flex-col gap-2.5 overflow-x-auto md:overflow-visible">
-            {{^hasImages}}
+            {{^hasMedia}}
                 <div class="w-16 h-16 bg-bg-soft rounded-xl border-2 border-primary relative overflow-hidden flex-shrink-0">
                     <svg viewBox="0 0 64 64" class="w-full h-full">
                         <circle cx="32" cy="32" r="20" fill="#B8A88E" opacity="0.4"/>
                     </svg>
                 </div>
-            {{/hasImages}}
+            {{/hasMedia}}
+            {{#hasVideo}}
+                <button type="button" data-thumb="video" aria-label="Voir la vidéo" aria-pressed="true" class="{{videoThumbClass}}">
+                    {{#hasImages}}<img src="/images/{{mainImageId}}" class="w-full h-full object-cover" alt="">{{/hasImages}}
+                    <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                        <span class="w-7 h-7 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </span>
+                    </span>
+                </button>
+            {{/hasVideo}}
             {{#images}}
-                <div class="{{thumbClass}}"
-                     onclick="document.getElementById('main-image').src='/images/{{id}}'">
-                    <img src="/images/{{id}}" class="w-full h-full object-cover" alt="{{name}}">
-                </div>
+                <button type="button" data-thumb="/images/{{id}}" aria-label="Voir la photo {{position}}" class="{{thumbClass}}">
+                    <img src="/images/{{id}}" class="w-full h-full object-cover" alt="">
+                </button>
             {{/images}}
         </div>
 
         <div class="flex-1 bg-bg-soft aspect-square rounded-3xl relative overflow-hidden">
+            {{#hasVideo}}
+                <div id="main-video" data-video-box class="absolute inset-0">
+                    <video muted loop playsinline preload="none" {{#hasImages}}poster="/images/{{mainImageId}}"{{/hasImages}}
+                           aria-label="{{name}} en vidéo" class="w-full h-full object-cover">
+                        <source src="/videos/{{videoId}}" type="video/mp4">
+                    </video>
+                    <button type="button" data-video-toggle data-name="{{name}}" aria-label="Lire la vidéo {{name}}"
+                            class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors">
+                        {{> partials/video-toggle-icons}}
+                    </button>
+                </div>
+            {{/hasVideo}}
             {{#hasImages}}
-                <img id="main-image" src="/images/{{mainImageId}}" class="w-full h-full object-cover cursor-zoom-in" alt="{{name}}">
+                <img id="main-image" src="/images/{{mainImageId}}" class="w-full h-full object-cover cursor-zoom-in{{#hasVideo}} hidden{{/hasVideo}}" alt="{{name}}">
             {{/hasImages}}
-            {{^hasImages}}
+            {{^hasMedia}}
                 <svg viewBox="0 0 400 400" class="w-full h-full">
                     <ellipse cx="200" cy="280" rx="120" ry="16" fill="#775546" opacity="0.2"/>
                     <circle cx="200" cy="180" r="80" fill="#B8A88E" opacity="0.3"/>
                 </svg>
-            {{/hasImages}}
+            {{/hasMedia}}
             {{#hasImages}}
             <!-- Agrandit l'image affichée ; sans photo, il n'y a rien à agrandir. -->
             <button type="button" id="zoom-open" aria-haspopup="dialog"
-                    class="absolute bottom-4 right-4 bg-bg px-3.5 min-h-11 rounded-full text-xs text-primary inline-flex items-center gap-1.5 hover:bg-bg-soft transition-colors">
+                    class="absolute bottom-4 right-4 bg-bg px-3.5 min-h-11 rounded-full text-xs text-primary inline-flex items-center gap-1.5 hover:bg-bg-soft transition-colors{{#hasVideo}} hidden{{/hasVideo}}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#601414" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M11 8v6M8 11h6"/></svg>
                 Zoom
             </button>
@@ -125,6 +146,34 @@
     })();
 </script>
 {{/hasImages}}
+
+{{#hasMedia}}
+<script>
+    // Galerie : la vignette choisie affiche sa photo, ou la vidéo (qui se met en pause dès qu'elle est masquée).
+    (function () {
+        var thumbs = document.querySelectorAll('[data-thumb]');
+        var video = document.getElementById('main-video');
+        var image = document.getElementById('main-image');
+        var zoom = document.getElementById('zoom-open');
+        thumbs.forEach(function (thumb) {
+            thumb.addEventListener('click', function () {
+                var showVideo = thumb.dataset.thumb === 'video';
+                if (video) video.classList.toggle('hidden', !showVideo);
+                if (image) {
+                    image.classList.toggle('hidden', showVideo);
+                    if (!showVideo) image.src = thumb.dataset.thumb;
+                }
+                if (zoom) zoom.classList.toggle('hidden', showVideo);
+                thumbs.forEach(function (other) {
+                    other.classList.toggle('border-2', other === thumb);
+                    other.classList.toggle('border-primary', other === thumb);
+                    other.setAttribute('aria-pressed', other === thumb);
+                });
+            });
+        });
+    })();
+</script>
+{{/hasMedia}}
 
 <section class="px-5 md:px-8 py-10 border-t border-bg-border">
     <h2 class="font-serif text-2xl font-normal mb-5">Détails</h2>

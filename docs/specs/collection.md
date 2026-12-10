@@ -32,7 +32,7 @@ Une collection regroupe des bijoux et porte une **vidéo** qui s'affiche en têt
 2. `hero.webp` est un fichier statique de `src/main/resources/public` ; il reste le repli (décision 1).
 3. Un cas d'usage n'en injecte pas un autre (README) : « publier une collection » modifie la collection et ses bijoux **dans un seul cas d'usage**, qui injecte les deux providers.
 4. La page d'accueil ne charge que ce qui la concerne : le hero est un cas d'usage de lecture appelé par `GetIndexHandler`, ou un fragment htmx si l'on veut garder le handler à un seul cas d'usage.
-5. Le disque de PostgreSQL en production est de 1 Gi : à 8 Mo par vidéo, quelques collections par an restent négligeables, mais l'archivage doit permettre de **supprimer la vidéo** d'une collection archivée.
+5. Le disque de PostgreSQL en production est de 5 Gi (1 Gi avant les [vidéos des bijoux](jewel-video.md)) : à 8 Mo par vidéo, quelques collections par an restent négligeables, mais l'archivage doit permettre de **supprimer la vidéo** d'une collection archivée.
 
 ## Vocabulaire
 
