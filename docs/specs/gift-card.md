@@ -12,14 +12,14 @@ Les deux sujets dont elle dépendait existent : les **commandes** sont enregistr
 
 | # | Sujet | Décision |
 |---|---|---|
-| 1 | Où l'utiliser | **Boutique en ligne seulement** : un code saisi au panier, déduit du paiement. Pas d'usage pour les ateliers (ils se règlent sur place, sans paiement en ligne). |
-| 2 | Montant | **Montants proposés et montant libre** : des boutons (25, 50, 100 €) et un champ libre entre un minimum et un maximum. |
+| 1 | Où l'utiliser | **Boutique en ligne et ateliers**, avec un seul solde quel que soit le montant choisi (décision du 10 décembre 2026, qui remplace « boutique seulement »). En ligne : un code saisi au panier, déduit du paiement. À un atelier : réglé sur place, l'administration débite la carte (décision 17). |
+| 2 | Montant | **Montants proposés et montant libre** : des boutons (25, 50, 100 €), les tarifs des ateliers (bracelet 23 €, collier 33 €) et un champ libre entre un minimum et un maximum. |
 | 3 | Solde | **Utilisable en plusieurs fois** : une carte de 50 € dont on dépense 30 € garde 20 €. |
 | 4 | Remise | **Par e-mail à la personne qui achète**, avec le code et le lien d'une page imprimable. Pas de destinataire dans le site : ni son nom, ni son e-mail, ni petit mot, ni envoi à une date choisie. Pas de carte physique. |
 | 5 | Carte au porteur | Celle ou celui qui a le code peut l'utiliser. Le code perdu ou transmis par erreur est de la responsabilité de la personne qui l'a reçu (à écrire dans les CGV). |
 | 6 | Validité (proposée) | **1 an** après l'achat, indiquée sur la carte et dans les CGV. À confirmer. |
 | 7 | Bornes du montant libre (proposées) | De **10 à 200 €**. À confirmer. |
-| 8 | Hors périmètre | Carte physique, destinataire et petit mot, envoi à date choisie, achat d'une carte avec une carte, usage pour les ateliers, remboursement en argent, transfert de solde entre cartes, rappel d'expiration (la seule adresse connue est celle de l'acheteuse), plusieurs cartes sur une même commande. |
+| 8 | Hors périmètre | Carte physique, destinataire et petit mot, envoi à date choisie, achat d'une carte avec une carte, réservation d'une place d'atelier avec la carte, remboursement en argent, transfert de solde entre cartes, rappel d'expiration (la seule adresse connue est celle de l'acheteuse), plusieurs cartes sur une même commande. |
 | 9 | Confirmation du paiement | **Pas de webhook Stripe**, comme pour les commandes. La carte est activée au retour de la personne sur le site (le site interroge Stripe), et une **tâche planifiée toutes les 5 minutes** (`SettleGiftCards`, sur le modèle de `SettleOrders`) rattrape celles dont la personne n'est pas revenue. |
 | 10 | Pas de cumul avec un code de promotion ; bijoux seulement, livraison exclue | **Un panier porte un code de promotion ou une carte cadeau, jamais les deux** (décision du 16 novembre 2026, qui remplace le cumul proposé d'abord). Ajouter l'un quand l'autre est présent est **refusé avec un message** (« Retirez d'abord le code de promotion pour utiliser une carte cadeau », et l'inverse) : rien n'est remplacé en silence. La carte paie **les bijoux seulement, jamais la livraison** : `min(solde, bijoux)`. La livraison reste à payer par carte bancaire chez Stripe. La carte ne change pas le seuil de livraison offerte (calculé sur les bijoux, comme aujourd'hui). |
 | 11 | Un seul coupon chez Stripe | Une session Checkout n'accepte **qu'une remise** (vérifié en mode test : « Array discounts exceeded maximum 1 allowed elements »). Sans cumul, cette limite ne gêne plus : le site crée **un coupon à usage unique** du montant de la carte, comme il le fait pour un code de promotion, avec les métadonnées `used_gift_card_id` et `used_gift_card_amount` pour la retrouver à la commande (`gift_card_id` désigne la carte qu'une session **achète**). |
@@ -28,6 +28,7 @@ Les deux sujets dont elle dépendait existent : les **commandes** sont enregistr
 | 14 | Ce que la commande garde | Le **montant payé par carte** et la carte (`gift_card_amount`, `gift_card_id`), et **jamais en même temps qu'une remise de code de promotion** (`discount_amount` vaut zéro quand une carte a payé, décision 10) : le total reste ce que Stripe a encaissé. La commande, l'administration, l'e-mail de confirmation et l'e-mail à EOSA montrent une ligne « Carte cadeau ». |
 | 15 | Commande annulée (proposé) | Le remboursement se fait dans Stripe pour **la part réellement payée** ; la part de la carte n'est pas rendue automatiquement. L'administratrice **recrédite la carte à la main** depuis sa page (mouvement « recrédité », avec un motif). La page d'annulation d'une commande payée en partie par carte le rappelle. |
 | 16 | Aucune commande pour l'achat d'une carte | Une carte cadeau n'est pas une commande de bijoux (décision 12 des commandes). `SettleOrders` crée aujourd'hui une commande pour **toute session payée qui porte un panier** : la session d'achat d'une carte **n'a donc pas de `client_reference_id`** et se reconnaît à une métadonnée `gift_card_id`. Elle ne demande ni adresse ni téléphone (une méthode de création de session à part). |
+| 17 | Utilisation à un atelier | La personne présente son code sur place. Depuis la page de la carte, l'administration saisit **le montant payé par la carte et un motif** (mouvement « atelier », `SPENT_AT_WORKSHOP`), au plus le solde. **Un solde inférieur au tarif se complète sur place** (décision du 10 décembre 2026) ; le site n'enregistre pas ce complément. La carte ne réserve pas de place. Une erreur de saisie se corrige par un recrédit. |
 
 ## Ce que le code actuel apporte et impose
 
@@ -97,7 +98,7 @@ Décision 13 : quand la carte couvre tous les bijoux et que la livraison est off
 ## Administration
 
 - **Liste des cartes** : code (masqué sauf les 4 derniers caractères), montant initial, solde, état, date d'achat, validité, e-mail de l'acheteuse.
-- **Détail** : journal des mouvements, bouton « Annuler la carte » (état `VOID`, avec confirmation), bouton « Renvoyer l'e-mail », bouton **« Recréditer »** (montant et motif, mouvement « recrédité », décision 15) et les commandes qui ont utilisé la carte.
+- **Détail** : journal des mouvements, bouton « Annuler la carte » (état `VOID`, avec confirmation), bouton « Renvoyer l'e-mail », bouton **« Débiter la carte »** (usage à un atelier, décision 17), bouton **« Recréditer »** (montant et motif, mouvement « recrédité », décision 15) et les commandes qui ont utilisé la carte.
 - **Émission manuelle** : créer une carte offerte sans paiement (geste commercial, lot pour un concours), avec un motif qui s'écrit dans le journal, et l'e-mail de la personne qui la reçoit.
 - **Commande** : la ligne « Carte cadeau » avec un lien vers la carte, et le rappel de recréditer à l'annulation.
 
@@ -116,7 +117,7 @@ Mêmes règles d'écriture que les autres e-mails ([e-mails](../tech/emails.md))
 - Le solde ne peut jamais être négatif, et jamais supérieur au montant initial plus les recrédits.
 - Une carte expirée ou annulée ne se réactive pas. Pas de prolongation automatique.
 - La carte est au porteur : qui saisit un code valable l'utilise.
-- Les cartes ne s'échangent contre rien d'autre que des bijoux : ni espèces, ni atelier.
+- Les cartes se dépensent en bijoux ou aux ateliers, jamais en espèces.
 - Une commande annulée ne rend pas la part de la carte toute seule : l'administratrice recrédite (décision 15).
 - La carte ne paie jamais la livraison (décision 10).
 - Le reste à payer chez Stripe vaut 0 € ou au moins 0,50 € (décision 12).
@@ -124,7 +125,7 @@ Mêmes règles d'écriture que les autres e-mails ([e-mails](../tech/emails.md))
 
 ## Persistance — migrations suivantes (`V17` et au-delà, noms à confirmer)
 
-- `V17__gift_cards.sql` : `gift_cards` : `id`, `code` (unique), `token` (unique), `state`, `initial_amount`, `buyer_first_name`, `buyer_email`, `email_sent_at`, `expires_at`, `stripe_session_id`, `created_at` ; `gift_card_movements` : `id`, `gift_card_id`, `kind` (`ISSUED`, `RESERVED`, `USED`, `RELEASED`, `VOIDED`, `RESTORED`), `amount`, `checkout_session_id`, `reason`, `created_at`.
+- `V17__gift_cards.sql` : `gift_cards` : `id`, `code` (unique), `token` (unique), `state`, `initial_amount`, `buyer_first_name`, `buyer_email`, `email_sent_at`, `expires_at`, `stripe_session_id`, `created_at` ; `gift_card_movements` : `id`, `gift_card_id`, `kind` (`ISSUED`, `RESERVED`, `USED`, `RELEASED`, `VOIDED`, `RESTORED`, `SPENT_AT_WORKSHOP`), `amount`, `checkout_session_id`, `reason`, `created_at`.
 - À l'étape 4 : `carts.gift_card_id` (détaché si la carte est supprimée) et `orders.gift_card_id`, `orders.gift_card_amount` (`NUMERIC(10,2)`, zéro par défaut).
 - Un montant est un `NUMERIC(10,2)`, jamais un flottant.
 
@@ -140,7 +141,7 @@ Même architecture que les ateliers et les commandes ([architecture](../tech/arc
 | `ReadGiftCard` | Page imprimable, par jeton |
 | `ApplyGiftCardToCart` | Valide un code, calcule la déduction |
 | `RemoveGiftCardFromCart` | Retire la carte du panier |
-| `ListGiftCards`, `ReadGiftCardMovements`, `VoidGiftCard`, `IssueGiftCardByAdmin`, `ResendGiftCard`, `RestoreGiftCardBalance` | Administration |
+| `ListGiftCards`, `ReadGiftCardMovements`, `VoidGiftCard`, `IssueGiftCardByAdmin`, `ResendGiftCard`, `RestoreGiftCardBalance`, `SpendGiftCardAtWorkshop` | Administration |
 
 Cas d'usage existants modifiés à l'étape 4 : `ApplyPromoCode` (refus quand une carte est attachée), `ReadCart` et `InitiateCheckout` (carte, déduction, réservation, coupon), `ConfirmCheckoutSession` et `SettleOrders` (part de carte sur la commande, utilisation du solde), `CancelOrder` (rappel).
 
@@ -157,6 +158,10 @@ L'activation d'une carte est écrite dans `ConfirmGiftCardPayment` **et** dans `
 
 À ajouter à `.env.example`, `compose.yaml`, aux manifestes Kubernetes (`kubernetes/order-cronjobs.yaml` ou un fichier voisin) et au [déploiement](../ops/deployment.md).
 
+## Usage aux ateliers (ajouté le 10 décembre 2026, fait)
+
+Décisions 1, 2 et 17. Les montants d'atelier de la page d'achat sont écrits dans `GiftCardOffer`, à changer avec les tarifs de la page « Ateliers » ; un montant hors des bornes d'achat n'est pas proposé. Aucune migration : `kind` est un texte libre. Les points juridiques ci-dessous (CGV, article 12) sont à revoir avec cet usage.
+
 ## Sujets juridiques et fiscaux à traiter
 
 À faire valider avant la mise en ligne (conseil juridique ou comptable) ; ce document ne tranche aucun de ces points.
@@ -164,7 +169,7 @@ L'activation d'une carte est écrite dans `ConfirmGiftCardPayment` **et** dans `
 - [ ] **Validité** : durée à afficher sur la carte et dans les CGV ; règles applicables aux cartes cadeau pour un consommateur.
 - [x] **TVA** : EOSA est en franchise en base de TVA (« TVA non applicable, art. 293 B du CGI », déjà dans les mentions légales) : aucune TVA n'est due ni à la vente de la carte, ni à son utilisation, et la distinction bon à usage unique ou à usages multiples ne s'applique pas (réponse du 17 novembre 2026). L'e-mail « Votre carte cadeau », qui sert de reçu, porte la mention « Montant réglé : X. TVA non applicable, art. 293 B du Code général des impôts ». Reste, pour la **facture** : savoir si une facture est exigée à la vente d'une carte, et la façon d'y faire apparaître la part payée par carte (moyen de paiement) ; le site n'émet aujourd'hui aucune facture.
 - [ ] **Droit de rétractation** : application de la rétractation de 14 jours à l'achat d'une carte à distance.
-- [ ] **CGV** : un article « Cartes cadeau » (validité, non remboursable en espèces, solde, carte au porteur, perte ou transmission du code, usage de la boutique en ligne uniquement, pas de cumul avec un code de promotion, bijoux seulement (jamais la livraison), commande annulée : la part de la carte est recréditée par EOSA).
+- [ ] **CGV** : un article « Cartes cadeau » (validité, non remboursable en espèces, solde, carte au porteur, perte ou transmission du code, usage en ligne et aux ateliers, pas de cumul avec un code de promotion, bijoux seulement (jamais la livraison), commande annulée : la part de la carte est recréditée par EOSA).
 - [ ] **Données personnelles** : seule l'acheteuse est connue (prénom, e-mail) ; durée de conservation (proposée : cartes soldées ou expirées supprimées 5 ans après, pour la comptabilité) ; mention dans la politique de confidentialité et le registre des traitements.
 - [ ] **Comptabilité** : suivi des cartes vendues non encore utilisées (dette envers les porteurs) ; export de la liste.
 

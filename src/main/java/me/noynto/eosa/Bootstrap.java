@@ -320,6 +320,7 @@ public class Bootstrap {
         ReadGiftCard readGiftCard = new ReadGiftCard(giftCardProvider, orderProvider);
         VoidGiftCard voidGiftCard = new VoidGiftCard(giftCardProvider, clock);
         RestoreGiftCardBalance restoreGiftCardBalance = new RestoreGiftCardBalance(giftCardProvider, clock);
+        SpendGiftCardAtWorkshop spendGiftCardAtWorkshop = new SpendGiftCardAtWorkshop(giftCardProvider, clock);
         CreateWorkshopVenue createWorkshopVenue = new CreateWorkshopVenue(workshopVenueProvider);
         ReadWorkshopVenues readWorkshopVenues = new ReadWorkshopVenues(workshopVenueProvider);
         ReadWorkshopVenue readWorkshopVenue = new ReadWorkshopVenue(workshopVenueProvider);
@@ -1152,6 +1153,10 @@ public class Bootstrap {
             javalinConfig.routes.post(
                 "/gift-cards/{id}/restore",
                 new RestoreGiftCardBalanceHandler(restoreGiftCardBalance)
+            );
+            javalinConfig.routes.post(
+                "/gift-cards/{id}/workshop",
+                new SpendGiftCardAtWorkshopHandler(spendGiftCardAtWorkshop)
             );
             javalinConfig.routes.get("/videos/{id}", new GetVideoHandler(downloadVideoRange));
             javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections, clock));

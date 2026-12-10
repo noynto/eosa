@@ -71,13 +71,45 @@
     </section>
 
     {{#isActive}}
+    <!-- Atelier -->
+    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
+        <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-medium">Utiliser à un atelier</h2>
+            <span id="toast-workshop" class="text-xs" aria-live="polite"></span>
+        </div>
+        <p class="text-xs text-muted mb-3">Saisissez la part payée par la carte. Si le solde est inférieur au tarif, le reste se règle sur place.</p>
+        <form hx-post="/gift-cards/{{giftCardId}}/workshop"
+              hx-target="#toast-workshop" hx-swap="innerHTML"
+              hx-confirm="Débiter cette carte ?"
+              hx-disabled-elt="find button"
+              class="flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="flex flex-col gap-1.5">
+                    <label for="workshop-amount" class="text-xs text-secondary">Montant (€)</label>
+                    <input id="workshop-amount" name="amount" type="text" inputmode="decimal" required
+                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary w-full">
+                </div>
+                <div class="flex flex-col gap-1.5 sm:col-span-2">
+                    <label for="workshop-reason" class="text-xs text-secondary">Motif</label>
+                    <input id="workshop-reason" name="reason" type="text" required maxlength="200" placeholder="ex. Atelier du 12 décembre, collier"
+                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary placeholder-muted focus:border-secondary w-full">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
+                    Débiter la carte
+                </button>
+            </div>
+        </form>
+    </section>
+
     <!-- Recrédit -->
     <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
         <div class="flex items-center justify-between mb-1">
             <h2 class="text-sm font-medium">Recréditer</h2>
             <span id="toast-restore" class="text-xs"></span>
         </div>
-        <p class="text-xs text-muted mb-3">À faire à la main quand une commande payée en partie avec cette carte est annulée : le remboursement Stripe ne rend pas la part de la carte.</p>
+        <p class="text-xs text-muted mb-3">À faire à la main quand une commande payée en partie avec cette carte est annulée (le remboursement Stripe ne rend pas la part de la carte), ou pour corriger un débit d'atelier.</p>
         <form hx-post="/gift-cards/{{giftCardId}}/restore"
               hx-target="#toast-restore" hx-swap="innerHTML"
               class="flex flex-col gap-3">

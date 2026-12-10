@@ -5,7 +5,7 @@
         <p class="text-xs text-secondary tracking-widest mb-3 text-center">CARTE CADEAU</p>
         <h1 class="font-serif text-4xl md:text-5xl font-normal leading-[1.05] mb-4 text-center">Offrir un bijou EOSA</h1>
         <p class="text-sm text-secondary leading-relaxed mb-8 text-center">
-            Une carte cadeau est un montant à dépenser dans la boutique en ligne. Vous la recevez par e-mail
+            Une carte cadeau est un montant à dépenser dans la boutique en ligne ou aux ateliers. Vous la recevez par e-mail
             avec son code et une page à imprimer : à vous de l'offrir en main propre ou de la transmettre.
         </p>
 
@@ -23,6 +23,20 @@
                     </div>
                     {{/presets}}
                 </div>
+                {{#hasWorkshopPresets}}
+                <div class="grid grid-cols-2 gap-3">
+                    {{#workshopPresets}}
+                    <div>
+                        <input type="radio" id="preset-{{value}}" name="preset" value="{{value}}" class="peer sr-only" {{#checked}}checked{{/checked}}>
+                        <label for="preset-{{value}}"
+                               class="flex flex-col items-center justify-center text-center h-full min-h-11 px-2 py-2 rounded-xl border border-outline text-sm cursor-pointer hover:border-secondary peer-checked:bg-primary peer-checked:text-accent peer-checked:border-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary transition-colors">
+                            <span>{{value}} €</span>
+                            <span class="text-xs">{{label}}</span>
+                        </label>
+                    </div>
+                    {{/workshopPresets}}
+                </div>
+                {{/hasWorkshopPresets}}
                 <div class="flex flex-col gap-1.5 mt-2">
                     <label for="amount" class="text-xs text-secondary">Ou un autre montant, de {{minimum}} à {{maximum}} €</label>
                     <input id="amount" name="amount" type="text" inputmode="numeric" placeholder="ex. 70" value="{{amount}}"
@@ -48,7 +62,7 @@
             </div>
 
             <p class="text-xs text-muted leading-relaxed">
-                Valable {{validityLabel}} après l'achat, dans la boutique en ligne uniquement, en une ou plusieurs fois. Elle ne se
+                Valable {{validityLabel}} après l'achat, dans la boutique en ligne et aux ateliers, en une ou plusieurs fois. Elle ne se
                 rembourse pas en argent. Le paiement se fait en ligne, par Stripe.
             </p>
 

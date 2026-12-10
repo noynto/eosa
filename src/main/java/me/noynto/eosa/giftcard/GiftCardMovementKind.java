@@ -13,5 +13,7 @@ public enum GiftCardMovementKind {
     /** Solde restant retiré par l'annulation de la carte (retire du solde). */
     VOIDED,
     /** Montant rendu à la main par l'administration (ajoute au solde). */
-    RESTORED
+    RESTORED,
+    /** Montant utilisé à un atelier, réglé sur place et saisi par l'administration (retire du solde). */
+    SPENT_AT_WORKSHOP
 }

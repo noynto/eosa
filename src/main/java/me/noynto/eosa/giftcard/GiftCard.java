@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Carte cadeau : un montant à dépenser dans la boutique. Le solde n'est jamais stocké : c'est la somme du
+ * Carte cadeau : un montant à dépenser dans la boutique ou aux ateliers. Le solde n'est jamais stocké : c'est la somme du
  * journal des mouvements, qui s'écrit avec la carte. {@code expiresAt} est exclusif.
  */
 public class GiftCard {
@@ -34,7 +34,7 @@ public class GiftCard {
         for (GiftCardMovement movement : movements) {
             switch (movement.getKind()) {
                 case ISSUED, RELEASED, RESTORED -> balance = balance.add(movement.getAmount());
-                case RESERVED, VOIDED -> balance = balance.subtract(movement.getAmount());
+                case RESERVED, VOIDED, SPENT_AT_WORKSHOP -> balance = balance.subtract(movement.getAmount());
                 case USED -> {
                 }
             }
