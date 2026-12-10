@@ -11,6 +11,7 @@ import me.noynto.eosa.infrastructure.persistence.JdbcPersistedImages;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedJewels;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedMetalColors;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedOrders;
+import me.noynto.eosa.infrastructure.persistence.JdbcPersistedPageVideos;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedVideos;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopBookings;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopSessions;
@@ -96,6 +97,10 @@ public class JdbcConfiguration {
 
     public JdbcPersistedVideos videos() {
         return new JdbcPersistedVideos(dataSource);
+    }
+
+    public JdbcPersistedPageVideos pageVideos() {
+        return new JdbcPersistedPageVideos(dataSource);
     }
 
     public JdbcPersistedCarts carts() {

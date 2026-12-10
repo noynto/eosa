@@ -3,6 +3,7 @@ package me.noynto.eosa;
 import com.github.mustachejava.DefaultMustacheFactory;
 import io.javalin.Javalin;
 import io.javalin.rendering.FileRenderer;
+import me.noynto.eosa.pagevideo.PageVideoProvider;
 import me.noynto.eosa.service.BusinessTime;
 import io.javalin.rendering.template.JavalinMustache;
 import java.time.Clock;
@@ -402,6 +403,11 @@ public class Bootstrap {
             workshopWaitlistEntryProvider,
             clock
         );
+        PageVideoProvider pageVideoProvider = jdbcConfiguration.pageVideos();
+        ReadWorkshopsPage readWorkshopsPage = new ReadWorkshopsPage(workshopSessionProvider, pageVideoProvider, clock);
+        ReadPageVideo readPageVideo = new ReadPageVideo(pageVideoProvider);
+        UploadPageVideo uploadPageVideo = new UploadPageVideo(pageVideoProvider, videoProvider);
+        RemovePageVideo removePageVideo = new RemovePageVideo(pageVideoProvider, videoProvider);
         ReadUpcomingWorkshopSessionIds readUpcomingWorkshopSessionIds = new ReadUpcomingWorkshopSessionIds(
             workshopSessionProvider,
             clock
@@ -803,7 +809,7 @@ public class Bootstrap {
             );
             javalinConfig.routes.get(
                 "/workshops",
-                new GetWorkshopsHandler(readWorkshopSessions, clock, baseUrl)
+                new GetWorkshopsHandler(readWorkshopsPage, baseUrl)
             );
             javalinConfig.routes.get(
                 "/workshops/upcoming",
@@ -1214,6 +1220,9 @@ public class Bootstrap {
                 "/workshops",
                 new CreateWorkshopSessionHandler(createWorkshopSession)
             );
+            javalinConfig.routes.get("/workshop-page-video", new GetAdminWorkshopPageVideoHandler(readPageVideo));
+            javalinConfig.routes.post("/workshop-page-video", new UploadWorkshopPageVideoHandler(uploadPageVideo));
+            javalinConfig.routes.delete("/workshop-page-video", new DeleteWorkshopPageVideoHandler(removePageVideo));
             // Avant « /workshops/{id} » : « new » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
                 "/workshops/new",

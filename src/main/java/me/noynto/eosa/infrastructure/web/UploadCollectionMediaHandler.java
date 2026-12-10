@@ -6,10 +6,6 @@ import io.javalin.http.UploadedFile;
 import me.noynto.eosa.application.UploadCollectionMedia;
 import me.noynto.eosa.image.Image;
 import me.noynto.eosa.shared.CollectionId;
-import me.noynto.eosa.video.Video;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
 
 public record UploadCollectionMediaHandler(UploadCollectionMedia uploadCollectionMedia) implements Handler {
 
@@ -18,7 +14,7 @@ public record UploadCollectionMediaHandler(UploadCollectionMedia uploadCollectio
         try {
             uploadCollectionMedia.handle(new UploadCollectionMedia.Command(
                     new CollectionId(ctx.pathParam("id")),
-                    toVideo(ctx.uploadedFile("video")),
+                    VideoUpload.from(ctx.uploadedFile("video")),
                     toPoster(ctx.uploadedFile("poster"))
             ));
             ctx.header("HX-Redirect", "/collections/" + ctx.pathParam("id"));
@@ -26,23 +22,6 @@ public record UploadCollectionMediaHandler(UploadCollectionMedia uploadCollectio
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }
-    }
-
-    /** Un champ de fichier laissé vide arrive avec un nom vide : rien n'est envoyé. */
-    private static Video toVideo(UploadedFile file) {
-        if (file == null || file.filename().isBlank()) {
-            return null;
-        }
-        Video video = new Video();
-        video.setName(file.filename());
-        video.setFormat(file.contentType());
-        try {
-            // Un octet de plus que la limite suffit pour la refuser, sans lire un fichier énorme en mémoire.
-            video.setContent(file.content().readNBytes(Video.MAX_SIZE + 1));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Impossible de lire la vidéo.", e);
-        }
-        return video;
     }
 
     private static Image toPoster(UploadedFile file) {
