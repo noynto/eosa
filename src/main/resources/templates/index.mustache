@@ -118,6 +118,33 @@
     </div>
 </section>
 
+{{#hasMakingVideo}}
+<!-- Fabrication : une bande coupée en deux, comme les autres sections de l'accueil. -->
+<section class="grid md:grid-cols-2 border-t border-bg-border">
+    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center order-2 md:order-1">
+        <p class="text-xs text-secondary tracking-widest mb-3">FABRICATION</p>
+        <h2 class="font-serif text-4xl font-normal leading-tight mb-5">Montés à la main.</h2>
+        <p class="text-sm text-secondary leading-relaxed mb-7 max-w-sm">
+            Chaque bijou est monté à la main, un par un, dans l'atelier à Nancy.
+        </p>
+        <div class="flex gap-3 flex-wrap">
+            <a href="/about" class="border border-outline text-secondary px-6 py-3 rounded-full text-sm font-medium hover:border-secondary transition-colors">Lire notre histoire</a>
+        </div>
+    </div>
+    <div data-video-box class="bg-bg-soft relative overflow-hidden lg:min-h-hero order-1 md:order-2 border-b md:border-b-0 md:border-l border-bg-border">
+        <video muted loop playsinline preload="none" {{#hasMakingPoster}}poster="/images/{{makingPosterId}}"{{/hasMakingPoster}}
+               aria-label="La fabrication d'un bijou EOSA en vidéo"
+               class="w-full aspect-square object-cover md:aspect-auto md:h-full md:absolute md:inset-0">
+            <source src="/videos/{{makingVideoId}}" type="video/mp4">
+        </video>
+        <button type="button" data-video-toggle data-name="de fabrication" aria-label="Lire la vidéo de fabrication"
+                class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:ring-4 focus-visible:ring-bg">
+            {{> partials/video-toggle-icons}}
+        </button>
+    </div>
+</section>
+{{/hasMakingVideo}}
+
 <!-- Nouveautés -->
 <section class="px-5 md:px-8 pb-12">
     <div class="flex items-baseline justify-between mb-6">

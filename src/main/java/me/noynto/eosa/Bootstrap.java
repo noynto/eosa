@@ -187,7 +187,8 @@ public class Bootstrap {
         EnsureIdentityHandler ensureIdentityHandler = new EnsureIdentityHandler(
             ensureIdentityHasValidSession
         );
-        ReadHome readHome = new ReadHome(jewelProvider, collectionProvider);
+        PageVideoProvider pageVideoProvider = jdbcConfiguration.pageVideos();
+        ReadHome readHome = new ReadHome(jewelProvider, collectionProvider, pageVideoProvider);
         GetOrCreateCart getOrCreateCart = new GetOrCreateCart(
             cartProvider,
             shippingRuleProvider
@@ -403,11 +404,10 @@ public class Bootstrap {
             workshopWaitlistEntryProvider,
             clock
         );
-        PageVideoProvider pageVideoProvider = jdbcConfiguration.pageVideos();
         ReadWorkshopsPage readWorkshopsPage = new ReadWorkshopsPage(workshopSessionProvider, pageVideoProvider, clock);
         ReadPageVideo readPageVideo = new ReadPageVideo(pageVideoProvider);
-        UploadPageVideo uploadPageVideo = new UploadPageVideo(pageVideoProvider, videoProvider);
-        RemovePageVideo removePageVideo = new RemovePageVideo(pageVideoProvider, videoProvider);
+        UploadPageVideo uploadPageVideo = new UploadPageVideo(pageVideoProvider, videoProvider, imageProvider);
+        RemovePageVideo removePageVideo = new RemovePageVideo(pageVideoProvider, videoProvider, imageProvider);
         ReadUpcomingWorkshopSessionIds readUpcomingWorkshopSessionIds = new ReadUpcomingWorkshopSessionIds(
             workshopSessionProvider,
             clock
@@ -754,21 +754,7 @@ public class Bootstrap {
             });
 
             // BRAND PAGES
-            javalinConfig.routes.get("/about", context ->
-                context.render(
-                    "about.mustache",
-                    Map.of(
-                        "title",
-                        "Eosa — Notre histoire",
-                        "description",
-                        "EOSA, ce sont des bijoux en pierres naturelles faits main à Nancy par Chloé, un par un.",
-                        "ogImageUrl",
-                        baseUrl + "/story.webp",
-                        "canonicalUrl",
-                        baseUrl + context.path()
-                    )
-                )
-            );
+            javalinConfig.routes.get("/about", new GetAboutHandler(readPageVideo, baseUrl));
             javalinConfig.routes.get(
                 "/workshops/sessions/{id}",
                 new GetWorkshopSessionHandler(readWorkshopSession, clock, baseUrl)
@@ -1220,9 +1206,9 @@ public class Bootstrap {
                 "/workshops",
                 new CreateWorkshopSessionHandler(createWorkshopSession)
             );
-            javalinConfig.routes.get("/workshop-page-video", new GetAdminWorkshopPageVideoHandler(readPageVideo));
-            javalinConfig.routes.post("/workshop-page-video", new UploadWorkshopPageVideoHandler(uploadPageVideo));
-            javalinConfig.routes.delete("/workshop-page-video", new DeleteWorkshopPageVideoHandler(removePageVideo));
+            javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo));
+            javalinConfig.routes.post("/page-videos/{page}", new UploadPageVideoHandler(uploadPageVideo));
+            javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
             // Avant « /workshops/{id} » : « new » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
                 "/workshops/new",

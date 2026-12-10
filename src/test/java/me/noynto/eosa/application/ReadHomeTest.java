@@ -33,6 +33,7 @@ class ReadHomeTest {
 
     @Mock JewelProvider jewelProvider;
     @Mock CollectionProvider collectionProvider;
+    @Mock me.noynto.eosa.pagevideo.PageVideoProvider pageVideoProvider;
 
     @Test
     void handle_countsPublishedJewelsAndFindsTheLowestPricePerCategory() {
@@ -113,7 +114,7 @@ class ReadHomeTest {
     }
 
     private ReadHome.Result handle(List<JewelCategory> categories) {
-        return new ReadHome(jewelProvider, collectionProvider).handle(new ReadHome.Query(categories));
+        return new ReadHome(jewelProvider, collectionProvider, pageVideoProvider).handle(new ReadHome.Query(categories));
     }
 
     private void publishedJewels(JewelCategory category, Jewel... jewels) {
