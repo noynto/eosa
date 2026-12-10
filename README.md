@@ -31,7 +31,7 @@ Détails dans [Développement](docs/tech/development.md).
 |---|---|
 | Web | Javalin 7.2.3 : deux serveurs, boutique `8080` et administration `18080` |
 | Templates | Mustache (`javalin-rendering-mustache`) + Tailwind + htmx |
-| Persistance | PostgreSQL 17, JDBC brut (sans ORM), HikariCP 7, migrations Flyway 11 |
+| Persistance | PostgreSQL 17, JDBC brut (sans ORM), HikariCP 7, migrations Flyway 13 |
 | E-mails | Jakarta Mail (Angus 2.0.3), SMTP Infomaniak, Mailpit en local |
 | Paiement | Stripe Checkout (client HTTP, Gson) |
 | Mots de passe | jBCrypt 0.4 |
@@ -68,7 +68,7 @@ Détails dans [Développement](docs/tech/development.md).
 | Document | Contenu |
 |---|---|
 | [Bijoux et personnalisation](docs/specs/jewel-customization.md) | Renommage `Product` → `Jewel`, matériaux, breloques, parcours de personnalisation |
-| [Vidéos des pages](docs/specs/page-videos.md) | Vidéo en tête de la page des ateliers (en place) ; vidéos de fabrication à faire |
+| [Vidéos des pages](docs/specs/page-videos.md) | Vidéo des pages Ateliers et « Notre histoire » (plein écran) et section « Fabrication » de l'accueil (en place) |
 | [Vidéo d'un bijou](docs/specs/jewel-video.md) | Une vidéo par bijou, en premier sur la fiche et dans les grilles, lecture à l'écran, volume de 5 Go (en place) |
 | [Réservation des ateliers](docs/specs/workshop-booking.md) | Lieux, sessions, réservation confirmée par e-mail, liste d'attente, rappels, absences, sujets juridiques |
 | [Commandes](docs/specs/orders.md) | Commande enregistrée au paiement Stripe (sans webhook), administration, expédition et e-mail de suivi, étiquette et suivi Mondial Relay, sujets juridiques, étapes (à valider) |

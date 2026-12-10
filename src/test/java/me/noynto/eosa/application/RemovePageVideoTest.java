@@ -1,8 +1,10 @@
 package me.noynto.eosa.application;
 
+import me.noynto.eosa.image.ImageProvider;
 import me.noynto.eosa.pagevideo.PageVideo;
 import me.noynto.eosa.pagevideo.PageVideoPlacement;
 import me.noynto.eosa.pagevideo.PageVideoProvider;
+import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.VideoId;
 import me.noynto.eosa.video.VideoProvider;
 import org.junit.jupiter.api.Test;
@@ -26,16 +28,18 @@ class RemovePageVideoTest {
 
     @Mock PageVideoProvider pageVideoProvider;
     @Mock VideoProvider videoProvider;
+    @Mock ImageProvider imageProvider;
 
     @Test
     void handle_detachesTheVideoBeforeDeletingIt() {
-        when(pageVideoProvider.read(placement)).thenReturn(Optional.of(new PageVideo(placement, new VideoId("v1"))));
+        when(pageVideoProvider.read(placement)).thenReturn(Optional.of(new PageVideo(placement, new VideoId("v1"), new ImageId("p1"))));
 
         handle();
 
         InOrder order = inOrder(pageVideoProvider, videoProvider);
         order.verify(pageVideoProvider).delete(placement);
         order.verify(videoProvider).delete(new VideoId("v1"));
+        verify(imageProvider).delete(new ImageId("p1"));
     }
 
     @Test
@@ -49,7 +53,7 @@ class RemovePageVideoTest {
     }
 
     private void handle() {
-        new RemovePageVideo(pageVideoProvider, videoProvider).handle(new RemovePageVideo.Command(placement));
+        new RemovePageVideo(pageVideoProvider, videoProvider, imageProvider).handle(new RemovePageVideo.Command(placement));
     }
 
 }

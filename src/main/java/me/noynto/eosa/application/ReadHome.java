@@ -7,6 +7,9 @@ import me.noynto.eosa.jewel.Jewel;
 import me.noynto.eosa.jewel.JewelCategory;
 import me.noynto.eosa.jewel.JewelProvider;
 import me.noynto.eosa.jewel.JewelState;
+import me.noynto.eosa.pagevideo.PageVideo;
+import me.noynto.eosa.pagevideo.PageVideoPlacement;
+import me.noynto.eosa.pagevideo.PageVideoProvider;
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.VideoId;
 
@@ -18,12 +21,13 @@ import java.util.Set;
 
 /**
  * Ce que la page d'accueil lit en une fois : pour chaque catégorie demandée, le nombre de bijoux publiés et le plus bas
- * prix, et le hero, c'est-à-dire la collection publiée la plus récente qui a sa vidéo et son affiche. Le hero est le
+ * prix, la vidéo de fabrication, et le hero, c'est-à-dire la collection publiée la plus récente qui a sa vidéo et son affiche. Le hero est le
  * premier élément de la page : le charger à part, par htmx, le ferait apparaître après coup.
  */
 public record ReadHome(
         JewelProvider jewelProvider,
-        CollectionProvider collectionProvider
+        CollectionProvider collectionProvider,
+        PageVideoProvider pageVideoProvider
 ) {
 
     public Result handle(Query query) {
@@ -47,7 +51,7 @@ public record ReadHome(
                 .filter(collection -> collection.getVideoId() != null && collection.getPosterImageId() != null)
                 .findFirst()
                 .map(ReadHome::toHero);
-        return new Result(stats, hero);
+        return new Result(stats, hero, pageVideoProvider.read(PageVideoPlacement.HOME_MAKING));
     }
 
     private static Hero toHero(Collection collection) {
@@ -63,10 +67,12 @@ public record ReadHome(
     /**
      * @param stats une entrée par catégorie demandée, dans le même ordre
      * @param hero  vide quand aucune collection publiée n'a de vidéo : l'accueil garde alors son image fixe
+     * @param making vidéo de la section « Fabrication », vide quand il n'y en a pas : la section n'apparaît pas
      */
     public record Result(
             List<Stats> stats,
-            Optional<Hero> hero
+            Optional<Hero> hero,
+            Optional<PageVideo> making
     ) {
     }
 

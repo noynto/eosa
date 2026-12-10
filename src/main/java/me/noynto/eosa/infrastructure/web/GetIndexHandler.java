@@ -59,6 +59,12 @@ public record GetIndexHandler(ReadHome readHome, String baseUrl) implements Hand
             model.put("hasHeroBlurb", hero.blurb() != null);
             model.put("heroBlurb", hero.blurb());
         });
+        model.put("hasMakingVideo", home.making().isPresent());
+        home.making().ifPresent(making -> {
+            model.put("makingVideoId", making.videoId().value());
+            model.put("hasMakingPoster", making.posterImageId() != null);
+            model.put("makingPosterId", making.posterImageId() != null ? making.posterImageId().value() : "");
+        });
         ctx.render("index.mustache", model);
     }
 

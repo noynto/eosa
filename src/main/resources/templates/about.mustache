@@ -1,21 +1,40 @@
 {{> partials/header-main}}
 
 <!-- Intro -->
-<section class="grid md:grid-cols-[1fr_1.1fr] border-b border-bg-border">
-    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center order-2 md:order-1">
-        <p class="text-xs text-secondary tracking-widest mb-5">NOTRE HISTOIRE</p>
-        <h1 class="font-serif text-5xl md:text-6xl font-normal leading-[1.05] mb-6">
-            Une marque,<br/>un prénom.
-        </h1>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm">
-            Je m'appelle Chloé, j'ai 26 ans et je vis à Nancy. EOSA, c'est mon nom — littéralement :
-            un mélange de mon prénom et de mon nom de famille. Dès le départ, je voulais que cette marque
-            soit une extension de moi-même, pas juste une boutique.
-        </p>
+<!-- Même hero que la page des ateliers : plein écran, vidéo ou photo en fond, voile sombre derrière le texte. -->
+<section{{#hasVideo}} data-video-box{{/hasVideo}} class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
+    {{#hasVideo}}
+    <!-- La photo de la page sert d'affiche. -->
+    <video muted loop playsinline preload="none" poster="/story.webp" aria-label="La fabrication des bijoux EOSA en vidéo"
+           class="absolute inset-0 w-full h-full object-cover -z-20">
+        <source src="/videos/{{videoId}}" type="video/mp4">
+    </video>
+    {{/hasVideo}}
+    {{^hasVideo}}
+    <img src="/story.webp" alt="Chloé, fondatrice d'EOSA, présentant ses bijoux" class="absolute inset-0 w-full h-full object-cover object-[50%_30%] -z-20"/>
+    {{/hasVideo}}
+
+    <div class="w-full">
+        <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
+        <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
+            <p class="text-xs text-bg tracking-widest mb-4">NOTRE HISTOIRE</p>
+            <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
+                Une marque,<br/>un prénom.
+            </h1>
+            <p class="text-sm md:text-base text-bg leading-relaxed max-w-md">
+                Je m'appelle Chloé, j'ai 26 ans et je vis à Nancy. EOSA, c'est mon nom — littéralement :
+                un mélange de mon prénom et de mon nom de famille. Dès le départ, je voulais que cette marque
+                soit une extension de moi-même, pas juste une boutique.
+            </p>
+        </div>
     </div>
-    <div class="bg-bg-soft relative overflow-hidden min-h-64 lg:min-h-hero order-1 md:order-2 border-b md:border-b-0 md:border-l border-bg-border">
-        <img src="/story.webp" alt="Chloé, fondatrice d'EOSA, présentant ses bijoux" class="w-full h-full object-cover object-[50%_30%] lg:absolute lg:inset-0"/>
-    </div>
+
+    {{#hasVideo}}
+    <button type="button" data-video-toggle data-name="de fabrication" aria-label="Lire la vidéo de fabrication"
+            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
+        {{> partials/video-toggle-icons}}
+    </button>
+    {{/hasVideo}}
 </section>
 
 <!-- Genèse -->
