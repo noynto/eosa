@@ -2,7 +2,7 @@
 
 <!-- Hero -->
 <!-- Le hero tient environ 85 % de la hauteur visible. Le voile sombre derrière le texte garantit un contraste d'au
-     moins 4,5:1 sur n'importe quelle image de la vidéo ; il s'efface vers le haut pour laisser voir la vidéo. -->
+     moins 4,5:1 sur n'importe quelle image de la vidéo ; il s'efface au-dessus du texte pour laisser voir la vidéo. -->
 <section class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
     {{#hasHeroVideo}}
     <!-- Vidéo de la collection publiée la plus récente. Elle ne se charge ni ne se lance pour qui demande moins de
@@ -16,26 +16,29 @@
     {{^hasHeroVideo}}
     <img src="/hero.webp" alt="Bijoux Eosa" class="absolute inset-0 w-full h-full object-cover -z-20"/>
     {{/hasHeroVideo}}
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-primary-dark/75 from-60% to-transparent" aria-hidden="true"></div>
 
     <!-- Même marge gauche que l'en-tête et les sections (px-5 md:px-8) : tout le texte de la page s'aligne. -->
-    <div class="w-full px-5 md:px-8 pb-10 md:pb-16 pt-32">
-        <p class="text-xs text-bg tracking-widest mb-4 uppercase">{{heroLabel}}</p>
-        <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
-            {{#hasHeroHeadline}}{{heroHeadline}}{{/hasHeroHeadline}}{{^hasHeroHeadline}}Bijoux qui<br/>rayonnent.{{/hasHeroHeadline}}
-        </h1>
-        <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
-            {{#hasHeroBlurb}}{{heroBlurb}}{{/hasHeroBlurb}}{{^hasHeroBlurb}}Colliers, bracelets et pierres, faits main à Nancy. Des pièces en matières nobles, conçues pour durer.{{/hasHeroBlurb}}
-        </p>
-        <div class="flex gap-3 flex-wrap">
-            <a href="/jewels" class="bg-bg text-primary px-6 py-3 rounded-full text-sm font-medium hover:bg-bg-soft transition-colors">Voir la collection</a>
-            <a href="/about" class="border border-bg text-bg px-6 py-3 rounded-full text-sm hover:bg-bg/10 transition-colors">Notre histoire</a>
+    <!-- Le voile suit le bloc de texte, quelle que soit sa hauteur : un fondu au-dessus, un fond uni derrière. -->
+    <div class="w-full">
+        <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
+        <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
+            <p class="text-xs text-bg tracking-widest mb-4 uppercase">{{heroLabel}}</p>
+            <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
+                {{#hasHeroHeadline}}{{heroHeadline}}{{/hasHeroHeadline}}{{^hasHeroHeadline}}Bijoux qui<br/>rayonnent.{{/hasHeroHeadline}}
+            </h1>
+            <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
+                {{#hasHeroBlurb}}{{heroBlurb}}{{/hasHeroBlurb}}{{^hasHeroBlurb}}Colliers, bracelets et pierres, faits main à Nancy. Des pièces en matières nobles, conçues pour durer.{{/hasHeroBlurb}}
+            </p>
+            <div class="flex gap-3 flex-wrap">
+                <a href="/jewels" class="bg-bg text-primary focus-visible:outline-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-bg-soft transition-colors">Voir la collection</a>
+                <a href="/about" class="border border-bg text-bg focus-visible:outline-bg px-6 py-3 rounded-full text-sm hover:bg-bg/10 transition-colors">Notre histoire</a>
+            </div>
         </div>
     </div>
 
     {{#hasHeroVideo}}
     <button id="hero-toggle" type="button" aria-label="Lire la vidéo"
-            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors">
+            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
             <svg id="hero-icon-play" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
             <svg id="hero-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
         </button>

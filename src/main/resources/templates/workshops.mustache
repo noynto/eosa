@@ -1,28 +1,44 @@
 {{> partials/header-main}}
 
 <!-- Intro -->
-<section class="grid md:grid-cols-[1fr_1.1fr] border-b border-bg-border">
-    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center order-2 md:order-1">
-        <p class="text-xs text-secondary tracking-widest mb-5">ATELIERS</p>
-        <h1 class="font-serif text-5xl md:text-6xl font-normal leading-[1.05] mb-6">
-            Créez votre<br/>propre bijou.
-        </h1>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm mb-4">
-            Lors de nos ateliers, chaque participante choisit ses pierres naturelles, sa breloque et crée
-            son propre collier ou bracelet fait main, dans une ambiance chaleureuse et conviviale.
-        </p>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm mb-8">
-            Pas besoin d'expérience : je vous accompagne à chaque étape et je fixe le fermoir.
-            Vous repartez avec une pièce unique, créée de vos propres mains. 🤍
-        </p>
-        <div class="flex gap-3 flex-wrap items-center">
-            <a href="#prochains-ateliers" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Voir les prochaines dates</a>
+<!-- Même hero que l'accueil : plein écran, vidéo ou photo en fond, voile sombre sous le texte pour le contraste. -->
+<section{{#hasVideo}} data-video-box{{/hasVideo}} class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
+    {{#hasVideo}}
+    <!-- La photo de la page sert d'affiche. -->
+    <video muted loop playsinline preload="none" poster="/workshops.webp" aria-label="Un atelier EOSA en vidéo"
+           class="absolute inset-0 w-full h-full object-cover -z-20">
+        <source src="/videos/{{videoId}}" type="video/mp4">
+    </video>
+    {{/hasVideo}}
+    {{^hasVideo}}
+    <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'atelier" class="absolute inset-0 w-full h-full object-cover -z-20"/>
+    {{/hasVideo}}
+
+    <!-- Le voile suit le bloc de texte, quelle que soit sa hauteur : un fondu au-dessus, un fond uni derrière. -->
+    <div class="w-full">
+        <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
+        <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
+            <p class="text-xs text-bg tracking-widest mb-4">ATELIERS</p>
+            <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
+                Créez votre<br/>propre bijou.
+            </h1>
+            <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
+                Lors de nos ateliers, chaque participante choisit ses pierres naturelles, sa breloque et crée
+                son propre collier ou bracelet fait main, dans une ambiance chaleureuse et conviviale.
+            </p>
+            <div class="flex gap-3 flex-wrap">
+                <a href="#prochains-ateliers" class="bg-bg text-primary focus-visible:outline-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-bg-soft transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Voir les prochaines dates</a>
+                <a href="#tarifs" class="border border-bg text-bg focus-visible:outline-bg px-6 py-3 rounded-full text-sm hover:bg-bg/10 transition-colors">Voir les tarifs</a>
+            </div>
         </div>
-        <a href="#tarifs" class="mt-4 text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors self-start">Voir les tarifs</a>
     </div>
-    <div class="bg-bg-soft relative overflow-hidden min-h-64 lg:min-h-hero order-1 md:order-2 border-b md:border-b-0 md:border-l border-bg-border">
-        <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'atelier" class="w-full h-full object-cover lg:absolute lg:inset-0"/>
-    </div>
+
+    {{#hasVideo}}
+    <button type="button" data-video-toggle data-name="des ateliers" aria-label="Lire la vidéo des ateliers"
+            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
+        {{> partials/video-toggle-icons}}
+    </button>
+    {{/hasVideo}}
 </section>
 
 <!-- Prochains ateliers -->
@@ -71,6 +87,10 @@
             <span class="font-serif text-xs text-muted">02</span>
             <h2 class="font-serif text-2xl font-normal">Comment ça se passe</h2>
         </div>
+        <p class="text-sm text-secondary leading-relaxed max-w-xl mb-6">
+            Pas besoin d'expérience : je vous accompagne à chaque étape et je fixe le fermoir.
+            Vous repartez avec une pièce unique, créée de vos propres mains. 🤍
+        </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="border border-bg-border rounded-2xl p-5">
                 <div class="font-serif text-xs text-muted mb-3">Étape 1</div>

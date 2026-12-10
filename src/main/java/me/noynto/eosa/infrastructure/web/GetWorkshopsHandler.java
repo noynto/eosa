@@ -2,11 +2,9 @@ package me.noynto.eosa.infrastructure.web;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
-import me.noynto.eosa.application.ReadWorkshopSessions;
-import me.noynto.eosa.workshop.WorkshopSessionState;
+import me.noynto.eosa.application.ReadWorkshopsPage;
+import me.noynto.eosa.shared.VideoId;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,18 +14,15 @@ import java.util.Map;
  * d'elle-même), déroulé et tarifs.
  */
 public record GetWorkshopsHandler(
-        ReadWorkshopSessions readWorkshopSessions,
-        Clock clock,
+        ReadWorkshopsPage readWorkshopsPage,
         String baseUrl
 ) implements Handler {
 
     @Override
     public void handle(Context ctx) {
-        Instant now = clock.instant();
-        List<Map<String, Object>> upcomingSessions = readWorkshopSessions.handle().overviews().stream()
-                .filter(overview -> overview.session().getState() == WorkshopSessionState.SCHEDULED)
-                .filter(overview -> overview.session().getStartsAt().isAfter(now))
-                .map(overview -> Map.<String, Object>of("id", overview.session().getId().value()))
+        var page = readWorkshopsPage.handle();
+        List<Map<String, Object>> upcomingSessions = page.upcomingSessionIds().stream()
+                .map(id -> Map.<String, Object>of("id", id.value()))
                 .toList();
 
         Map<String, Object> model = new HashMap<>();
@@ -37,6 +32,8 @@ public record GetWorkshopsHandler(
         model.put("canonicalUrl", baseUrl + ctx.path());
         model.put("upcomingSessions", upcomingSessions);
         model.put("hasUpcomingSessions", !upcomingSessions.isEmpty());
+        model.put("hasVideo", page.videoId().isPresent());
+        model.put("videoId", page.videoId().map(VideoId::value).orElse(""));
         ctx.render("workshops.mustache", model);
     }
 
