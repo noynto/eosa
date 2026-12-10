@@ -2,6 +2,7 @@ package me.noynto.eosa.video;
 
 import me.noynto.eosa.shared.VideoId;
 
+import java.util.Optional;
 import java.util.Set;
 
 /** Les métadonnées d'une vidéo ; le contenu ne se lit que par plages (voir {@link VideoProvider#readRange}). */
@@ -19,6 +20,27 @@ public class Video {
     private byte[] content;
 
     public Video() {
+    }
+
+    /** Pourquoi cette vidéo envoyée est refusée, en une phrase pour l'administration ; vide si elle est acceptée. */
+    public Optional<String> refusal() {
+        if (!ACCEPTED_FORMATS.contains(format)) {
+            return Optional.of("Le format de la vidéo n'est pas accepté : MP4.");
+        }
+        if (content == null || content.length == 0) {
+            return Optional.of("La vidéo est vide.");
+        }
+        if (content.length > MAX_SIZE) {
+            return Optional.of("La vidéo dépasse " + MAX_SIZE / (1024 * 1024) + " Mo.");
+        }
+        // Un MP4 peut contenir du H.265, que Firefox ne lit pas : seul le H.264 est lu partout.
+        Optional<String> codec = Mp4Codec.videoCodec(content);
+        if (codec.isEmpty()) {
+            return Optional.of("Le codec de la vidéo n'a pas pu être lu : envoyez un MP4 en H.264.");
+        }
+        return codec.filter(name -> !Mp4Codec.isH264(name))
+                .map(name -> "La vidéo est encodée en " + Mp4Codec.label(name) + ", que tous les navigateurs ne savent pas lire. "
+                        + "Exportez-la en H.264, par exemple : ffmpeg -i entree.mp4 -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart sortie.mp4");
     }
 
     public VideoId getId() {

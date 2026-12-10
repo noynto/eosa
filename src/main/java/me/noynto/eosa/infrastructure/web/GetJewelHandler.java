@@ -28,11 +28,14 @@ public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Ha
             var jewel = readJewel.handle(new ReadJewel.Command(jewelId)).jewel();
 
             boolean hasImages = !jewel.getImageIds().isEmpty();
+            boolean hasVideo = jewel.getVideoId() != null;
             List<Map<String, Object>> images = new ArrayList<>();
             for (int i = 0; i < jewel.getImageIds().size(); i++) {
                 Map<String, Object> image = new HashMap<>();
                 image.put("id", jewel.getImageIds().get(i).value());
-                image.put("thumbClass", i == 0 ? THUMB_ACTIVE : THUMB_INACTIVE);
+                // La vidéo, quand il y en a une, est affichée en premier : aucune image n'est alors choisie.
+                image.put("thumbClass", i == 0 && !hasVideo ? THUMB_ACTIVE : THUMB_INACTIVE);
+                image.put("position", i + 1);
                 images.add(image);
             }
 
@@ -67,6 +70,10 @@ public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Ha
             model.put("hasImages", hasImages);
             model.put("mainImageId", hasImages ? jewel.getImageIds().getFirst().value() : "");
             model.put("images", images);
+            model.put("hasVideo", hasVideo);
+            model.put("videoId", hasVideo ? jewel.getVideoId().value() : "");
+            model.put("videoThumbClass", THUMB_ACTIVE);
+            model.put("hasMedia", hasImages || hasVideo);
 
             ctx.render("jewel.mustache", model);
         } catch (RuntimeException e) {

@@ -2,6 +2,7 @@ package me.noynto.eosa.jewel;
 
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.JewelId;
+import me.noynto.eosa.shared.VideoId;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -14,6 +15,7 @@ public class Jewel {
     private String tagline;
     private BigDecimal price;
     private List<ImageId> imageIds = new ArrayList<>();
+    private VideoId videoId;
     private JewelCategory category;
     private JewelState state;
     private Instant publishedAt;
@@ -71,6 +73,15 @@ public class Jewel {
 
     public void setImageIds(List<ImageId> imageIds) {
         this.imageIds = imageIds;
+    }
+
+    /** La vidéo du bijou, montrée avant ses images ; null quand il n'en a pas. */
+    public VideoId getVideoId() {
+        return videoId;
+    }
+
+    public void setVideoId(VideoId videoId) {
+        this.videoId = videoId;
     }
 
     public JewelCategory getCategory() {

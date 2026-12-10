@@ -6,6 +6,7 @@ import me.noynto.eosa.jewel.JewelProvider;
 import me.noynto.eosa.jewel.JewelState;
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.JewelId;
+import me.noynto.eosa.shared.VideoId;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -68,7 +69,7 @@ public record JdbcPersistedJewels(
             return Optional.empty();
         }
         String sql = """
-                SELECT j.id, j.name, j.tagline, j.price, j.state, j.category, j.published_at, ji.image_id
+                SELECT j.id, j.name, j.tagline, j.price, j.state, j.category, j.published_at, j.video_id, ji.image_id
                 FROM jewels j
                 LEFT JOIN jewel_images ji ON ji.jewel_id = j.id
                 WHERE j.id = ?
@@ -105,9 +106,9 @@ public record JdbcPersistedJewels(
         }
         UUID id = UUID.fromString(jewel.getId().value());
         String upsertJewel = """
-                INSERT INTO jewels (id, name, tagline, price, state, category, published_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, tagline = EXCLUDED.tagline, price = EXCLUDED.price, state = EXCLUDED.state, category = EXCLUDED.category, published_at = EXCLUDED.published_at
+                INSERT INTO jewels (id, name, tagline, price, state, category, published_at, video_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, tagline = EXCLUDED.tagline, price = EXCLUDED.price, state = EXCLUDED.state, category = EXCLUDED.category, published_at = EXCLUDED.published_at, video_id = EXCLUDED.video_id
                 """;
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
@@ -120,6 +121,7 @@ public record JdbcPersistedJewels(
                     statement.setString(5, jewel.getState() != null ? jewel.getState().name() : null);
                     statement.setString(6, jewel.getCategory() != null ? jewel.getCategory().name() : null);
                     statement.setObject(7, jewel.getPublishedAt() != null ? jewel.getPublishedAt().atOffset(ZoneOffset.UTC) : null);
+                    statement.setObject(8, jewel.getVideoId() != null ? UUID.fromString(jewel.getVideoId().value()) : null);
                     statement.executeUpdate();
                 }
                 try (PreparedStatement statement = connection.prepareStatement("DELETE FROM jewel_images WHERE jewel_id = ?")) {
@@ -162,6 +164,8 @@ public record JdbcPersistedJewels(
         if (category != null) jewel.setCategory(JewelCategory.valueOf(category));
         OffsetDateTime publishedAt = resultSet.getObject("published_at", OffsetDateTime.class);
         if (publishedAt != null) jewel.setPublishedAt(publishedAt.toInstant());
+        String videoId = resultSet.getString("video_id");
+        if (videoId != null) jewel.setVideoId(new VideoId(videoId));
         return jewel;
     }
 
