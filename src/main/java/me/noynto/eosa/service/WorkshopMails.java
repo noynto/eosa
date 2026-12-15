@@ -11,6 +11,7 @@ import me.noynto.eosa.workshop.WorkshopWaitlistEntry;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,6 +47,39 @@ public final class WorkshopMails {
                 booking.getEmail(),
                 "Votre place est réservée — Atelier EOSA chez " + venue.getName(),
                 "workshop-booking-confirmation",
+                model
+        );
+    }
+
+    /**
+     * L'horaire d'une session change : l'ancien et le nouveau sont indiqués, avec le lien d'annulation
+     * (le délai de 48 h se calcule sur le nouvel horaire).
+     */
+    public static Mail bookingRescheduled(WorkshopBooking booking, WorkshopSession session, WorkshopVenue venue,
+                                          Instant previousStartsAt, int previousDurationMinutes, URI publicBaseUrl) {
+        String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
+        var previousSession = new WorkshopSession();
+        previousSession.setStartsAt(previousStartsAt);
+        previousSession.setDurationMinutes(previousDurationMinutes);
+        var cancellationDeadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
+        Map<String, Object> model = new HashMap<>();
+        model.put("preheader", "Votre atelier chez " + venue.getName() + " a lieu le "
+                + WorkshopDates.dateInSentence(session.getStartsAt()) + " à " + WorkshopDates.time(session.getStartsAt()) + ".");
+        model.put("firstName", booking.getFirstName());
+        model.put("venueName", venue.getName());
+        model.put("venueAddress", venueAddress);
+        model.put("mapUrl", "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(venueAddress, StandardCharsets.UTF_8));
+        model.put("previousDate", WorkshopDates.date(previousStartsAt));
+        model.put("previousTimeRange", WorkshopDates.timeRange(previousSession));
+        model.put("date", WorkshopDates.date(session.getStartsAt()));
+        model.put("timeRange", WorkshopDates.timeRange(session));
+        model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
+        model.put("cancellationDeadline", WorkshopDates.dateInSentence(cancellationDeadline) + " à " + WorkshopDates.time(cancellationDeadline));
+        model.put("cancelUrl", publicBaseUrl + "/workshops/bookings/" + booking.getToken() + "/cancel");
+        return new Mail(
+                booking.getEmail(),
+                "Votre atelier a changé — Atelier EOSA chez " + venue.getName(),
+                "workshop-booking-rescheduled",
                 model
         );
     }

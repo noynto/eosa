@@ -36,10 +36,10 @@
             <span id="toast-session" class="text-xs"></span>
         </div>
         {{#hasBookings}}
-        <p class="text-xs text-muted mb-3">Des places sont déjà réservées : seules la durée et la capacité peuvent encore changer.</p>
+        <p class="text-xs text-muted mb-3">Des places sont déjà réservées : le lieu ne peut plus changer. Un changement de date, d'heure ou de durée prévient les inscrites par e-mail.</p>
         {{/hasBookings}}
         {{^hasBookings}}
-        <p class="text-xs text-muted mb-3">Le lieu et la date ne pourront plus changer une fois une place réservée.</p>
+        <p class="text-xs text-muted mb-3">Le lieu ne pourra plus changer une fois une place réservée.</p>
         {{/hasBookings}}
         <form hx-patch="/workshops/{{workshopSessionId}}"
               hx-target="#toast-session" hx-swap="innerHTML"

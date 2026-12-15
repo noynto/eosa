@@ -11,13 +11,19 @@ public record UpdateWorkshopSessionHandler(UpdateWorkshopSession updateWorkshopS
     @Override
     public void handle(Context ctx) {
         try {
-            updateWorkshopSession.handle(new UpdateWorkshopSession.Command(
+            var result = updateWorkshopSession.handle(new UpdateWorkshopSession.Command(
                     new WorkshopSessionId(ctx.pathParam("id")),
                     new WorkshopVenueId(ctx.formParam("venueId")),
                     WorkshopSessionFormat.parseInputs(ctx.formParam("date"), ctx.formParam("time")),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("durationMinutes")),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("capacity"))
             ));
+            // Des e-mails ne sont pas partis : on ne recharge pas la page, pour que l'administratrice lise le message.
+            if (result.failed() > 0) {
+                InlineError.render(ctx, "Session modifiée, mais " + result.failed() + " e-mail(s) de changement d'horaire"
+                        + " n'est/ne sont pas parti(s) : prévenez les inscrites vous-même (liste ci-dessous) et rechargez la page.");
+                return;
+            }
             // La date, l'heure de fin et l'ouverture des réservations affichées dépendent des valeurs saisies.
             ctx.header("HX-Refresh", "true");
             ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
