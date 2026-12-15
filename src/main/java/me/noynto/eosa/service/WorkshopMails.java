@@ -78,7 +78,7 @@ public final class WorkshopMails {
         model.put("cancelUrl", publicBaseUrl + "/workshops/bookings/" + booking.getToken() + "/cancel");
         return new Mail(
                 booking.getEmail(),
-                "Nouvel horaire — Atelier EOSA chez " + venue.getName(),
+                "Votre atelier a changé — Atelier EOSA chez " + venue.getName(),
                 "workshop-booking-rescheduled",
                 model
         );
