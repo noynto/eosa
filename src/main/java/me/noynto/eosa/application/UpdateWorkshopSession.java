@@ -77,8 +77,8 @@ public record UpdateWorkshopSession(
                 .map(id -> workshopBookingProvider.read(id).orElseThrow())
                 .toList();
         int occupiedPlaces = WorkshopPlaces.occupied(bookings, now);
-        if (occupiedPlaces > 0 && (venueChanged || startChanged)) {
-            throw new RuntimeException("Le lieu et la date ne peuvent plus changer : " + occupiedPlaces
+        if (occupiedPlaces > 0 && venueChanged) {
+            throw new RuntimeException("Le lieu ne peut plus changer : " + occupiedPlaces
                     + " place(s) déjà réservée(s). Annulez la session et créez-en une nouvelle.");
         }
         if (command.capacity() < occupiedPlaces) {
@@ -86,11 +86,41 @@ public record UpdateWorkshopSession(
         }
 
         boolean capacityIncreased = command.capacity() > workshopSession.getCapacity();
+        boolean scheduleChanged = startChanged || workshopSession.getDurationMinutes() != command.durationMinutes();
+        Instant previousStartsAt = workshopSession.getStartsAt();
+        int previousDurationMinutes = workshopSession.getDurationMinutes();
         workshopSession.setVenueId(command.workshopVenueId());
         workshopSession.setStartsAt(startsAt);
         workshopSession.setDurationMinutes(command.durationMinutes());
         workshopSession.setCapacity(command.capacity());
         workshopSessionProvider.write(workshopSession);
+
+        // L'horaire a changé : chaque inscrite active en est prévenue. Un e-mail qui ne part pas ne bloque pas les autres.
+        int notified = 0;
+        int failed = 0;
+        if (scheduleChanged) {
+            WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
+            for (WorkshopBooking workshopBooking : bookings) {
+                if (!workshopBooking.isActive(now)) {
+                    continue;
+                }
+                try {
+                    mailProvider.send(WorkshopMails.bookingRescheduled(workshopBooking, workshopSession, workshopVenue,
+                            previousStartsAt, previousDurationMinutes, publicBaseUrl));
+                    // Le rappel de la veille doit repartir pour la nouvelle date.
+                    if (startChanged && workshopBooking.getReminderEmailSentAt() != null
+                            && now.isBefore(startsAt.minus(SendWorkshopReminders.REMINDER_BEFORE_START))) {
+                        workshopBooking.setReminderEmailSentAt(null);
+                        workshopBookingProvider.write(workshopBooking);
+                    }
+                    notified++;
+                } catch (RuntimeException e) {
+                    LOGGER.log(Level.WARNING, "L'e-mail de changement d'horaire de la réservation "
+                            + workshopBooking.getId().value() + " n'est pas parti.", e);
+                    failed++;
+                }
+            }
+        }
         // De nouvelles places : la liste d'attente est prévenue.
         if (capacityIncreased) {
             try {
@@ -100,11 +130,17 @@ public record UpdateWorkshopSession(
                         + " n'a pas pu être prévenue.", e);
             }
         }
-        return new Result(workshopSession);
+        return new Result(workshopSession, notified, failed);
     }
 
+    /**
+     * @param notified inscrites prévenues du nouvel horaire
+     * @param failed   inscrites dont l'e-mail n'est pas parti : l'administratrice doit les prévenir elle-même
+     */
     public record Result(
-            WorkshopSession session
+            WorkshopSession session,
+            int notified,
+            int failed
     ) {
     }
 

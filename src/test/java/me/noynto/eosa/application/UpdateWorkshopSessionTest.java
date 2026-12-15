@@ -29,13 +29,16 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -143,29 +146,90 @@ class UpdateWorkshopSessionTest {
     }
 
     @Test
-    void handle_allowsDurationAndCapacityChangesWhenPlacesAreBooked() {
+    void handle_allowsCapacityChangeWithoutEmailWhenPlacesAreBooked() {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
         bookedPlaces(3);
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        WorkshopSession result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 150, 3
-        )).session();
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt, 120, 3
+        ));
 
-        assertEquals(150, result.getDurationMinutes());
-        assertEquals(3, result.getCapacity());
+        assertEquals(3, result.session().getCapacity());
+        assertEquals(0, result.notified());
         verify(mailProvider, never()).send(any());
     }
 
     @Test
-    void handle_refusesDateChangeWhenPlacesAreBooked() {
+    void handle_warnsEveryActiveBookingWhenTheStartChanges() {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
-        bookedPlaces(1);
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        bookedPlaces(3);
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
                 sessionId, venueId, startsAt.plusDays(1), 120, 8
-        )));
-        verify(workshopSessionProvider, never()).write(any());
+        ));
+
+        assertEquals(Instant.parse("2026-11-15T13:00:00Z"), result.session().getStartsAt());
+        assertEquals(3, result.notified());
+        assertEquals(0, result.failed());
+        var mails = ArgumentCaptor.forClass(Mail.class);
+        verify(mailProvider, times(3)).send(mails.capture());
+        assertEquals("workshop-booking-rescheduled", mails.getAllValues().getFirst().template());
+    }
+
+    @Test
+    void handle_warnsActiveBookingsWhenOnlyTheDurationChanges() {
+        when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        bookedPlaces(2);
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt, 150, 8
+        ));
+
+        assertEquals(2, result.notified());
+    }
+
+    @Test
+    void handle_keepsGoingAndCountsFailuresWhenAnEmailDoesNotLeave() {
+        when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        bookedPlaces(2);
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
+        doThrow(new RuntimeException("SMTP")).doNothing().when(mailProvider).send(any());
+
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt.plusDays(1), 120, 8
+        ));
+
+        assertEquals(1, result.notified());
+        assertEquals(1, result.failed());
+    }
+
+    @Test
+    void handle_doesNotWarnBookingsThatAreNotActive() {
+        when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        var confirmed = new WorkshopBooking();
+        confirmed.setId(new WorkshopBookingId("confirmed"));
+        confirmed.setState(WorkshopBookingState.CONFIRMED);
+        var noShow = new WorkshopBooking();
+        noShow.setId(new WorkshopBookingId("no-show"));
+        noShow.setState(WorkshopBookingState.NO_SHOW);
+        when(workshopBookingProvider.readIds(eq(sessionId), any(), isNull(), isNull()))
+                .thenReturn(Stream.of(confirmed.getId(), noShow.getId()));
+        when(workshopBookingProvider.read(confirmed.getId())).thenReturn(Optional.of(confirmed));
+        when(workshopBookingProvider.read(noShow.getId())).thenReturn(Optional.of(noShow));
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt.plusDays(1), 120, 8
+        ));
+
+        assertEquals(1, result.notified());
     }
 
     @Test
