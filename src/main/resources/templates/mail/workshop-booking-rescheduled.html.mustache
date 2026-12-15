@@ -20,19 +20,18 @@
                             <tr>
                                 <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
                                     <span style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;color:#601414;">{{venueName}}</span><br>
-                                    <strong>{{date}} · {{timeRange}}</strong><br>
+                                    {{date}} · {{timeRange}} ({{duration}})<br>
                                     <span style="color:#775546;">Ancien horaire : {{previousDate}} · {{previousTimeRange}}</span><br>
-                                    {{venueAddress}}<br>
-                                    <a href="{{mapUrl}}" style="color:#601414;text-decoration:underline;">Voir sur la carte</a>
+                                    <a href="{{mapUrl}}" style="color:#775546;text-decoration:underline;">{{venueAddress}}</a>
                                 </td>
                             </tr>
                         </table>
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
+                    <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#775546;">
                         Ce nouvel horaire ne vous convient pas ? Vous pouvez <a href="{{cancelUrl}}" style="color:#601414;text-decoration:underline;">annuler votre réservation</a>
-                        jusqu'au {{cancellationDeadline}}.
+                        jusqu'au {{cancellationDeadline}}. Au-delà, écrivez-nous sur Instagram.
                     </td>
                 </tr>
 {{> partials/footer.html.mustache}}

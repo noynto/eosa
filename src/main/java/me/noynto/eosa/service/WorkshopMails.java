@@ -73,6 +73,7 @@ public final class WorkshopMails {
         model.put("previousTimeRange", WorkshopDates.timeRange(previousSession));
         model.put("date", WorkshopDates.date(session.getStartsAt()));
         model.put("timeRange", WorkshopDates.timeRange(session));
+        model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
         model.put("cancellationDeadline", WorkshopDates.dateInSentence(cancellationDeadline) + " à " + WorkshopDates.time(cancellationDeadline));
         model.put("cancelUrl", publicBaseUrl + "/workshops/bookings/" + booking.getToken() + "/cancel");
         return new Mail(
