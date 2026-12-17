@@ -494,9 +494,8 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             workshopBookingProvider,
-            mailProvider,
-            clock,
-            properties.publicBaseUrl()
+            stripeFetchedCheckouts,
+            clock
         );
         ReadWorkshopBooking readWorkshopBooking = new ReadWorkshopBooking(
             workshopBookingProvider,
@@ -504,11 +503,12 @@ public class Bootstrap {
             workshopVenueProvider
         );
         ReadWorkshopBookings readWorkshopBookings = new ReadWorkshopBookings(workshopBookingProvider, workshopSessionProvider);
-        ConfirmWorkshopBooking confirmWorkshopBooking = new ConfirmWorkshopBooking(
+        ConfirmWorkshopBookingPayment confirmWorkshopBookingPayment = new ConfirmWorkshopBookingPayment(
             workshopBookingProvider,
             workshopSessionProvider,
             workshopVenueProvider,
             workshopWaitlistEntryProvider,
+            stripeFetchedCheckouts,
             mailProvider,
             clock,
             properties.publicBaseUrl()
@@ -784,12 +784,12 @@ public class Bootstrap {
                 new PostWorkshopWaitlistLeaveHandler(leaveWorkshopWaitlist)
             );
             javalinConfig.routes.get(
-                "/workshops/bookings/{token}/confirm",
-                new GetWorkshopBookingConfirmHandler(readWorkshopBooking, clock, baseUrl)
+                "/workshops/bookings/{token}",
+                new GetWorkshopBookingHandler(readWorkshopBooking, clock, baseUrl)
             );
-            javalinConfig.routes.post(
-                "/workshops/bookings/{token}/confirm",
-                new PostWorkshopBookingConfirmHandler(confirmWorkshopBooking)
+            javalinConfig.routes.get(
+                "/workshops/bookings/{token}/paid",
+                new GetWorkshopBookingPaidHandler(confirmWorkshopBookingPayment)
             );
             javalinConfig.routes.get(
                 "/workshops/bookings/{token}/cancel",

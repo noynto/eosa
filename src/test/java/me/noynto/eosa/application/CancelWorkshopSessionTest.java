@@ -102,8 +102,8 @@ class CancelWorkshopSessionTest {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(sessionStartingAt("2026-11-14T13:00:00Z")));
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
         var confirmed = booking("confirmed", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
-        var awaiting = booking("awaiting", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(5)));
-        var stale = booking("stale", WorkshopBookingState.PENDING, now.minus(Duration.ofHours(2)));
+        var awaiting = booking("awaiting", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(5)));
+        var stale = booking("stale", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofHours(2)));
         var expired = booking("expired", WorkshopBookingState.EXPIRED, now.minus(Duration.ofDays(2)));
         // Un e-mail qui échoue ne doit pas empêcher d'annuler et de prévenir les autres.
         doThrow(new RuntimeException("SMTP")).when(mailProvider).send(argThat(mail -> mail.to().equals("confirmed@example.com")));
@@ -113,7 +113,7 @@ class CancelWorkshopSessionTest {
         assertEquals(WorkshopBookingState.CANCELLED, confirmed.getState());
         assertEquals(WorkshopBookingState.CANCELLED, awaiting.getState());
         assertEquals(now, awaiting.getCancelledAt());
-        assertEquals(WorkshopBookingState.PENDING, stale.getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, stale.getState());
         assertEquals(WorkshopBookingState.EXPIRED, expired.getState());
         var mails = ArgumentCaptor.forClass(Mail.class);
         verify(mailProvider, times(2)).send(mails.capture());

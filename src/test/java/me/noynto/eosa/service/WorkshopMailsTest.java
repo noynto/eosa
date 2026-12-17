@@ -26,7 +26,7 @@ class WorkshopMailsTest {
 
         assertEquals("ada@example.com", mail.to());
         assertEquals("workshop-booking-confirmation", mail.template());
-        assertEquals("Votre place est réservée — Atelier EOSA chez Café des Arts", mail.subject());
+        assertEquals("Votre réservation est confirmée — Atelier EOSA chez Café des Arts", mail.subject());
         assertEquals("Ada", mail.model().get("firstName"));
         assertEquals("12 rue des Arts, 54000 Nancy", mail.model().get("venueAddress"));
         assertEquals("https://eosa.me/workshops/bookings/token-ada/cancel", mail.model().get("cancelUrl"));

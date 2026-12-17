@@ -77,10 +77,10 @@ public record GetAdminWorkshopBookingsHandler(
         row.put("phone", booking.getPhone() != null ? booking.getPhone() : "");
         row.put("bookedAt", BOOKED_AT.format(booking.getCreatedAt().atZone(WorkshopSession.ZONE)));
         row.put("state", switch (booking.getState()) {
-            case PENDING -> booking.isAwaitingConfirmation(now) ? "En attente de confirmation" : "Non confirmée";
+            case PENDING_PAYMENT -> booking.isAwaitingPayment(now) ? "En attente de paiement" : "Non payée";
             case CONFIRMED -> "Confirmée";
             case CANCELLED -> "Annulée";
-            case EXPIRED -> "Non confirmée";
+            case EXPIRED -> "Non payée";
             case ATTENDED -> "Présente";
             case NO_SHOW -> "Absente";
         });

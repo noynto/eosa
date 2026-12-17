@@ -9,10 +9,14 @@ import java.time.Instant;
 public class WorkshopBooking {
 
     /**
-     * Délai pour confirmer sa place depuis l'e-mail : pendant ce temps, la réservation PENDING retient
-     * sa place ; au-delà, la place est libérée.
+     * Durée pendant laquelle une réservation PENDING_PAYMENT retient ses places : la session Stripe dure 31 minutes
+     * (minimum de Stripe, avec une minute de marge) et la rétention va une minute au-delà, pour qu'un paiement
+     * qui aboutit à la limite trouve encore sa place.
      */
-    public static final Duration CONFIRMATION_DELAY = Duration.ofMinutes(30);
+    public static final Duration PAYMENT_HOLD = Duration.ofMinutes(32);
+
+    /** Durée de la session de paiement Stripe. */
+    public static final Duration PAYMENT_SESSION_DURATION = Duration.ofMinutes(31);
 
     /**
      * La participante peut annuler elle-même jusqu'à ce délai avant le début ; au-delà, elle contacte EOSA.
@@ -48,6 +52,8 @@ public class WorkshopBooking {
     /** Nature et montant par place du montant de réservation, copiés de la session à la réservation. */
     private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
     private int unitBookingAmountCents;
+    /** Session Stripe Checkout qui porte le paiement ; null avant sa création. */
+    private String stripeCheckoutSessionId;
 
     public WorkshopBooking() {
     }
@@ -56,14 +62,14 @@ public class WorkshopBooking {
      * Réservation encore valable (en attente de confirmation ou confirmée), donc annulable.
      */
     public boolean isActive(Instant now) {
-        return state == WorkshopBookingState.CONFIRMED || isAwaitingConfirmation(now);
+        return state == WorkshopBookingState.CONFIRMED || isAwaitingPayment(now);
     }
 
     /**
-     * Une réservation PENDING n'occupe sa place que pendant le délai de confirmation.
+     * Une réservation PENDING_PAYMENT n'occupe ses places que pendant la rétention.
      */
-    public boolean isAwaitingConfirmation(Instant now) {
-        return state == WorkshopBookingState.PENDING && now.isBefore(createdAt.plus(CONFIRMATION_DELAY));
+    public boolean isAwaitingPayment(Instant now) {
+        return state == WorkshopBookingState.PENDING_PAYMENT && now.isBefore(createdAt.plus(PAYMENT_HOLD));
     }
 
     /**
@@ -72,10 +78,18 @@ public class WorkshopBooking {
      */
     public boolean occupiesAPlace(Instant now) {
         return switch (state) {
-            case PENDING -> isAwaitingConfirmation(now);
+            case PENDING_PAYMENT -> isAwaitingPayment(now);
             case CONFIRMED, ATTENDED, NO_SHOW -> true;
             case CANCELLED, EXPIRED -> false;
         };
+    }
+
+    public String getStripeCheckoutSessionId() {
+        return stripeCheckoutSessionId;
+    }
+
+    public void setStripeCheckoutSessionId(String stripeCheckoutSessionId) {
+        this.stripeCheckoutSessionId = stripeCheckoutSessionId;
     }
 
     public int getSeats() {

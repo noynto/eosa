@@ -74,6 +74,9 @@ public class WorkshopSession {
         }
     }
 
+    /** Stripe refuse un paiement de moins de 0,50 € : une place coûte au moins ce montant. */
+    public static final int MIN_BOOKING_AMOUNT_CENTS = 50;
+
     /** Plafond d'un supplément, en centimes. */
     public static final int MAX_SUPPLEMENT_CENTS = 10000;
 
@@ -90,8 +93,9 @@ public class WorkshopSession {
         if (cents == null) {
             return;
         }
-        if (cents < 1) {
-            throw new RuntimeException("Le montant de réservation doit être positif.");
+        if (cents < MIN_BOOKING_AMOUNT_CENTS) {
+            throw new RuntimeException("Le montant de réservation doit être d'au moins "
+                    + WorkshopJewelPrices.euros(MIN_BOOKING_AMOUNT_CENTS) + " par place (minimum accepté par le paiement en ligne).");
         }
         if (kind == WorkshopBookingAmountKind.DEPOSIT && cents >= WorkshopJewelPrices.BRACELET_CENTS) {
             throw new RuntimeException("L'acompte doit être inférieur au prix du bracelet ("

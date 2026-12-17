@@ -58,7 +58,7 @@ public record CancelWorkshopSession(
 
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
         var activeBookingIds = workshopBookingProvider
-                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING, WorkshopBookingState.CONFIRMED), null, null)
+                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED), null, null)
                 .toList();
         for (var bookingId : activeBookingIds) {
             WorkshopBooking workshopBooking = workshopBookingProvider.read(bookingId).orElseThrow();

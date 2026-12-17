@@ -3,9 +3,12 @@ package me.noynto.eosa.infrastructure.web;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopBooking;
+import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -15,10 +18,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Page du lien « Confirmer ma place ». Un simple affichage ne confirme rien (les messageries ouvrent
- * parfois les liens d'elles-mêmes) : la confirmation se fait avec le bouton, en POST.
+ * Page d'une réservation, atteinte par son jeton : en attente du paiement, confirmée, expirée ou annulée. Elle
+ * n'agit sur rien : la confirmation du paiement a sa propre adresse ({@link GetWorkshopBookingPaidHandler}).
  */
-public record GetWorkshopBookingConfirmHandler(
+public record GetWorkshopBookingHandler(
         ReadWorkshopBooking readWorkshopBooking,
         Clock clock,
         String baseUrl
@@ -37,7 +40,7 @@ public record GetWorkshopBookingConfirmHandler(
         var session = overview.session();
         var venue = overview.venue();
         Instant now = clock.instant();
-        boolean awaiting = booking.isAwaitingConfirmation(now);
+        boolean awaiting = booking.isAwaitingPayment(now);
         boolean confirmed = booking.getState() == WorkshopBookingState.CONFIRMED
                 || booking.getState() == WorkshopBookingState.ATTENDED
                 || booking.getState() == WorkshopBookingState.NO_SHOW;
@@ -46,9 +49,11 @@ public record GetWorkshopBookingConfirmHandler(
         String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
         boolean hasVenueImage = venue.getImageId() != null;
         Instant cancellationDeadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
+        boolean hasAmount = booking.getUnitBookingAmountCents() > 0;
+        boolean deposit = booking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT;
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", confirmed ? "Eosa — Votre place est réservée" : "Eosa — Confirmez votre place");
+        model.put("title", confirmed ? "Eosa — Réservation confirmée" : "Eosa — Votre réservation");
         model.put("description", "Votre réservation à l'atelier EOSA chez " + venue.getName() + ".");
         model.put("ogImageUrl", baseUrl + "/workshops.webp");
         model.put("canonicalUrl", baseUrl + "/workshops");
@@ -71,7 +76,19 @@ public record GetWorkshopBookingConfirmHandler(
         model.put("expired", expired);
         model.put("canStillCancel", confirmed && now.isBefore(cancellationDeadline));
         model.put("cancellationDeadline", WorkshopDates.dateInSentence(cancellationDeadline) + " à " + WorkshopDates.time(cancellationDeadline));
-        ctx.render("workshop-booking-confirm.mustache", model);
+        model.put("hasAmount", hasAmount);
+        model.put("seatsLabel", booking.getSeats() + (booking.getSeats() > 1 ? " places" : " place"));
+        model.put("isDeposit", deposit);
+        model.put("amountLabel", deposit ? "Acompte" : "Supplément");
+        model.put("unit", WorkshopJewelPrices.euros(booking.getUnitBookingAmountCents()));
+        model.put("total", WorkshopJewelPrices.euros(booking.getSeats() * booking.getUnitBookingAmountCents()));
+        model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
+        model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
+        model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                booking.getBookingAmountKind(), WorkshopJewelPrices.NECKLACE_CENTS, booking.getUnitBookingAmountCents())));
+        model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                booking.getBookingAmountKind(), WorkshopJewelPrices.BRACELET_CENTS, booking.getUnitBookingAmountCents())));
+        ctx.render("workshop-booking.mustache", model);
     }
 
 }

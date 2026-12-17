@@ -5,6 +5,7 @@ import me.noynto.eosa.infrastructure.fetch.stripe.resource.StripeCheckoutSession
 import me.noynto.eosa.shared.CartId;
 import me.noynto.eosa.shared.CheckoutId;
 import me.noynto.eosa.shared.CheckoutSessionId;
+import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.JewelId;
@@ -152,6 +153,10 @@ public record StripeFetchedCheckouts(
         if (giftCardId != null && !giftCardId.isBlank()) {
             checkout.setGiftCardId(new GiftCardId(giftCardId));
         }
+        String workshopBookingId = stripeSession.metadata("workshop_booking_id");
+        if (workshopBookingId != null && !workshopBookingId.isBlank()) {
+            checkout.setWorkshopBookingId(new WorkshopBookingId(workshopBookingId));
+        }
         var customer = stripeSession.customerDetails();
         if (customer != null) {
             checkout.setCustomerName(customer.name());
@@ -177,6 +182,9 @@ public record StripeFetchedCheckouts(
     public Checkout write(Checkout checkout) {
         if (checkout.getGiftCardId() != null) {
             return writeGiftCard(checkout);
+        }
+        if (checkout.getWorkshopBookingId() != null) {
+            return writeWorkshopBooking(checkout);
         }
         try {
             List<StripeCheckoutSessionResource.LineItem> lineItems = checkout.getItems()
@@ -226,6 +234,35 @@ public record StripeFetchedCheckouts(
             return checkout;
         } catch (Exception e) {
             throw new RuntimeException("Erreur lors de la création de la session Stripe.", e);
+        }
+    }
+
+    /** Session de paiement d'une réservation d'atelier : une ligne par place, la réservation en métadonnée. */
+    private Checkout writeWorkshopBooking(Checkout checkout) {
+        if (checkout.getItems() == null || checkout.getItems().size() != 1 || checkout.getExpiresAt() == null) {
+            throw new IllegalArgumentException("Une session de réservation porte une ligne et une date d'expiration.");
+        }
+        try {
+            var item = checkout.getItems().getFirst();
+            var stripeCheckoutSession = checkoutSessionResource.postWorkshopBooking(
+                    new StripeCheckoutSessionResource.LineItem(
+                            item.getName(), item.getUnitPrice(), item.getQuantity(), null, null, null),
+                    checkout.getWorkshopBookingId().value(),
+                    checkout.getCustomerEmail(),
+                    checkout.getExpiresAt().getEpochSecond(),
+                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken() + "/paid",
+                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken());
+
+            CheckoutSession checkoutSession = new CheckoutSession();
+            checkoutSession.setUri(URI.create(stripeCheckoutSession.url()));
+            checkoutSession.setStatus(CheckoutSessionStatus.OPENED);
+            CheckoutSessionId checkoutSessionId = new CheckoutSessionId();
+            checkoutSessionId.setStripe(stripeCheckoutSession.id());
+            checkoutSession.setId(checkoutSessionId);
+            checkout.setSession(checkoutSession);
+            return checkout;
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur lors de la création de la session Stripe de la réservation.", e);
         }
     }
 

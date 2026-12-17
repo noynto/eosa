@@ -4,6 +4,7 @@ import me.noynto.eosa.shared.CartId;
 import me.noynto.eosa.shared.CheckoutId;
 import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.PromoCodeId;
+import me.noynto.eosa.shared.WorkshopBookingId;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,8 +29,31 @@ public class Checkout {
     private GiftCardId usedGiftCardId;
     private BigDecimal usedGiftCardAmount;
     private Instant expiresAt;
+    private WorkshopBookingId workshopBookingId;
+    private String workshopBookingToken;
 
     public Checkout() {
+    }
+
+    /**
+     * Réservation d'atelier payée par cette session ; null pour un panier de bijoux ou une carte cadeau. Une session
+     * de réservation n'a ni panier, ni livraison, ni adresse, et ne donne jamais une commande.
+     */
+    public WorkshopBookingId getWorkshopBookingId() {
+        return workshopBookingId;
+    }
+
+    public void setWorkshopBookingId(WorkshopBookingId workshopBookingId) {
+        this.workshopBookingId = workshopBookingId;
+    }
+
+    /** Jeton de la réservation : il compose les adresses de retour de la session de paiement. */
+    public String getWorkshopBookingToken() {
+        return workshopBookingToken;
+    }
+
+    public void setWorkshopBookingToken(String workshopBookingToken) {
+        this.workshopBookingToken = workshopBookingToken;
     }
 
     /**

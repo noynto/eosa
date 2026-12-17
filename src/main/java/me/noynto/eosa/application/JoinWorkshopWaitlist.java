@@ -59,7 +59,7 @@ public record JoinWorkshopWaitlist(
         }
         boolean bookingOpen = !now.isBefore(workshopSession.getBookingOpensAt());
         long occupiedPlaces = workshopBookingProvider
-                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING, WorkshopBookingState.CONFIRMED,
+                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED,
                         WorkshopBookingState.ATTENDED, WorkshopBookingState.NO_SHOW), null, null)
                 .map(id -> workshopBookingProvider.read(id).orElseThrow())
                 .filter(booking -> booking.occupiesAPlace(now))
@@ -76,7 +76,7 @@ public record JoinWorkshopWaitlist(
                     + "contactez-nous sur Instagram (@eosa.bijoux) pour réserver.");
         }
         boolean alreadyBooked = workshopBookingProvider
-                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING, WorkshopBookingState.CONFIRMED), email, null)
+                .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED), email, null)
                 .map(id -> workshopBookingProvider.read(id).orElseThrow())
                 .anyMatch(booking -> booking.isActive(now));
         if (alreadyBooked) {

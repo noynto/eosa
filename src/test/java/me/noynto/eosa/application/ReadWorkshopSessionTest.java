@@ -57,8 +57,8 @@ class ReadWorkshopSessionTest {
     @Test
     void handle_returnsTheSessionItsVenueItsOccupiedPlacesAndItsWaitlist() {
         booking("confirmed", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
-        booking("awaiting", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(5)));
-        booking("stale", WorkshopBookingState.PENDING, now.minus(Duration.ofHours(2)));
+        booking("awaiting", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(5)));
+        booking("stale", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofHours(2)));
         booking("cancelled", WorkshopBookingState.CANCELLED, now.minus(Duration.ofDays(2)));
         waiting("rosa@example.com", null);
         waiting("gone@example.com", now.minus(Duration.ofHours(1)));

@@ -4,13 +4,13 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.RequestWorkshopBooking;
 import me.noynto.eosa.shared.WorkshopSessionId;
-import me.noynto.eosa.workshop.WorkshopBooking;
+import io.javalin.http.HttpStatus;
 
 import java.util.Map;
 
 /**
- * Demande de réservation depuis la page d'une session. La réponse est un fragment htmx (voir
- * {@link WorkshopFormResponse}) : la confirmation « Vérifiez votre boîte mail » remplace le formulaire.
+ * Demande de réservation depuis la page d'une session : les places sont retenues et la personne est envoyée payer
+ * chez Stripe. Un refus s'affiche sous le formulaire (voir {@link WorkshopFormResponse}).
  */
 public record PostWorkshopBookingHandler(
         RequestWorkshopBooking requestWorkshopBooking,
@@ -31,7 +31,8 @@ public record PostWorkshopBookingHandler(
         // Robot : on fait comme si la demande était partie, sans rien enregistrer ni envoyer.
         String honeypot = ctx.formParam(HONEYPOT);
         if (honeypot != null && !honeypot.isBlank()) {
-            requested(ctx, firstName, email);
+            // Un robot n'a rien payé : on le renvoie sur la page des ateliers.
+            ctx.redirect("/workshops", HttpStatus.SEE_OTHER);
             return;
         }
         if (!requestRateLimiter.tryAcquire(RequestRateLimiter.clientOf(ctx))) {
@@ -40,37 +41,28 @@ public record PostWorkshopBookingHandler(
             return;
         }
 
-        WorkshopBooking workshopBooking;
+        RequestWorkshopBooking.Result result;
         try {
-            workshopBooking = requestWorkshopBooking.handle(new RequestWorkshopBooking.Command(
+            result = requestWorkshopBooking.handle(new RequestWorkshopBooking.Command(
                     new WorkshopSessionId(ctx.pathParam("id")),
                     firstName,
                     valueOf(ctx, "lastName"),
                     email,
                     valueOf(ctx, "phone"),
+                    WorkshopSessionFormat.parseInteger(ctx.formParam("seats")),
                     ctx.formParam("acceptedConditions") != null
-            )).booking();
+            ));
         } catch (RuntimeException e) {
             WorkshopFormResponse.error(ctx, baseUrl, e.getMessage());
             return;
         }
-        requested(ctx, workshopBooking.getFirstName(), workshopBooking.getEmail());
-    }
-
-    private void requested(Context ctx, String firstName, String email) {
+        // Les places sont retenues : la personne va payer chez Stripe.
         if (WorkshopFormResponse.isHtmx(ctx)) {
-            ctx.render("partials/workshop-booking-requested.mustache", Map.of(
-                    "sessionId", ctx.pathParam("id"),
-                    "firstName", firstName,
-                    "email", email,
-                    "confirmationDelayMinutes", WorkshopBooking.CONFIRMATION_DELAY.toMinutes()
-            ));
+            ctx.header("HX-Redirect", result.paymentUri().toString());
+            ctx.status(HttpStatus.NO_CONTENT);
             return;
         }
-        WorkshopFormResponse.page(ctx, baseUrl, "Vérifiez votre boîte mail",
-                "Merci " + firstName + " ! Nous venons d'envoyer un e-mail à " + email + ". Votre place est retenue pendant "
-                        + WorkshopBooking.CONFIRMATION_DELAY.toMinutes() + " minutes : cliquez sur « Confirmer ma place » dans l'e-mail pour la garder.",
-                false);
+        ctx.redirect(result.paymentUri().toString(), HttpStatus.SEE_OTHER);
     }
 
     private static String valueOf(Context ctx, String field) {

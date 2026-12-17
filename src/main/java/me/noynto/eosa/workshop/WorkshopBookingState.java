@@ -1,11 +1,11 @@
 package me.noynto.eosa.workshop;
 
 public enum WorkshopBookingState {
-    /** En attente de confirmation depuis l'e-mail : la place est retenue pendant le délai de confirmation. */
-    PENDING,
+    /** En attente du paiement : les places sont retenues pendant la durée de la session de paiement. */
+    PENDING_PAYMENT,
     CONFIRMED,
     CANCELLED,
-    /** Jamais confirmée dans le délai : la place est libérée. */
+    /** Jamais payée dans le délai : les places sont libérées. */
     EXPIRED,
     ATTENDED,
     NO_SHOW

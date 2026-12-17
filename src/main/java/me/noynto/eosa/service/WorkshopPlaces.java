@@ -20,7 +20,7 @@ public final class WorkshopPlaces {
      * écarte ensuite celles dont le délai de confirmation est passé.
      */
     public static final Set<WorkshopBookingState> OCCUPYING_STATES = Set.copyOf(EnumSet.of(
-            WorkshopBookingState.PENDING, WorkshopBookingState.CONFIRMED,
+            WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED,
             WorkshopBookingState.ATTENDED, WorkshopBookingState.NO_SHOW
     ));
 

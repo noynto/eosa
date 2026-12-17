@@ -90,7 +90,8 @@ public record JdbcPersistedWorkshopBookings(
         String sql = """
                 SELECT id, session_id, first_name, last_name, email, phone, state, cancel_token,
                        created_at, confirmed_at, cancelled_at, confirmation_email_sent_at, cancellation_email_sent_at,
-                       reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents
+                       reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents,
+                       stripe_checkout_session_id
                 FROM workshop_bookings WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -116,14 +117,16 @@ public record JdbcPersistedWorkshopBookings(
                 INSERT INTO workshop_bookings (id, session_id, first_name, last_name, email, phone, state, cancel_token,
                                                created_at, confirmed_at, cancelled_at, confirmation_email_sent_at,
                                                cancellation_email_sent_at, reminder_email_sent_at, seats,
-                                               booking_amount_kind, unit_booking_amount_cents)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               booking_amount_kind, unit_booking_amount_cents,
+                                               stripe_checkout_session_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                     email = EXCLUDED.email, phone = EXCLUDED.phone, state = EXCLUDED.state,
                     confirmed_at = EXCLUDED.confirmed_at, cancelled_at = EXCLUDED.cancelled_at,
                     confirmation_email_sent_at = EXCLUDED.confirmation_email_sent_at,
                     cancellation_email_sent_at = EXCLUDED.cancellation_email_sent_at,
-                    reminder_email_sent_at = EXCLUDED.reminder_email_sent_at
+                    reminder_email_sent_at = EXCLUDED.reminder_email_sent_at,
+                    stripe_checkout_session_id = EXCLUDED.stripe_checkout_session_id
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -144,6 +147,7 @@ public record JdbcPersistedWorkshopBookings(
             statement.setInt(15, workshopBooking.getSeats());
             statement.setString(16, workshopBooking.getBookingAmountKind().name());
             statement.setInt(17, workshopBooking.getUnitBookingAmountCents());
+            statement.setString(18, workshopBooking.getStripeCheckoutSessionId());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire la réservation d'atelier " + workshopBooking.getId().value() + ".", e);
@@ -187,6 +191,7 @@ public record JdbcPersistedWorkshopBookings(
         workshopBooking.setSeats(resultSet.getInt("seats"));
         workshopBooking.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
         workshopBooking.setUnitBookingAmountCents(resultSet.getInt("unit_booking_amount_cents"));
+        workshopBooking.setStripeCheckoutSessionId(resultSet.getString("stripe_checkout_session_id"));
         return workshopBooking;
     }
 

@@ -60,9 +60,9 @@ class ExpirePendingWorkshopBookingsTest {
 
     @Test
     void handle_expiresOnlyPendingBookingsPastTheConfirmationDelayAndWarnsTheirWaitlist() {
-        var stale = booking("stale", "session-a", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(31)));
-        var otherStale = booking("other-stale", "session-a", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(40)));
-        var recent = booking("recent", "session-b", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(29)));
+        var stale = booking("stale", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(33)));
+        var otherStale = booking("other-stale", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(40)));
+        var recent = booking("recent", "session-b", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(31)));
         var confirmed = booking("confirmed", "session-b", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
         var rosa = waiting("rosa@example.com", "session-a");
         var lise = waiting("lise@example.com", "session-b");
@@ -72,7 +72,7 @@ class ExpirePendingWorkshopBookingsTest {
         assertEquals(2, expired);
         assertEquals(WorkshopBookingState.EXPIRED, stale.getState());
         assertEquals(WorkshopBookingState.EXPIRED, otherStale.getState());
-        assertEquals(WorkshopBookingState.PENDING, recent.getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, recent.getState());
         assertEquals(WorkshopBookingState.CONFIRMED, confirmed.getState());
         // Une seule notification par session dont une demande a expiré : « session-b » n'a rien perdu.
         var mails = ArgumentCaptor.forClass(Mail.class);
@@ -85,7 +85,7 @@ class ExpirePendingWorkshopBookingsTest {
 
     @Test
     void handle_doesNotWarnAWaitingPersonWarnedLessThanSixHoursAgo() {
-        booking("stale", "session-a", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(31)));
+        booking("stale", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(33)));
         var rosa = waiting("rosa@example.com", "session-a");
         rosa.setLastNotifiedAt(now.minus(Duration.ofHours(1)));
 

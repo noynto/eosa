@@ -5,6 +5,7 @@ import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopSession;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
@@ -47,7 +48,10 @@ public record GetWorkshopSessionHandler(
         boolean notOpenYet = !cancelled && !started && !bookedElsewhere && now.isBefore(session.getBookingOpensAt());
         int remainingPlaces = Math.max(0, session.getCapacity() - overview.occupiedPlaces());
         boolean full = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces == 0;
-        boolean open = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces > 0;
+        boolean openForBookings = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces > 0;
+        // Sans montant, la session ne se réserve pas en ligne : la page le dit au lieu d'un formulaire qui échouerait.
+        boolean open = openForBookings && session.getBookingAmountCents() != null;
+        boolean openWithoutAmount = openForBookings && session.getBookingAmountCents() == null;
         String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
         boolean hasVenueImage = venue.getImageId() != null;
 
@@ -62,7 +66,7 @@ public record GetWorkshopSessionHandler(
         // Indexée tant qu'elle n'est pas terminée : Google peut l'afficher comme évènement, ou comme évènement annulé.
         model.put("noindex", !now.isBefore(session.getEndsAt()));
         model.put("jsonLd", eventJsonLd(session, venue, offerUrl, (String) model.get("description"),
-                (String) model.get("ogImageUrl"), cancelled, open || bookedElsewhere, notOpenYet));
+                (String) model.get("ogImageUrl"), cancelled, openForBookings || bookedElsewhere, notOpenYet));
         model.put("sessionId", session.getId().value());
         model.put("venueName", venue.getName());
         model.put("hasVenueDescription", venue.getDescription() != null);
@@ -84,6 +88,12 @@ public record GetWorkshopSessionHandler(
         model.put("bookingOpensAt", WorkshopDates.dateInSentence(session.getBookingOpensAt()) + " à " + WorkshopDates.time(session.getBookingOpensAt()));
         model.put("full", full);
         model.put("open", open);
+        model.put("openWithoutAmount", openWithoutAmount);
+        // Au plus 4 places par réservation, et jamais plus que ce qui reste.
+        int maxSeats = Math.min(WorkshopBooking.MAX_SEATS, remainingPlaces);
+        model.put("seatOptions", java.util.stream.IntStream.rangeClosed(1, maxSeats)
+                .mapToObj(seats -> Map.<String, Object>of("value", seats, "checked", seats == 1))
+                .toList());
         model.put("remainingPlaces", remainingPlaces == 1 ? "Dernière place" : remainingPlaces + " places restantes");
         ctx.render("workshop-session.mustache", model);
     }

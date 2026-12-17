@@ -142,6 +142,37 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
         return params;
     }
 
+    /**
+     * Session de paiement d'une réservation d'atelier : une ligne (le montant par place, autant de fois que de places),
+     * la réservation en métadonnée {@code workshop_booking_id}, et surtout pas de {@code client_reference_id} (le
+     * rattrapage des commandes ne prend que les sessions d'un panier).
+     */
+    public CheckoutSession postWorkshopBooking(LineItem lineItem, String workshopBookingId, String customerEmail,
+                                               long expiresAt, String successUrl, String cancelUrl)
+            throws IOException, InterruptedException {
+        return http.post("/v1/checkout/sessions",
+                String.join("&", buildWorkshopBookingParams(lineItem, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl)),
+                CheckoutSession.class);
+    }
+
+    List<String> buildWorkshopBookingParams(LineItem lineItem, String workshopBookingId, String customerEmail,
+                                            long expiresAt, String successUrl, String cancelUrl) {
+        List<String> params = new ArrayList<>();
+        params.add("mode=payment");
+        params.add("success_url=" + StripeHttpClient.encode(successUrl));
+        params.add("cancel_url=" + StripeHttpClient.encode(cancelUrl));
+        params.add("line_items[0][price_data][currency]=eur");
+        params.add("line_items[0][price_data][unit_amount]=" + StripeHttpClient.toStripeAmount(lineItem.amount()));
+        params.add("line_items[0][price_data][product_data][name]=" + StripeHttpClient.encode(lineItem.name()));
+        params.add("line_items[0][quantity]=" + lineItem.quantity());
+        if (customerEmail != null) {
+            params.add("customer_email=" + StripeHttpClient.encode(customerEmail));
+        }
+        params.add("expires_at=" + expiresAt);
+        params.add("metadata[workshop_booking_id]=" + StripeHttpClient.encode(workshopBookingId));
+        return params;
+    }
+
     public CheckoutSession retrieveSession(String sessionId) throws IOException, InterruptedException {
         return http.get("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
     }

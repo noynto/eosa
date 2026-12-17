@@ -52,6 +52,24 @@ class StripeCheckoutSessionParamsTest {
     }
 
     @Test
+    void workshopBookingSessionChargesOneLinePerSeatAndCarriesTheBookingInMetadata() {
+        var params = resource.buildWorkshopBookingParams(
+                new StripeCheckoutSessionResource.LineItem("Acompte — atelier EOSA", new BigDecimal("10.00"), 3, null, null, null),
+                "booking-1", "marie@example.com", 1_700_000_000L,
+                "https://shop/workshops/bookings/tok/paid", "https://shop/workshops/bookings/tok");
+
+        assertTrue(params.contains("metadata[workshop_booking_id]=booking-1"), params.toString());
+        assertTrue(params.contains("line_items[0][quantity]=3"), params.toString());
+        assertTrue(params.contains("line_items[0][price_data][unit_amount]=1000"), params.toString());
+        assertTrue(params.contains("expires_at=1700000000"), params.toString());
+        assertTrue(params.contains("customer_email=marie%40example.com"), params.toString());
+        // Jamais une commande de bijoux : ni panier, ni livraison, ni adresse.
+        assertFalse(params.stream().anyMatch(param -> param.startsWith("client_reference_id")), params.toString());
+        assertFalse(params.stream().anyMatch(param -> param.startsWith("shipping_")), params.toString());
+        assertFalse(params.stream().anyMatch(param -> param.startsWith("phone_number_collection")), params.toString());
+    }
+
+    @Test
     void giftCardPartIsOneCouponWithTheCardInMetadataAndAnExpiry() {
         var params = resource.giftCardParams(
                 new StripeCheckoutSessionResource.GiftCardDiscount(new BigDecimal("20.00"), "card-1"), "coupon_1", 1_700_000_000L);

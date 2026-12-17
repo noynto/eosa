@@ -1,7 +1,10 @@
 package me.noynto.eosa.application;
 
+import me.noynto.eosa.checkout.CheckoutProvider;
+import me.noynto.eosa.checkout.CheckoutStatus;
 import me.noynto.eosa.mail.MailProvider;
 import me.noynto.eosa.service.WorkshopMails;
+import me.noynto.eosa.shared.CheckoutSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
@@ -18,25 +21,23 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Confirmation de la place depuis le lien de l'e-mail.
+ * Confirme une réservation dont le paiement a abouti : au retour de la personne sur le site (le site interroge Stripe),
+ * ou depuis la tâche de rattrapage. Idempotent : recharger la page ne confirme rien de plus et n'envoie pas deux reçus.
  */
-public record ConfirmWorkshopBooking(
+public record ConfirmWorkshopBookingPayment(
         WorkshopBookingProvider workshopBookingProvider,
         WorkshopSessionProvider workshopSessionProvider,
         WorkshopVenueProvider workshopVenueProvider,
         WorkshopWaitlistEntryProvider workshopWaitlistEntryProvider,
+        CheckoutProvider checkoutProvider,
         MailProvider mailProvider,
         Clock clock,
         URI publicBaseUrl
 ) {
 
-    private static final Logger LOGGER = Logger.getLogger(ConfirmWorkshopBooking.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(ConfirmWorkshopBookingPayment.class.getName());
 
     public Result handle(Command command) {
-        return new Result(outcomeOf(command));
-    }
-
-    private Outcome outcomeOf(Command command) {
         if (command.token == null || command.token.isBlank()) {
             throw new RuntimeException("Le lien de réservation est incomplet.");
         }
@@ -44,7 +45,10 @@ public record ConfirmWorkshopBooking(
                 .findFirst()
                 .flatMap(workshopBookingProvider::read)
                 .orElseThrow(() -> new RuntimeException("Ce lien de réservation n'est pas valide."));
+        return new Result(outcomeOf(workshopBooking));
+    }
 
+    private Outcome outcomeOf(WorkshopBooking workshopBooking) {
         Instant now = clock.instant();
         switch (workshopBooking.getState()) {
             case CONFIRMED, ATTENDED, NO_SHOW -> {
@@ -56,26 +60,41 @@ public record ConfirmWorkshopBooking(
             case EXPIRED -> {
                 return Outcome.EXPIRED;
             }
-            case PENDING -> {
-                if (!workshopBooking.isAwaitingConfirmation(now)) {
-                    workshopBooking.setState(WorkshopBookingState.EXPIRED);
-                    workshopBookingProvider.write(workshopBooking);
-                    return Outcome.EXPIRED;
-                }
+            case PENDING_PAYMENT -> {
+                // Passe plus bas : Stripe dit si le paiement a abouti.
             }
+        }
+
+        if (workshopBooking.getStripeCheckoutSessionId() == null) {
+            return Outcome.EXPIRED;
+        }
+        var sessionId = new CheckoutSessionId();
+        sessionId.setStripe(workshopBooking.getStripeCheckoutSessionId());
+        boolean paid = checkoutProvider.readIds(sessionId, null, null)
+                .findFirst()
+                .flatMap(checkoutProvider::read)
+                .map(checkout -> checkout.getStatus() == CheckoutStatus.COMPLETED)
+                .orElse(false);
+        if (!paid) {
+            if (!workshopBooking.isAwaitingPayment(now)) {
+                workshopBooking.setState(WorkshopBookingState.EXPIRED);
+                workshopBookingProvider.write(workshopBooking);
+                return Outcome.EXPIRED;
+            }
+            return Outcome.AWAITING_PAYMENT;
         }
 
         workshopBooking.setState(WorkshopBookingState.CONFIRMED);
         workshopBooking.setConfirmedAt(now);
         workshopBookingProvider.write(workshopBooking);
-        // Elle a sa place : elle sort de la liste d'attente de la session.
+        // Elle a ses places : elle sort de la liste d'attente de la session.
         workshopWaitlistEntryProvider.readIds(workshopBooking.getSessionId(), workshopBooking.getEmail(), null, true)
                 .map(id -> workshopWaitlistEntryProvider.read(id).orElseThrow())
                 .forEach(entry -> {
                     entry.setRemovedAt(now);
                     workshopWaitlistEntryProvider.write(entry);
                 });
-        // La place est confirmée même si l'e-mail récapitulatif ne part pas : il sera renvoyé plus tard.
+        // La réservation est confirmée même si le reçu ne part pas : il sera renvoyé plus tard.
         try {
             WorkshopSession workshopSession = workshopSessionProvider.read(workshopBooking.getSessionId()).orElseThrow();
             WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
@@ -83,7 +102,7 @@ public record ConfirmWorkshopBooking(
             workshopBooking.setConfirmationEmailSentAt(now);
             workshopBookingProvider.write(workshopBooking);
         } catch (RuntimeException e) {
-            LOGGER.log(Level.WARNING, "L'e-mail récapitulatif de la réservation " + workshopBooking.getId().value()
+            LOGGER.log(Level.WARNING, "Le reçu de la réservation " + workshopBooking.getId().value()
                     + " n'est pas parti, il sera renvoyé plus tard.", e);
         }
         return Outcome.CONFIRMED;
@@ -100,11 +119,13 @@ public record ConfirmWorkshopBooking(
     }
 
     public enum Outcome {
-        /** La place vient d'être confirmée. */
+        /** Le paiement vient d'être constaté : la réservation est confirmée. */
         CONFIRMED,
-        /** La place était déjà confirmée (lien utilisé deux fois). */
+        /** La réservation était déjà confirmée (page rechargée). */
         ALREADY_CONFIRMED,
-        /** Le délai de confirmation est dépassé : la place a été libérée. */
+        /** Stripe n'a pas encore confirmé le paiement ; la personne peut être encore chez Stripe. */
+        AWAITING_PAYMENT,
+        /** Le délai est dépassé sans paiement : les places ont été libérées. */
         EXPIRED,
         CANCELLED
     }

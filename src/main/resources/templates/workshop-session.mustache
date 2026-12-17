@@ -133,6 +133,13 @@
         </div>
         {{/full}}
 
+        {{#openWithoutAmount}}
+        <div class="border border-bg-border rounded-2xl p-6 text-center">
+            <h2 class="font-serif text-2xl font-normal mb-2">Réservation en ligne bientôt disponible</h2>
+            <p class="text-sm text-secondary">Le tarif de cet atelier n'est pas encore publié. Écrivez-nous sur Instagram (<a href="https://www.instagram.com/eosa.bijoux" class="underline underline-offset-4 hover:text-primary">@eosa.bijoux</a>) pour réserver.</p>
+        </div>
+        {{/openWithoutAmount}}
+
         {{#open}}
         <div id="booking-box">
             <div class="flex items-baseline justify-between gap-3 mb-6">
@@ -143,6 +150,19 @@
             <form method="post" action="/workshops/sessions/{{sessionId}}/bookings"
                   hx-post="/workshops/sessions/{{sessionId}}/bookings" hx-target="#booking-box" hx-swap="outerHTML"
                   class="flex flex-col gap-4">
+                <fieldset class="flex flex-col gap-2">
+                    <legend class="text-xs text-secondary mb-1">Nombre de places</legend>
+                    <div class="flex flex-wrap gap-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change"
+                         hx-include="input[name='seats']:checked" hx-target="#workshop-quote" hx-swap="outerHTML">
+                        {{#seatOptions}}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="seats" value="{{value}}" class="peer sr-only"{{#checked}} checked{{/checked}}>
+                            <span class="min-w-11 min-h-11 px-4 inline-flex items-center justify-center rounded-full border border-outline text-sm peer-checked:bg-secondary peer-checked:text-bg peer-checked:border-secondary peer-focus-visible:ring-2 peer-focus-visible:ring-secondary">{{value}}</span>
+                        </label>
+                        {{/seatOptions}}
+                    </div>
+                </fieldset>
+                <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label for="firstName" class="text-xs text-secondary">Prénom</label>
@@ -159,7 +179,7 @@
                     <label for="email" class="text-xs text-secondary">E-mail</label>
                     <input id="email" name="email" type="email" required autocomplete="email"
                            class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    <span class="text-xs text-muted">Vous y recevrez le lien pour confirmer votre place.</span>
+                    <span class="text-xs text-muted">Vous y recevrez le reçu de votre réservation.</span>
                 </div>
                 <div class="flex flex-col gap-1.5">
                     <label for="phone" class="text-xs text-secondary">Téléphone <span class="text-muted">(facultatif)</span></label>
@@ -174,15 +194,14 @@
                 </div>
                 <label class="flex items-start gap-3 text-xs text-secondary leading-relaxed">
                     <input name="acceptedConditions" type="checkbox" required class="mt-0.5 accent-primary">
-                    <span>J'accepte les conditions : annulation libre jusqu'à 48 h avant l'atelier ; en cas d'absence sans prévenir, la réservation en ligne ne me sera plus proposée pendant un an. Mes données sont supprimées un an après l'atelier (<a href="/privacy" class="underline underline-offset-2 hover:text-primary">confidentialité</a>).</span>
+                    <span>J'accepte les conditions : annulation possible jusqu'à 48 h avant l'atelier ; en cas d'absence sans prévenir, la réservation en ligne ne me sera plus proposée pendant un an. Mes données sont supprimées un an après l'atelier (<a href="/privacy" class="underline underline-offset-2 hover:text-primary">confidentialité</a>).</span>
                 </label>
                 <p class="text-xs text-muted leading-relaxed">
-                    Aucun paiement en ligne : l'atelier se règle sur place (collier 33 €, bracelet 23 €, choix sur place).
-                    Après l'envoi, confirmez votre place grâce à l'e-mail que vous allez recevoir.
+                    Vous réglez en ligne le montant ci-dessus, par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.
                 </p>
                 <div id="form-error" role="alert"></div>
                 <button type="submit" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-                    Réserver ma place
+                    Réserver et payer
                 </button>
             </form>
         </div>

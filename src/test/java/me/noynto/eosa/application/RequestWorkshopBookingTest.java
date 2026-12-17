@@ -1,11 +1,14 @@
 package me.noynto.eosa.application;
 
-import me.noynto.eosa.mail.Mail;
-import me.noynto.eosa.mail.MailProvider;
+import me.noynto.eosa.checkout.Checkout;
+import me.noynto.eosa.checkout.CheckoutProvider;
+import me.noynto.eosa.checkout.CheckoutSession;
+import me.noynto.eosa.shared.CheckoutSessionId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -44,7 +47,7 @@ class RequestWorkshopBookingTest {
 
     @Mock WorkshopSessionProvider workshopSessionProvider;
     @Mock WorkshopVenueProvider workshopVenueProvider;
-    @Mock MailProvider mailProvider;
+    @Mock CheckoutProvider checkoutProvider;
 
     private final Instant now = Instant.parse("2026-11-10T10:00:00Z");
     private final Clock clock = Clock.fixed(now, ZoneOffset.UTC);
@@ -62,7 +65,9 @@ class RequestWorkshopBookingTest {
         // Samedi 14 novembre 2026, 14 h 00 à Paris : réservations ouvertes depuis le 7 novembre.
         session.setStartsAt(Instant.parse("2026-11-14T13:00:00Z"));
         session.setDurationMinutes(120);
-        session.setCapacity(2);
+        session.setCapacity(4);
+        session.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
+        session.setBookingAmountCents(1000);
         session.setState(WorkshopSessionState.SCHEDULED);
         var venue = new WorkshopVenue();
         venue.setId(venueId);
@@ -72,56 +77,82 @@ class RequestWorkshopBookingTest {
         venue.setCity("Nancy");
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(session));
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue));
+        when(checkoutProvider.write(any())).thenAnswer(inv -> {
+            Checkout checkout = inv.getArgument(0);
+            var sessionId = new CheckoutSessionId();
+            sessionId.setStripe("cs_test_1");
+            var checkoutSession = new CheckoutSession();
+            checkoutSession.setId(sessionId);
+            checkoutSession.setUri(URI.create("https://checkout.stripe.test/pay/cs_test_1"));
+            checkout.setSession(checkoutSession);
+            return checkout;
+        });
     }
 
     @Test
-    void handle_holdsThePlaceAndSendsTheConfirmationLink() {
-        WorkshopBooking result = requestWorkshopBooking().handle(command(" Marie ", "Curie", "Marie@Example.com")).booking();
+    void handle_holdsTheSeatsAndSendsThePersonToPay() {
+        var result = requestWorkshopBooking().handle(command(" Marie ", "Curie", "Marie@Example.com", 3));
+        WorkshopBooking booking = result.booking();
 
-        assertEquals(WorkshopBookingState.PENDING, result.getState());
-        assertEquals("Marie", result.getFirstName());
-        assertEquals(now, result.getCreatedAt());
-        assertNotNull(result.getToken());
-        assertTrue(result.getToken().length() >= 40, "le jeton n'est pas devinable");
-        var mail = ArgumentCaptor.forClass(Mail.class);
-        verify(mailProvider).send(mail.capture());
-        assertEquals("Marie@Example.com", mail.getValue().to());
-        assertEquals("workshop-booking-request", mail.getValue().template());
-        assertEquals("https://eosa.me/workshops/bookings/" + result.getToken() + "/confirm", mail.getValue().model().get("confirmUrl"));
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, booking.getState());
+        assertEquals("Marie", booking.getFirstName());
+        assertEquals(now, booking.getCreatedAt());
+        assertEquals(3, booking.getSeats());
+        assertEquals(WorkshopBookingAmountKind.DEPOSIT, booking.getBookingAmountKind());
+        assertEquals(1000, booking.getUnitBookingAmountCents());
+        assertEquals("cs_test_1", booking.getStripeCheckoutSessionId());
+        assertTrue(booking.getToken().length() >= 40, "le jeton n'est pas devinable");
+        assertEquals(URI.create("https://checkout.stripe.test/pay/cs_test_1"), result.paymentUri());
+    }
+
+    @Test
+    void handle_sendsStripeTheAmountOfTheSessionNotOfTheForm() {
+        session.setBookingAmountCents(1500);
+
+        requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com", 2));
+
+        var checkout = ArgumentCaptor.forClass(Checkout.class);
+        verify(checkoutProvider).write(checkout.capture());
+        var item = checkout.getValue().getItems().getFirst();
+        assertEquals(new java.math.BigDecimal("15.00"), item.getUnitPrice());
+        assertEquals(2, item.getQuantity());
+        assertEquals("marie@example.com", checkout.getValue().getCustomerEmail());
+        assertEquals(now.plus(WorkshopBooking.PAYMENT_SESSION_DURATION), checkout.getValue().getExpiresAt());
+        assertEquals(bookings.all().getFirst().getId(), checkout.getValue().getWorkshopBookingId());
     }
 
     @Test
     void handle_refusesWhenTheSessionIsFull() {
-        existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
-        existingBooking("b@example.com", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(5)));
+        existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1))).setSeats(3);
+        existingBooking("b@example.com", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(5)));
 
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
-        verify(mailProvider, never()).send(any());
+        verify(checkoutProvider, never()).write(any());
     }
 
     @Test
-    void handle_countsAPendingBookingOnlyDuringTheConfirmationDelay() {
-        existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
-        existingBooking("b@example.com", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(31)));
+    void handle_countsAPendingBookingOnlyDuringThePaymentHold() {
+        existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1))).setSeats(3);
+        existingBooking("b@example.com", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(33)));
 
         WorkshopBooking result = requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")).booking();
 
-        assertEquals(WorkshopBookingState.PENDING, result.getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, result.getState());
     }
 
     @Test
     void handle_withdrawsTheLatestBookingWhenSimultaneousRequestsExceedTheCapacity() {
         // Une autre demande enregistrée au même moment, juste avant celle-ci, a pris la dernière place.
         existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
-        existingBooking("b@example.com", WorkshopBookingState.PENDING, now.minus(Duration.ofSeconds(1)));
+        existingBooking("b@example.com", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofSeconds(1)));
         session.setCapacity(3);
         // Entre la vérification et l'écriture, une troisième demande passe devant.
-        var concurrent = existingBooking("c@example.com", WorkshopBookingState.PENDING, now.minus(Duration.ofMillis(1)));
+        var concurrent = existingBooking("c@example.com", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMillis(1)));
 
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
         var mine = bookings.all().stream().filter(booking -> "marie@example.com".equals(booking.getEmail())).findFirst().orElseThrow();
         assertEquals(WorkshopBookingState.EXPIRED, mine.getState());
-        assertEquals(WorkshopBookingState.PENDING, concurrent.getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, concurrent.getState());
     }
 
     @Test
@@ -133,12 +164,12 @@ class RequestWorkshopBookingTest {
 
     @Test
     void handle_replacesAnUnconfirmedRequestOlderThanTheDelay() {
-        var old = existingBooking("marie@example.com", WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(45)));
+        var old = existingBooking("marie@example.com", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(45)));
 
         WorkshopBooking result = requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")).booking();
 
         assertEquals(WorkshopBookingState.EXPIRED, old.getState());
-        assertEquals(WorkshopBookingState.PENDING, result.getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, result.getState());
     }
 
     @Test
@@ -147,12 +178,12 @@ class RequestWorkshopBookingTest {
         noShow.setSessionId(new WorkshopSessionId("an-old-session"));
 
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
-        verify(mailProvider, never()).send(any());
+        verify(checkoutProvider, never()).write(any());
     }
 
     @Test
-    void handle_releasesThePlaceWhenTheEmailCannotBeSent() {
-        doThrow(new RuntimeException("SMTP")).when(mailProvider).send(any());
+    void handle_releasesTheSeatsWhenThePaymentCannotBePrepared() {
+        doThrow(new RuntimeException("Stripe")).when(checkoutProvider).write(any());
 
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
         assertEquals(WorkshopBookingState.EXPIRED, bookings.all().getFirst().getState());
@@ -189,7 +220,7 @@ class RequestWorkshopBookingTest {
     @Test
     void handle_refusesWithoutAcceptedConditions() {
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(new RequestWorkshopBooking.Command(
-                sessionId, "Marie", "Curie", "marie@example.com", null, false
+                sessionId, "Marie", "Curie", "marie@example.com", null, 1, false
         )));
     }
 
@@ -201,17 +232,42 @@ class RequestWorkshopBookingTest {
     @Test
     void handle_refusesAnInvalidPhone() {
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(new RequestWorkshopBooking.Command(
-                sessionId, "Marie", "Curie", "marie@example.com", "<script>", true
+                sessionId, "Marie", "Curie", "marie@example.com", "<script>", 1, true
         )));
     }
 
+    @Test
+    void handle_refusesMoreSeatsThanTheLimitOrNone() {
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com", 5)));
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com", 0)));
+    }
+
+    @Test
+    void handle_refusesMoreSeatsThanWhatIsLeft() {
+        existingBooking("a@example.com", WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1))).setSeats(3);
+
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com", 2)));
+        assertEquals(WorkshopBookingState.EXPIRED, bookings.all().getLast().getState());
+    }
+
+    @Test
+    void handle_refusesASessionWithoutAmount() {
+        session.setBookingAmountCents(null);
+
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
+        verify(checkoutProvider, never()).write(any());
+    }
+
     private RequestWorkshopBooking requestWorkshopBooking() {
-        return new RequestWorkshopBooking(workshopSessionProvider, workshopVenueProvider, bookings, mailProvider,
-                clock, URI.create("https://eosa.me"));
+        return new RequestWorkshopBooking(workshopSessionProvider, workshopVenueProvider, bookings, checkoutProvider, clock);
     }
 
     private RequestWorkshopBooking.Command command(String firstName, String lastName, String email) {
-        return new RequestWorkshopBooking.Command(sessionId, firstName, lastName, email, "06 12 34 56 78", true);
+        return command(firstName, lastName, email, 1);
+    }
+
+    private RequestWorkshopBooking.Command command(String firstName, String lastName, String email, int seats) {
+        return new RequestWorkshopBooking.Command(sessionId, firstName, lastName, email, "06 12 34 56 78", seats, true);
     }
 
     private WorkshopBooking existingBooking(String email, WorkshopBookingState state, Instant createdAt) {

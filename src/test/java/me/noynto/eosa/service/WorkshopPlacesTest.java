@@ -21,8 +21,8 @@ class WorkshopPlacesTest {
                 booking(WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(2))),
                 booking(WorkshopBookingState.ATTENDED, now.minus(Duration.ofDays(2))),
                 booking(WorkshopBookingState.NO_SHOW, now.minus(Duration.ofDays(2))),
-                booking(WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(10))),
-                booking(WorkshopBookingState.PENDING, now.minus(Duration.ofMinutes(40))),
+                booking(WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(10))),
+                booking(WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(40))),
                 booking(WorkshopBookingState.CANCELLED, now.minus(Duration.ofDays(2))),
                 booking(WorkshopBookingState.EXPIRED, now.minus(Duration.ofDays(2)))
         );

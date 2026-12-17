@@ -2,6 +2,8 @@ package me.noynto.eosa.service;
 
 import me.noynto.eosa.mail.Mail;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopDates;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -43,9 +45,24 @@ public final class WorkshopMails {
         model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
         model.put("cancellationDeadline", WorkshopDates.dateInSentence(cancellationDeadline) + " à " + WorkshopDates.time(cancellationDeadline));
         model.put("cancelUrl", publicBaseUrl + "/workshops/bookings/" + booking.getToken() + "/cancel");
+        // Le reçu : ce qui a été payé en ligne, et ce qui reste à régler sur place selon le bijou.
+        boolean paid = booking.getUnitBookingAmountCents() > 0;
+        boolean deposit = booking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT;
+        model.put("paid", paid);
+        model.put("seatsLabel", booking.getSeats() + (booking.getSeats() > 1 ? " places" : " place"));
+        model.put("isDeposit", deposit);
+        model.put("amountLabel", deposit ? "Acompte" : "Supplément");
+        model.put("unit", WorkshopJewelPrices.euros(booking.getUnitBookingAmountCents()));
+        model.put("total", WorkshopJewelPrices.euros(booking.getSeats() * booking.getUnitBookingAmountCents()));
+        model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
+        model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
+        model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                booking.getBookingAmountKind(), WorkshopJewelPrices.NECKLACE_CENTS, booking.getUnitBookingAmountCents())));
+        model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                booking.getBookingAmountKind(), WorkshopJewelPrices.BRACELET_CENTS, booking.getUnitBookingAmountCents())));
         return new Mail(
                 booking.getEmail(),
-                "Votre place est réservée — Atelier EOSA chez " + venue.getName(),
+                "Votre réservation est confirmée — Atelier EOSA chez " + venue.getName(),
                 "workshop-booking-confirmation",
                 model
         );

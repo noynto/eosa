@@ -44,10 +44,10 @@ public record ExpirePendingWorkshopBookings(
         Instant now = clock.instant();
         Set<WorkshopSessionId> sessionsWithFreedPlaces = new LinkedHashSet<>();
         int expired = 0;
-        var pendingIds = workshopBookingProvider.readIds(null, EnumSet.of(WorkshopBookingState.PENDING), null, null).toList();
+        var pendingIds = workshopBookingProvider.readIds(null, EnumSet.of(WorkshopBookingState.PENDING_PAYMENT), null, null).toList();
         for (var id : pendingIds) {
             WorkshopBooking workshopBooking = workshopBookingProvider.read(id).orElseThrow();
-            if (workshopBooking.getState() == WorkshopBookingState.PENDING && !workshopBooking.isAwaitingConfirmation(now)) {
+            if (workshopBooking.getState() == WorkshopBookingState.PENDING_PAYMENT && !workshopBooking.isAwaitingPayment(now)) {
                 workshopBooking.setState(WorkshopBookingState.EXPIRED);
                 workshopBookingProvider.write(workshopBooking);
                 sessionsWithFreedPlaces.add(workshopBooking.getSessionId());
