@@ -66,6 +66,47 @@ class PurgeWorkshopPersonalDataTest {
     }
 
     @Test
+    void handle_anonymizesABookingThatPaidOnlineInsteadOfDeletingIt() {
+        var paid = booking("paid", pastSessionId, WorkshopBookingState.ATTENDED);
+        paid.setEmail("marie@example.com");
+        paid.setFirstName("Marie");
+        paid.setLastName("Curie");
+        paid.setPhone("0612345678");
+        paid.setSeats(2);
+        paid.setUnitBookingAmountCents(1000);
+        paid.setStripeCheckoutSessionId("cs_paid");
+        paid.setConfirmedAt(Instant.parse("2026-10-01T10:00:00Z"));
+        booking("free", pastSessionId, WorkshopBookingState.ATTENDED);
+
+        var result = purgeAt(Instant.parse("2027-11-14T15:00:00Z"));
+        purgeAt(Instant.parse("2027-11-15T15:00:00Z"));
+
+        assertEquals(1, result.deletedBookings());
+        assertEquals(1, result.anonymizedBookings());
+        assertEquals(1, bookings.all().size());
+        // Plus rien qui identifie la personne, mais les montants et la session Stripe restent.
+        assertEquals("Anonyme", paid.getFirstName());
+        assertEquals("paid@anonyme.invalid", paid.getEmail());
+        assertEquals(null, paid.getPhone());
+        assertEquals("anonymized-paid", paid.getToken());
+        assertEquals(2000, paid.totalCents());
+        assertEquals("cs_paid", paid.getStripeCheckoutSessionId());
+    }
+
+    @Test
+    void handle_waitsForARefundStillDueBeforeAnonymizing() {
+        var paid = booking("paid", pastSessionId, WorkshopBookingState.CANCELLED);
+        paid.setUnitBookingAmountCents(1000);
+        paid.setConfirmedAt(Instant.parse("2026-10-01T10:00:00Z"));
+        paid.requestRefund(Instant.parse("2027-11-14T14:00:00Z"));
+
+        purgeAt(Instant.parse("2027-11-14T15:00:00Z"));
+
+        assertEquals("paid", paid.getId().value());
+        assertEquals(false, paid.isAnonymized());
+    }
+
+    @Test
     void handle_keepsBookingsDuringTheYearAfterTheWorkshop() {
         booking("no-show", pastSessionId, WorkshopBookingState.NO_SHOW);
 
@@ -112,13 +153,13 @@ class PurgeWorkshopPersonalDataTest {
         return session;
     }
 
-    private void booking(String id, WorkshopSessionId sessionId, WorkshopBookingState state) {
+    private WorkshopBooking booking(String id, WorkshopSessionId sessionId, WorkshopBookingState state) {
         var booking = new WorkshopBooking();
         booking.setId(new WorkshopBookingId(id));
         booking.setSessionId(sessionId);
         booking.setState(state);
         booking.setCreatedAt(pastStartsAt.minus(Duration.ofDays(3)));
-        bookings.write(booking);
+        return bookings.write(booking);
     }
 
     private void entry(String firstName, WorkshopSessionId sessionId, Instant removedAt) {

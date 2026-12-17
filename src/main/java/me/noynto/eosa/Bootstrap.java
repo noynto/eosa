@@ -463,6 +463,8 @@ public class Bootstrap {
             clock,
             properties.publicBaseUrl()
         );
+        ReadWorkshopSupplements readWorkshopSupplements =
+            new ReadWorkshopSupplements(workshopSessionProvider, workshopVenueProvider, workshopBookingProvider, clock);
         RefundWorkshopBooking refundWorkshopBooking = new RefundWorkshopBooking(workshopBookingProvider, clock);
         CancelWorkshopBookingByAdmin cancelWorkshopBookingByAdmin = new CancelWorkshopBookingByAdmin(
             workshopBookingProvider,
@@ -1232,6 +1234,10 @@ public class Bootstrap {
             javalinConfig.routes.post("/page-videos/{page}", new UploadPageVideoHandler(uploadPageVideo));
             javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
             // Avant « /workshops/{id} » : « new » ne doit pas être pris pour un identifiant.
+            javalinConfig.routes.get(
+                "/workshops/supplements.csv",
+                new GetWorkshopSupplementsCsvHandler(readWorkshopSupplements)
+            );
             javalinConfig.routes.get(
                 "/workshops/new",
                 new GetAdminWorkshopFormHandler(readWorkshopVenues)

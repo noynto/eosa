@@ -10,6 +10,17 @@
     </button>
 </div>
 
+<!-- Contrôle de la facture d'un café : les suppléments encaissés pour les sessions d'un mois, nets des remboursements. -->
+<form method="get" action="/workshops/supplements.csv" class="flex flex-wrap items-end gap-3 mb-6">
+    <div class="flex flex-col gap-1">
+        <label for="supplements-month" class="text-xs text-muted">Suppléments des ateliers, par mois</label>
+        <input id="supplements-month" name="month" type="month" class="bg-bg border border-bg-border rounded-lg px-3 min-h-11 md:min-h-9 text-sm">
+    </div>
+    <button type="submit" class="border border-outline px-4 min-h-11 md:min-h-9 rounded-lg text-sm text-secondary hover:border-primary hover:text-primary transition-colors">
+        Exporter en CSV
+    </button>
+</form>
+
 <h2 class="text-xs text-muted tracking-widest uppercase mb-3">À venir</h2>
 <div class="bg-bg border border-bg-border rounded-xl overflow-hidden mb-8">
     {{#upcomingSessions}}

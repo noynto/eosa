@@ -173,6 +173,30 @@ public class WorkshopBooking {
         this.stripeRefundId = stripeRefundId;
     }
 
+    /** Domaine des adresses d'une réservation anonymisée : elles ne sont plus joignables ni comparables à une personne. */
+    public static final String ANONYMIZED_EMAIL_DOMAIN = "anonyme.invalid";
+
+    /**
+     * Une réservation qui a versé de l'argent est une pièce comptable : elle se garde avec ses montants et ses
+     * identifiants Stripe, mais sans plus rien qui identifie la personne.
+     */
+    public boolean hasPaidOnline() {
+        return confirmedAt != null && totalCents() > 0;
+    }
+
+    public boolean isAnonymized() {
+        return email != null && email.endsWith("@" + ANONYMIZED_EMAIL_DOMAIN);
+    }
+
+    public void anonymize() {
+        firstName = "Anonyme";
+        lastName = "Anonyme";
+        email = id.value() + "@" + ANONYMIZED_EMAIL_DOMAIN;
+        phone = null;
+        // Le lien secret envoyé par e-mail ne doit plus ouvrir la réservation.
+        token = "anonymized-" + id.value();
+    }
+
     /** Demande le remboursement : la tâche périodique l'exécutera. */
     public void requestRefund(Instant now) {
         refundState = WorkshopRefundState.DUE;

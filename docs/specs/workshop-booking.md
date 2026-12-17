@@ -1,6 +1,6 @@
 # Spécifications : réservation des ateliers
 
-> **Évolution en cours de rédaction** : la réservation devient payante, avec un acompte par place, plusieurs places, une seconde activité éventuelle et la carte cadeau ; l'annulation passe à 72 h. Voir [Réservation payante des ateliers](workshop-payment.md), qui l'emporte sur ce document là où ils se contredisent (paiement sur place, confirmation par e-mail, une place par réservation, 48 h, V2 empreinte bancaire).
+> **Remplacé en partie, en place depuis le 17 décembre 2026** : la réservation est payante (acompte ou supplément par place, jusqu'à 4 places, carte cadeau), confirmée au paiement et non plus par e-mail, annulable jusqu'à 72 h avec remboursement. Voir [Réservation payante des ateliers](workshop-payment.md), qui l'emporte sur ce document là où ils se contredisent : paiement sur place, confirmation par e-mail, une place par réservation, délai de 48 h. **La V2 « empreinte bancaire » est abandonnée** : l'acompte en ligne traite les risques qu'elle visait (fausses réservations, absences). Le reste (lieux, sessions, liste d'attente, rappels, absences) reste valable.
 
 ## Contexte
 
@@ -403,7 +403,9 @@ Fait : CGV (article 11 — Ateliers), FAQ, page `/workshops` (bouton « Voir les
 - Vérifié en local (Mailpit) : trois inscrites dont une prévenue depuis 1 h → deux e-mails « Il reste des places » (« il reste 10 places »), « 2 personnes prévenues, 1 déjà prévenue il y a moins de 6 h » ; une seconde relance n'envoie rien ; une session annulée est refusée (422) ; interface vue à 390 et 1280 px. Non vérifié en local : le refus pour une session complète ou pas encore ouverte (couvert par les tests du cas d'usage).
 - **Terminé quand** : sur une session non complète avec trois inscrites dont une prévenue depuis moins de 6 heures, « Relancer » en prévient deux et le dit ; sur une session complète, il refuse ; une annulation qui libère une place ne renvoie pas d'e-mail à l'inscrite prévenue il y a une heure.
 
-## V2 — Empreinte bancaire (reportée)
+## V2 — Empreinte bancaire (abandonnée le 17 décembre 2026)
+
+> Remplacée par l'acompte ou le supplément payé en ligne, voir [Réservation payante des ateliers](workshop-payment.md). Texte gardé pour mémoire.
 
 Si les absences restent fréquentes malgré la V1, une **empreinte bancaire Stripe de 10 €** pourra être ajoutée : prise à la réservation (Stripe Checkout en capture manuelle) à la place de la confirmation par e-mail, rendue après l'atelier, débitée seulement en cas d'absence non excusée (à partir de début + 30 min). Points déjà identifiés :
 

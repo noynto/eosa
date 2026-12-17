@@ -15,8 +15,9 @@ public record PurgeWorkshopPersonalDataTask(
         LOGGER.log(Level.INFO, "Démarrage de la tâche de suppression des données personnelles des ateliers.");
         try {
             var result = purgeWorkshopPersonalData.handle();
-            LOGGER.log(Level.INFO, result.deletedBookings() + " réservation(s) et " + result.deletedWaitlistEntries()
-                    + " inscription(s) en liste d'attente supprimée(s).");
+            LOGGER.log(Level.INFO, result.deletedBookings() + " réservation(s) supprimée(s), "
+                    + result.anonymizedBookings() + " réservation(s) payée(s) anonymisée(s) (pièces comptables gardées) et "
+                    + result.deletedWaitlistEntries() + " inscription(s) en liste d'attente supprimée(s).");
             return true;
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "La suppression des données personnelles des ateliers a échoué.", e);
