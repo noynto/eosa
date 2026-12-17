@@ -162,7 +162,7 @@
                         {{/seatOptions}}
                     </div>
                 </fieldset>
-                <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
+                <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-target="this" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label for="firstName" class="text-xs text-secondary">Prénom</label>
