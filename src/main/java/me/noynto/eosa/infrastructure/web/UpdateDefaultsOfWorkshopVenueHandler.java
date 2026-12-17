@@ -13,7 +13,9 @@ public record UpdateDefaultsOfWorkshopVenueHandler(UpdateDefaultsOfWorkshopVenue
             updateDefaultsOfWorkshopVenue.handle(new UpdateDefaultsOfWorkshopVenue.Command(
                     new WorkshopVenueId(ctx.pathParam("id")),
                     parseInteger(ctx.formParam("defaultCapacity")),
-                    parseInteger(ctx.formParam("defaultDurationMinutes"))
+                    parseInteger(ctx.formParam("defaultDurationMinutes")),
+                    WorkshopSessionFormat.parseKind(ctx.formParam("bookingAmountKind")),
+                    WorkshopSessionFormat.parseCents(ctx.formParam("defaultBookingAmount"))
             ));
             ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
         } catch (RuntimeException e) {

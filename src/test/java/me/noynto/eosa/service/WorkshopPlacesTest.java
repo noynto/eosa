@@ -48,6 +48,17 @@ class WorkshopPlacesTest {
         assertEquals(0, WorkshopPlaces.free(sessionOfCapacity(1), bookings, now));
     }
 
+    @Test
+    void occupied_countsEverySeatOfAReservation() {
+        var group = booking(WorkshopBookingState.CONFIRMED, now.minus(Duration.ofDays(1)));
+        group.setSeats(3);
+        var cancelledGroup = booking(WorkshopBookingState.CANCELLED, now.minus(Duration.ofDays(1)));
+        cancelledGroup.setSeats(4);
+
+        assertEquals(3, WorkshopPlaces.occupied(List.of(group, cancelledGroup), now));
+        assertEquals(1, WorkshopPlaces.free(sessionOfCapacity(4), List.of(group, cancelledGroup), now));
+    }
+
     private static WorkshopBooking booking(WorkshopBookingState state, Instant createdAt) {
         var booking = new WorkshopBooking();
         booking.setState(state);

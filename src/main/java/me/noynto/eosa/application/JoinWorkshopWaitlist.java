@@ -51,6 +51,9 @@ public record JoinWorkshopWaitlist(
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
             throw new RuntimeException("Cette session a été annulée.");
         }
+        if (workshopSession.isBookedElsewhere()) {
+            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+        }
         if (!now.isBefore(workshopSession.getStartsAt())) {
             throw new RuntimeException("Cet atelier a déjà commencé.");
         }

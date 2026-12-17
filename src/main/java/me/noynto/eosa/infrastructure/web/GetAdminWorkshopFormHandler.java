@@ -25,6 +25,8 @@ public record GetAdminWorkshopFormHandler(ReadWorkshopVenues readWorkshopVenues)
                     option.put("city", venue.getCity());
                     option.put("defaultCapacity", venue.getDefaultCapacity());
                     option.put("defaultDurationMinutes", venue.getDefaultDurationMinutes());
+                    option.put("defaultBookingAmount", WorkshopSessionFormat.centsInput(venue.getDefaultBookingAmountCents()));
+                    option.put("bookingAmountKindLabel", WorkshopSessionFormat.kindLabel(venue.getBookingAmountKind()));
                     return option;
                 })
                 .toList();
@@ -35,6 +37,8 @@ public record GetAdminWorkshopFormHandler(ReadWorkshopVenues readWorkshopVenues)
         model.put("bookingOpeningDays", WorkshopSession.BOOKING_OPENING_DAYS);
         model.put("firstVenueCapacity", venues.isEmpty() ? "" : venues.getFirst().get("defaultCapacity"));
         model.put("firstVenueDuration", venues.isEmpty() ? "" : venues.getFirst().get("defaultDurationMinutes"));
+        model.put("firstVenueBookingAmount", venues.isEmpty() ? "" : venues.getFirst().get("defaultBookingAmount"));
+        model.put("firstVenueBookingAmountLabel", venues.isEmpty() ? "" : venues.getFirst().get("bookingAmountKindLabel"));
         ctx.render("admin/partials/workshop-create-form.mustache", model);
     }
 

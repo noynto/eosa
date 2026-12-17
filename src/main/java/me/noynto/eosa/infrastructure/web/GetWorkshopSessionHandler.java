@@ -43,10 +43,11 @@ public record GetWorkshopSessionHandler(
         Instant now = clock.instant();
         boolean cancelled = session.getState() == WorkshopSessionState.CANCELLED;
         boolean started = !now.isBefore(session.getStartsAt());
-        boolean notOpenYet = !cancelled && !started && now.isBefore(session.getBookingOpensAt());
+        boolean bookedElsewhere = !cancelled && !started && session.isBookedElsewhere();
+        boolean notOpenYet = !cancelled && !started && !bookedElsewhere && now.isBefore(session.getBookingOpensAt());
         int remainingPlaces = Math.max(0, session.getCapacity() - overview.occupiedPlaces());
-        boolean full = !cancelled && !started && !notOpenYet && remainingPlaces == 0;
-        boolean open = !cancelled && !started && !notOpenYet && remainingPlaces > 0;
+        boolean full = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces == 0;
+        boolean open = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces > 0;
         String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
         boolean hasVenueImage = venue.getImageId() != null;
 
@@ -56,11 +57,12 @@ public record GetWorkshopSessionHandler(
                 + venue.getName() + " (" + venue.getCity() + "), le " + WorkshopDates.dateInSentence(session.getStartsAt()) + ".");
         model.put("ogImageUrl", hasVenueImage ? baseUrl + "/images/" + venue.getImageId().value() : baseUrl + "/workshops.webp");
         String sessionUrl = baseUrl + "/workshops/sessions/" + session.getId().value();
+        String offerUrl = session.isBookedElsewhere() ? session.getExternalBookingUrl() : sessionUrl;
         model.put("canonicalUrl", sessionUrl);
         // Indexée tant qu'elle n'est pas terminée : Google peut l'afficher comme évènement, ou comme évènement annulé.
         model.put("noindex", !now.isBefore(session.getEndsAt()));
-        model.put("jsonLd", eventJsonLd(session, venue, sessionUrl, (String) model.get("description"),
-                (String) model.get("ogImageUrl"), cancelled, open, notOpenYet));
+        model.put("jsonLd", eventJsonLd(session, venue, offerUrl, (String) model.get("description"),
+                (String) model.get("ogImageUrl"), cancelled, open || bookedElsewhere, notOpenYet));
         model.put("sessionId", session.getId().value());
         model.put("venueName", venue.getName());
         model.put("hasVenueDescription", venue.getDescription() != null);
@@ -76,6 +78,8 @@ public record GetWorkshopSessionHandler(
         model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
         model.put("cancelled", cancelled);
         model.put("started", started && !cancelled);
+        model.put("bookedElsewhere", bookedElsewhere);
+        model.put("externalBookingUrl", session.getExternalBookingUrl() != null ? session.getExternalBookingUrl() : "");
         model.put("notOpenYet", notOpenYet);
         model.put("bookingOpensAt", WorkshopDates.dateInSentence(session.getBookingOpensAt()) + " à " + WorkshopDates.time(session.getBookingOpensAt()));
         model.put("full", full);

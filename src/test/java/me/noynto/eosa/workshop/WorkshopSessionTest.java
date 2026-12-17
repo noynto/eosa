@@ -2,6 +2,9 @@ package me.noynto.eosa.workshop;
 
 import org.junit.jupiter.api.Test;
 
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
+
 import java.time.Instant;
 import java.time.LocalDateTime;
 
@@ -55,6 +58,25 @@ class WorkshopSessionTest {
     }
 
     @Test
+    void isNotBookableHereWhenBookingsAreOnTheVenueSite() {
+        var session = sessionStartingAt(LocalDateTime.of(2026, 11, 14, 14, 0));
+        session.setState(WorkshopSessionState.SCHEDULED);
+        session.setExternalBookingUrl("https://cafe.example/atelier");
+
+        assertTrue(session.isBookedElsewhere());
+        assertFalse(session.isBookable(session.getBookingOpensAt()));
+    }
+
+    @Test
+    void normalizeExternalBookingUrlKeepsOnlyWebAddresses() {
+        assertEquals(null, WorkshopSession.normalizeExternalBookingUrl(" "));
+        assertEquals("https://cafe.example/a?b=1", WorkshopSession.normalizeExternalBookingUrl(" https://cafe.example/a?b=1 "));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.normalizeExternalBookingUrl("ftp://cafe.example"));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.normalizeExternalBookingUrl("cafe.example/atelier"));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.normalizeExternalBookingUrl("https://"));
+    }
+
+    @Test
     void isNotBookableOnceCancelled() {
         var session = sessionStartingAt(LocalDateTime.of(2026, 11, 14, 14, 0));
         session.setState(WorkshopSessionState.CANCELLED);
@@ -82,6 +104,29 @@ class WorkshopSessionTest {
         assertThrows(RuntimeException.class, () -> WorkshopSession.checkDuration(null));
         assertThrows(RuntimeException.class, () -> WorkshopSession.checkDuration(WorkshopSession.MIN_DURATION_MINUTES - 1));
         assertThrows(RuntimeException.class, () -> WorkshopSession.checkDuration(WorkshopSession.MAX_DURATION_MINUTES + 1));
+    }
+
+    @Test
+    void checkBookingAmountAcceptsAnEmptyAmountAndValidOnes() {
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, null));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, 1000));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, WorkshopJewelPrices.BRACELET_CENTS - 1));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, 500));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, WorkshopSession.MAX_SUPPLEMENT_CENTS));
+    }
+
+    @Test
+    void checkBookingAmountRefusesWhatBreaksTheRule() {
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(null, 1000));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, 0));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, WorkshopJewelPrices.BRACELET_CENTS));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, WorkshopSession.MAX_SUPPLEMENT_CENTS + 1));
+    }
+
+    @Test
+    void eurosWritesWholeAndPartialAmounts() {
+        assertEquals("23 €", WorkshopJewelPrices.euros(2300));
+        assertEquals("5,50 €", WorkshopJewelPrices.euros(550));
     }
 
     private WorkshopSession sessionStartingAt(LocalDateTime parisTime) {

@@ -173,6 +173,13 @@ class RequestWorkshopBookingTest {
     }
 
     @Test
+    void handle_refusesASessionBookedOnTheVenueSite() {
+        session.setExternalBookingUrl("https://cafe.example/atelier");
+
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
+    }
+
+    @Test
     void handle_refusesACancelledSession() {
         session.setState(WorkshopSessionState.CANCELLED);
 

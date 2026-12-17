@@ -16,7 +16,10 @@ public record UpdateWorkshopSessionHandler(UpdateWorkshopSession updateWorkshopS
                     new WorkshopVenueId(ctx.formParam("venueId")),
                     WorkshopSessionFormat.parseInputs(ctx.formParam("date"), ctx.formParam("time")),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("durationMinutes")),
-                    WorkshopSessionFormat.parseInteger(ctx.formParam("capacity"))
+                    WorkshopSessionFormat.parseInteger(ctx.formParam("capacity")),
+                    ctx.formParam("externalBookingUrl"),
+                    WorkshopSessionFormat.parseKind(ctx.formParam("bookingAmountKind")),
+                    WorkshopSessionFormat.parseCents(ctx.formParam("bookingAmount"))
             ));
             // Des e-mails ne sont pas partis : on ne recharge pas la page, pour que l'administratrice lise le message.
             if (result.failed() > 0) {

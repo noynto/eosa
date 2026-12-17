@@ -46,6 +46,7 @@ public record AnnounceWorkshopBookingOpenings(
         for (var sessionId : sessionIds) {
             WorkshopSession workshopSession = workshopSessionProvider.read(sessionId).orElseThrow();
             if (workshopSession.getState() != WorkshopSessionState.SCHEDULED
+                    || workshopSession.isBookedElsewhere()
                     || workshopSession.getOpeningAnnouncedAt() != null
                     || now.isBefore(workshopSession.getBookingOpensAt())
                     || !now.isBefore(workshopSession.getStartsAt())) {

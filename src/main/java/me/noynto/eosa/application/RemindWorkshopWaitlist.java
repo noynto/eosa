@@ -49,6 +49,9 @@ public record RemindWorkshopWaitlist(
         if (!now.isBefore(workshopSession.getStartsAt())) {
             throw new RuntimeException("La session a déjà commencé.");
         }
+        if (workshopSession.isBookedElsewhere()) {
+            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+        }
         if (now.isBefore(workshopSession.getBookingOpensAt())) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes.");
         }

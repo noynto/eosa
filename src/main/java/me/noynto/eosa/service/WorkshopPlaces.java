@@ -10,7 +10,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Les places d'une session, d'après ses réservations : une règle qui croise la session (sa capacité) et les
+ * Les places d'une session (une réservation en occupe autant que de `seats`), d'après ses réservations : une règle qui croise la session (sa capacité) et les
  * réservations (celles qui occupent une place). Les réservations sont lues par le cas d'usage.
  */
 public final class WorkshopPlaces {
@@ -28,7 +28,7 @@ public final class WorkshopPlaces {
     }
 
     public static int occupied(Collection<WorkshopBooking> bookings, Instant now) {
-        return (int) bookings.stream().filter(booking -> booking.occupiesAPlace(now)).count();
+        return bookings.stream().filter(booking -> booking.occupiesAPlace(now)).mapToInt(WorkshopBooking::getSeats).sum();
     }
 
     public static int free(WorkshopSession session, Collection<WorkshopBooking> bookings, Instant now) {

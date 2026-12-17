@@ -3,6 +3,7 @@ package me.noynto.eosa.infrastructure.persistence;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 
@@ -89,7 +90,7 @@ public record JdbcPersistedWorkshopBookings(
         String sql = """
                 SELECT id, session_id, first_name, last_name, email, phone, state, cancel_token,
                        created_at, confirmed_at, cancelled_at, confirmation_email_sent_at, cancellation_email_sent_at,
-                       reminder_email_sent_at
+                       reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents
                 FROM workshop_bookings WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -114,8 +115,9 @@ public record JdbcPersistedWorkshopBookings(
         String sql = """
                 INSERT INTO workshop_bookings (id, session_id, first_name, last_name, email, phone, state, cancel_token,
                                                created_at, confirmed_at, cancelled_at, confirmation_email_sent_at,
-                                               cancellation_email_sent_at, reminder_email_sent_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               cancellation_email_sent_at, reminder_email_sent_at, seats,
+                                               booking_amount_kind, unit_booking_amount_cents)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                     email = EXCLUDED.email, phone = EXCLUDED.phone, state = EXCLUDED.state,
                     confirmed_at = EXCLUDED.confirmed_at, cancelled_at = EXCLUDED.cancelled_at,
@@ -139,6 +141,9 @@ public record JdbcPersistedWorkshopBookings(
             statement.setObject(12, toOffsetDateTime(workshopBooking.getConfirmationEmailSentAt()));
             statement.setObject(13, toOffsetDateTime(workshopBooking.getCancellationEmailSentAt()));
             statement.setObject(14, toOffsetDateTime(workshopBooking.getReminderEmailSentAt()));
+            statement.setInt(15, workshopBooking.getSeats());
+            statement.setString(16, workshopBooking.getBookingAmountKind().name());
+            statement.setInt(17, workshopBooking.getUnitBookingAmountCents());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire la réservation d'atelier " + workshopBooking.getId().value() + ".", e);
@@ -179,6 +184,9 @@ public record JdbcPersistedWorkshopBookings(
         workshopBooking.setConfirmationEmailSentAt(toInstant(resultSet, "confirmation_email_sent_at"));
         workshopBooking.setCancellationEmailSentAt(toInstant(resultSet, "cancellation_email_sent_at"));
         workshopBooking.setReminderEmailSentAt(toInstant(resultSet, "reminder_email_sent_at"));
+        workshopBooking.setSeats(resultSet.getInt("seats"));
+        workshopBooking.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
+        workshopBooking.setUnitBookingAmountCents(resultSet.getInt("unit_booking_amount_cents"));
         return workshopBooking;
     }
 

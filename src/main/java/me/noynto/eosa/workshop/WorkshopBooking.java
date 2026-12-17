@@ -40,6 +40,11 @@ public class WorkshopBooking {
     private Instant confirmationEmailSentAt;
     private Instant cancellationEmailSentAt;
     private Instant reminderEmailSentAt;
+    /** Nombre de places de la réservation (1 à 4). */
+    private int seats = 1;
+    /** Nature et montant par place du montant de réservation, copiés de la session à la réservation. */
+    private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
+    private int unitBookingAmountCents;
 
     public WorkshopBooking() {
     }
@@ -68,6 +73,30 @@ public class WorkshopBooking {
             case CONFIRMED, ATTENDED, NO_SHOW -> true;
             case CANCELLED, EXPIRED -> false;
         };
+    }
+
+    public int getSeats() {
+        return seats;
+    }
+
+    public void setSeats(int seats) {
+        this.seats = seats;
+    }
+
+    public WorkshopBookingAmountKind getBookingAmountKind() {
+        return bookingAmountKind;
+    }
+
+    public void setBookingAmountKind(WorkshopBookingAmountKind bookingAmountKind) {
+        this.bookingAmountKind = bookingAmountKind;
+    }
+
+    public int getUnitBookingAmountCents() {
+        return unitBookingAmountCents;
+    }
+
+    public void setUnitBookingAmountCents(int unitBookingAmountCents) {
+        this.unitBookingAmountCents = unitBookingAmountCents;
     }
 
     public WorkshopBookingId getId() {

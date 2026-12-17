@@ -1,5 +1,7 @@
 # Spécifications : réservation des ateliers
 
+> **Évolution en cours de rédaction** : la réservation devient payante, avec un acompte par place, plusieurs places, une seconde activité éventuelle et la carte cadeau ; l'annulation passe à 72 h. Voir [Réservation payante des ateliers](workshop-payment.md), qui l'emporte sur ce document là où ils se contredisent (paiement sur place, confirmation par e-mail, une place par réservation, 48 h, V2 empreinte bancaire).
+
 ## Contexte
 
 Aujourd'hui, la page `/workshops` présente l'atelier (8 personnes max, collier 33 €, bracelet 23 €), mais la réservation se fait uniquement par message privé sur Instagram/TikTok : aucune date n'est publiée et aucune place n'est suivie dans l'application.
@@ -30,6 +32,8 @@ Deux risques sont à maîtriser : **les fausses réservations** (robot, blague, 
 | 14 | Périmètre | Le rappel par e-mail, la liste d'attente, les valeurs par défaut des sessions et la mise à jour des CGV/FAQ font partie **de cette même livraison**. |
 | 15 | Délai entre deux e-mails à la liste d'attente | Une inscrite qui a reçu un e-mail il y a **moins de 6 heures** (`last_notified_at`) n'en reçoit pas un nouveau « Place libérée » ni une relance : elle est sautée. L'ouverture des réservations (une fois par session) et l'annulation de la session ne sont pas concernées. **Pas de rattrapage** : une inscrite sautée est prévenue à la prochaine place libérée ou à la prochaine relance, une fois le délai passé. Décidé le 21 novembre 2026. |
 | 16 | Relance manuelle | L'administratrice peut **relancer toute la liste d'attente** d'une session par un e-mail générique « Il reste des places », **seulement s'il reste au moins une place** et que les réservations sont ouvertes. Le délai de la décision 15 s'applique aussi. Décidé le 21 novembre 2026. |
+
+| 17 | Inscriptions sur le site du lieu | Une session peut porter un **lien d'inscription externe** (`external_booking_url`, adresse http(s), facultatif) : les inscriptions se font alors sur le site du lieu. Le site la publie (lieu, date, heure) avec un bouton « S'inscrire » vers ce lien, mais **ne gère ni réservation, ni places, ni compte à rebours, ni liste d'attente, ni rappels, ni annonce d'ouverture** : `RequestWorkshopBooking`, `JoinWorkshopWaitlist` et `RemindWorkshopWaitlist` refusent, `AnnounceWorkshopBookingOpenings` l'ignore, `isBookable` est faux. Le lien ne peut pas être ajouté une fois une place réservée sur ce site. Le lien est repris comme `url` des offres du JSON-LD. Décidé le 15 décembre 2026. |
 
 ## Vocabulaire
 

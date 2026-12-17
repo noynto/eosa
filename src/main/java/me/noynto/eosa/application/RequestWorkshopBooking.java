@@ -77,6 +77,9 @@ public record RequestWorkshopBooking(
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
             throw new RuntimeException("Cette session a été annulée.");
         }
+        if (workshopSession.isBookedElsewhere()) {
+            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+        }
         if (now.isBefore(workshopSession.getBookingOpensAt())) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes.");
         }

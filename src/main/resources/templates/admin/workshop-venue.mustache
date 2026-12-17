@@ -66,6 +66,7 @@
             <span id="toast-defaults" class="text-xs text-success"></span>
         </div>
         <p class="text-xs text-muted mb-3">Pré-remplies à la création d'une session dans ce lieu, et modifiables session par session.</p>
+        <p class="text-xs text-muted mb-3">Un <strong>acompte</strong> se déduit du prix du bijou réglé sur place et reste inférieur au prix du bracelet (23 €). Un <strong>supplément</strong> s'ajoute au bijou, qui se règle en entier sur place. Sans montant, les sessions ne se réservent pas en ligne. Changer la nature ou le montant ne modifie pas les sessions existantes.</p>
         <form hx-patch="/workshop-venues/{{workshopVenueId}}/defaults"
               hx-target="#toast-defaults" hx-swap="innerHTML"
               class="flex flex-wrap items-end gap-3">
@@ -83,6 +84,22 @@
                     <input id="defaultDurationMinutes" name="defaultDurationMinutes" type="number" min="15" max="480" step="15" required value="{{defaultDurationMinutes}}"
                            class="bg-bg-soft border border-outline rounded-lg pl-3 pr-10 py-2 text-sm text-primary focus:border-secondary w-32">
                     <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">min</span>
+                </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="bookingAmountKind" class="text-xs text-secondary">Réservation en ligne</label>
+                <select id="bookingAmountKind" name="bookingAmountKind"
+                        class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary min-h-11 md:min-h-9">
+                    <option value="DEPOSIT"{{#isDeposit}} selected{{/isDeposit}}>Acompte (déduit du bijou)</option>
+                    <option value="SUPPLEMENT"{{#isSupplement}} selected{{/isSupplement}}>Supplément (en plus du bijou)</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="defaultBookingAmount" class="text-xs text-secondary">Montant par place</label>
+                <div class="relative">
+                    <input id="defaultBookingAmount" name="defaultBookingAmount" type="text" inputmode="decimal" placeholder="10" value="{{defaultBookingAmount}}"
+                           class="bg-bg-soft border border-outline rounded-lg pl-3 pr-8 py-2 text-sm text-primary focus:border-secondary w-32">
+                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">€</span>
                 </div>
             </div>
             <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">

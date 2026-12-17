@@ -15,8 +15,26 @@ public class WorkshopVenue {
     private int defaultCapacity;
     private int defaultDurationMinutes;
     private boolean archived;
+    private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
+    private Integer defaultBookingAmountCents;
 
     public WorkshopVenue() {
+    }
+
+    public WorkshopBookingAmountKind getBookingAmountKind() {
+        return bookingAmountKind;
+    }
+
+    public void setBookingAmountKind(WorkshopBookingAmountKind bookingAmountKind) {
+        this.bookingAmountKind = bookingAmountKind;
+    }
+
+    public Integer getDefaultBookingAmountCents() {
+        return defaultBookingAmountCents;
+    }
+
+    public void setDefaultBookingAmountCents(Integer defaultBookingAmountCents) {
+        this.defaultBookingAmountCents = defaultBookingAmountCents;
     }
 
     public WorkshopVenueId getId() {

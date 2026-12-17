@@ -14,7 +14,9 @@ public record CreateWorkshopSessionHandler(CreateWorkshopSession createWorkshopS
                     new WorkshopVenueId(ctx.formParam("venueId")),
                     WorkshopSessionFormat.parseInputs(ctx.formParam("date"), ctx.formParam("time")),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("durationMinutes")),
-                    WorkshopSessionFormat.parseInteger(ctx.formParam("capacity"))
+                    WorkshopSessionFormat.parseInteger(ctx.formParam("capacity")),
+                    ctx.formParam("externalBookingUrl"),
+                    WorkshopSessionFormat.parseCents(ctx.formParam("bookingAmount"))
             )).session();
             ctx.header("HX-Redirect", "/workshops/" + workshopSession.getId().value());
             ctx.status(200);

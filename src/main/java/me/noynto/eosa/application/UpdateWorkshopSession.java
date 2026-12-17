@@ -6,6 +6,7 @@ import me.noynto.eosa.service.WorkshopPlaces;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -47,6 +48,7 @@ public record UpdateWorkshopSession(
         }
         WorkshopSession.checkCapacity(command.capacity());
         WorkshopSession.checkDuration(command.durationMinutes());
+        WorkshopSession.checkBookingAmount(command.bookingAmountKind(), command.bookingAmountCents());
 
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
                 .orElseThrow(() -> new RuntimeException("La session " + command.workshopSessionId.value() + " n'existe pas."));
@@ -81,6 +83,15 @@ public record UpdateWorkshopSession(
             throw new RuntimeException("Le lieu ne peut plus changer : " + occupiedPlaces
                     + " place(s) déjà réservée(s). Annulez la session et créez-en une nouvelle.");
         }
+        String externalBookingUrl = WorkshopSession.normalizeExternalBookingUrl(command.externalBookingUrl());
+        if (externalBookingUrl != null && occupiedPlaces > 0) {
+            throw new RuntimeException("Les inscriptions ne peuvent plus se faire sur le site du lieu : " + occupiedPlaces
+                    + " place(s) déjà réservée(s) ici. Annulez la session et créez-en une nouvelle.");
+        }
+        if (command.bookingAmountKind() != workshopSession.getBookingAmountKind() && occupiedPlaces > 0) {
+            throw new RuntimeException("La nature du montant de réservation ne peut plus changer : " + occupiedPlaces
+                    + " place(s) déjà réservée(s).");
+        }
         if (command.capacity() < occupiedPlaces) {
             throw new RuntimeException("La capacité ne peut pas être inférieure aux " + occupiedPlaces + " place(s) déjà réservée(s).");
         }
@@ -93,6 +104,9 @@ public record UpdateWorkshopSession(
         workshopSession.setStartsAt(startsAt);
         workshopSession.setDurationMinutes(command.durationMinutes());
         workshopSession.setCapacity(command.capacity());
+        workshopSession.setExternalBookingUrl(externalBookingUrl);
+        workshopSession.setBookingAmountKind(command.bookingAmountKind());
+        workshopSession.setBookingAmountCents(command.bookingAmountCents());
         workshopSessionProvider.write(workshopSession);
 
         // L'horaire a changé : chaque inscrite active en est prévenue. Un e-mail qui ne part pas ne bloque pas les autres.
@@ -175,7 +189,10 @@ public record UpdateWorkshopSession(
             WorkshopVenueId workshopVenueId,
             LocalDateTime startsAt,
             Integer durationMinutes,
-            Integer capacity
+            Integer capacity,
+            String externalBookingUrl,
+            WorkshopBookingAmountKind bookingAmountKind,
+            Integer bookingAmountCents
     ) {
     }
 

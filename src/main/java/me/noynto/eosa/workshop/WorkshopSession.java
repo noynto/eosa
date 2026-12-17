@@ -3,6 +3,8 @@ package me.noynto.eosa.workshop;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -35,6 +37,12 @@ public class WorkshopSession {
     private Instant cancelledAt;
     /** Date à laquelle la liste d'attente a été prévenue de l'ouverture des réservations ; null avant. */
     private Instant openingAnnouncedAt;
+    /** Page d'inscription sur le site du lieu ; null quand les inscriptions se font sur ce site. */
+    private String externalBookingUrl;
+    /** Nature du montant de réservation, copiée du lieu à la création. */
+    private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
+    /** Montant de réservation par place, en centimes ; null tant qu'il n'est pas fixé (session non réservable en ligne). */
+    private Integer bookingAmountCents;
 
     public WorkshopSession() {
     }
@@ -66,13 +74,94 @@ public class WorkshopSession {
         }
     }
 
+    /** Plafond d'un supplément, en centimes. */
+    public static final int MAX_SUPPLEMENT_CENTS = 10000;
+
+    /**
+     * Montant de réservation par place : absent, ou valide selon sa nature. Un acompte reste strictement
+     * inférieur au prix du bracelet (il vient en déduction du bijou) ; un supplément a un plafond.
+     *
+     * @throws RuntimeException si le montant n'est pas valide pour cette nature
+     */
+    public static void checkBookingAmount(WorkshopBookingAmountKind kind, Integer cents) {
+        if (kind == null) {
+            throw new RuntimeException("La nature du montant de réservation est requise.");
+        }
+        if (cents == null) {
+            return;
+        }
+        if (cents < 1) {
+            throw new RuntimeException("Le montant de réservation doit être positif.");
+        }
+        if (kind == WorkshopBookingAmountKind.DEPOSIT && cents >= WorkshopJewelPrices.BRACELET_CENTS) {
+            throw new RuntimeException("L'acompte doit être inférieur au prix du bracelet ("
+                    + WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS) + ").");
+        }
+        if (kind == WorkshopBookingAmountKind.SUPPLEMENT && cents > MAX_SUPPLEMENT_CENTS) {
+            throw new RuntimeException("Le supplément ne peut pas dépasser "
+                    + WorkshopJewelPrices.euros(MAX_SUPPLEMENT_CENTS) + " par place.");
+        }
+    }
+
+    public static final int MAX_EXTERNAL_BOOKING_URL_LENGTH = 500;
+
+    /**
+     * Lien de réservation saisi par l'administratrice : vide devient null, sinon une adresse http(s) valide.
+     *
+     * @throws RuntimeException si le lien n'est pas une adresse http ou https valide
+     */
+    public static String normalizeExternalBookingUrl(String externalBookingUrl) {
+        if (externalBookingUrl == null || externalBookingUrl.isBlank()) {
+            return null;
+        }
+        String url = externalBookingUrl.strip();
+        URI uri;
+        try {
+            uri = new URI(url);
+        } catch (URISyntaxException e) {
+            throw new RuntimeException("Le lien de réservation n'est pas une adresse valide.");
+        }
+        String scheme = uri.getScheme();
+        boolean web = scheme != null && (scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"));
+        if (!web || uri.getHost() == null || url.length() > MAX_EXTERNAL_BOOKING_URL_LENGTH) {
+            throw new RuntimeException("Le lien de réservation doit être une adresse http(s) de moins de "
+                    + MAX_EXTERNAL_BOOKING_URL_LENGTH + " caractères.");
+        }
+        return url;
+    }
+
+    /**
+     * Les inscriptions se font sur le site du lieu : le site n'en gère ni les places ni la liste d'attente.
+     */
+    public boolean isBookedElsewhere() {
+        return externalBookingUrl != null;
+    }
+
     /**
      * Les réservations sont ouvertes : session programmée, ouverture passée, début pas encore atteint.
+     * Jamais le cas d'une session dont les inscriptions se font sur le site du lieu.
      */
     public boolean isBookable(Instant now) {
         return state == WorkshopSessionState.SCHEDULED
+                && !isBookedElsewhere()
                 && !now.isBefore(getBookingOpensAt())
                 && now.isBefore(startsAt);
+    }
+
+    public WorkshopBookingAmountKind getBookingAmountKind() {
+        return bookingAmountKind;
+    }
+
+    public void setBookingAmountKind(WorkshopBookingAmountKind bookingAmountKind) {
+        this.bookingAmountKind = bookingAmountKind;
+    }
+
+    public Integer getBookingAmountCents() {
+        return bookingAmountCents;
+    }
+
+    public void setBookingAmountCents(Integer bookingAmountCents) {
+        this.bookingAmountCents = bookingAmountCents;
     }
 
     public WorkshopSessionId getId() {
@@ -137,5 +226,13 @@ public class WorkshopSession {
 
     public void setOpeningAnnouncedAt(Instant openingAnnouncedAt) {
         this.openingAnnouncedAt = openingAnnouncedAt;
+    }
+
+    public String getExternalBookingUrl() {
+        return externalBookingUrl;
+    }
+
+    public void setExternalBookingUrl(String externalBookingUrl) {
+        this.externalBookingUrl = externalBookingUrl;
     }
 }

@@ -50,6 +50,19 @@
         </div>
         {{/started}}
 
+        {{#bookedElsewhere}}
+        <div class="border border-bg-border rounded-2xl p-6 text-center">
+            <h2 class="font-serif text-2xl font-normal mb-2">Inscriptions chez {{venueName}}</h2>
+            <p class="text-sm text-secondary mb-6">
+                Les inscriptions à cet atelier se font sur le site du lieu, qui reçoit les réservations et en gère les places.
+                Le bouton ci-dessous vous y emmène.
+            </p>
+            <a href="{{externalBookingUrl}}" target="_blank" rel="noopener" class="bg-secondary text-bg px-6 min-h-11 inline-flex items-center rounded-full text-sm font-medium hover:bg-primary transition-colors">
+                S'inscrire sur le site de {{venueName}}
+            </a>
+        </div>
+        {{/bookedElsewhere}}
+
         {{#notOpenYet}}
         <div id="me-prevenir" class="border border-bg-border rounded-2xl p-6 scroll-mt-8">
             <h2 class="font-serif text-2xl font-normal mb-2 text-center">Bientôt</h2>

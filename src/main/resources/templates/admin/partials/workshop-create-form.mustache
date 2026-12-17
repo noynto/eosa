@@ -4,10 +4,10 @@
     <div class="flex flex-col gap-1.5">
         <label for="venueId" class="text-xs text-secondary">Lieu</label>
         <select id="venueId" name="venueId" required
-                onchange="const o=this.selectedOptions[0]; this.form.capacity.value=o.dataset.capacity; this.form.durationMinutes.value=o.dataset.duration;"
+                onchange="const o=this.selectedOptions[0]; this.form.capacity.value=o.dataset.capacity; this.form.durationMinutes.value=o.dataset.duration; this.form.bookingAmount.value=o.dataset.amount; document.getElementById('bookingAmountLabel').textContent=o.dataset.amountLabel;"
                 class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
             {{#venues}}
-            <option value="{{id}}" data-capacity="{{defaultCapacity}}" data-duration="{{defaultDurationMinutes}}">{{name}} — {{city}}</option>
+            <option value="{{id}}" data-capacity="{{defaultCapacity}}" data-duration="{{defaultDurationMinutes}}" data-amount="{{defaultBookingAmount}}" data-amount-label="{{bookingAmountKindLabel}}">{{name}} — {{city}}</option>
             {{/venues}}
         </select>
     </div>
@@ -35,7 +35,19 @@
                    class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
         </div>
     </div>
-    <p class="text-xs text-muted">Durée et places sont pré-remplies avec les valeurs par défaut du lieu. Les réservations ouvriront {{bookingOpeningDays}} jours avant le début.</p>
+    <div class="flex flex-col gap-1.5">
+        <label for="bookingAmount" id="bookingAmountLabel" class="text-xs text-secondary">{{firstVenueBookingAmountLabel}}</label>
+        <input id="bookingAmount" name="bookingAmount" type="text" inputmode="decimal" placeholder="Non fixé" value="{{firstVenueBookingAmount}}"
+               class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        <span class="text-xs text-muted">Nature et montant par défaut du lieu. Sans montant, la session ne se réserve pas en ligne.</span>
+    </div>
+    <div class="flex flex-col gap-1.5">
+        <label for="externalBookingUrl" class="text-xs text-secondary">Inscriptions sur le site du lieu <span class="text-muted">(facultatif)</span></label>
+        <input id="externalBookingUrl" name="externalBookingUrl" type="url" maxlength="500" placeholder="https://"
+               class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        <span class="text-xs text-muted">Si renseigné, le site renvoie vers ce lien : pas de réservation, de compte à rebours ni de liste d'attente ici.</span>
+    </div>
+    <p class="text-xs text-muted">Durée et places sont pré-remplies avec les valeurs par défaut du lieu. Sans lien du lieu, les réservations ouvriront {{bookingOpeningDays}} jours avant le début.</p>
     <span id="create-error"></span>
     <div class="flex justify-end gap-2">
         <button type="button" onclick="document.getElementById('modal').classList.add('hidden')"

@@ -31,7 +31,8 @@ public record GetAdminDashboardWorkshopsHandler(
             row.put("venue", overview.venue().getName() + ", " + overview.venue().getCity());
             row.put("percent", capacity == 0 ? 0 : Math.min(100, overview.occupiedPlaces() * 100 / capacity));
             row.put("ariaLabel", overview.occupiedPlaces() + " places sur " + capacity + " réservées");
-            row.put("status", notOpenYet
+            row.put("status", session.isBookedElsewhere() ? "Inscriptions sur le site du lieu"
+                    : notOpenYet
                     ? "Ouvre le " + DashboardFormat.shortDay(session.getBookingOpensAt())
                     : full ? "Complet" + (overview.waitlistCount() > 0 ? " · " + overview.waitlistCount() + " en attente" : "")
                     : overview.occupiedPlaces() + " / " + capacity + " places");

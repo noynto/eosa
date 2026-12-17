@@ -40,10 +40,11 @@ public record GetWorkshopSessionCardHandler(
             ctx.html("");
             return;
         }
-        boolean notOpenYet = now.isBefore(session.getBookingOpensAt());
+        boolean bookedElsewhere = session.isBookedElsewhere();
+        boolean notOpenYet = !bookedElsewhere && now.isBefore(session.getBookingOpensAt());
         int remainingPlaces = Math.max(0, session.getCapacity() - overview.occupiedPlaces());
-        boolean full = !notOpenYet && remainingPlaces == 0;
-        boolean open = !notOpenYet && remainingPlaces > 0;
+        boolean full = !bookedElsewhere && !notOpenYet && remainingPlaces == 0;
+        boolean open = !bookedElsewhere && !notOpenYet && remainingPlaces > 0;
         boolean hasVenueImage = venue.getImageId() != null;
 
         Map<String, Object> model = new HashMap<>();
@@ -54,6 +55,8 @@ public record GetWorkshopSessionCardHandler(
         model.put("venueImageId", hasVenueImage ? venue.getImageId().value() : "");
         model.put("date", WorkshopDates.date(session.getStartsAt()));
         model.put("timeRange", WorkshopDates.timeRange(session));
+        model.put("bookedElsewhere", bookedElsewhere);
+        model.put("externalBookingUrl", bookedElsewhere ? session.getExternalBookingUrl() : "");
         model.put("notOpenYet", notOpenYet);
         model.put("countdown", countdown(Duration.between(now, session.getBookingOpensAt())));
         model.put("bookingOpensAt", WorkshopDates.dateInSentence(session.getBookingOpensAt()) + " à " + WorkshopDates.time(session.getBookingOpensAt()));

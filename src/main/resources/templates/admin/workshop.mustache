@@ -76,6 +76,33 @@
                            class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
                 </div>
             </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1.5">
+                    <label for="bookingAmount" class="text-xs text-secondary">{{bookingAmountLabel}}</label>
+                    <input id="bookingAmount" name="bookingAmount" type="text" inputmode="decimal" placeholder="Non fixé" value="{{bookingAmount}}"
+                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="bookingAmountKind" class="text-xs text-secondary">Nature du montant</label>
+                    {{#hasBookings}}
+                    <input type="hidden" name="bookingAmountKind" value="{{bookingAmountKindName}}">
+                    <span class="text-sm py-2">{{#isDeposit}}Acompte{{/isDeposit}}{{#isSupplement}}Supplément{{/isSupplement}} <span class="text-xs text-muted">(figée : des places sont réservées)</span></span>
+                    {{/hasBookings}}
+                    {{^hasBookings}}
+                    <select id="bookingAmountKind" name="bookingAmountKind"
+                            class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
+                        <option value="DEPOSIT"{{#isDeposit}} selected{{/isDeposit}}>Acompte (déduit du bijou)</option>
+                        <option value="SUPPLEMENT"{{#isSupplement}} selected{{/isSupplement}}>Supplément (en plus du bijou)</option>
+                    </select>
+                    {{/hasBookings}}
+                </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="externalBookingUrl" class="text-xs text-secondary">Inscriptions sur le site du lieu <span class="text-muted">(facultatif)</span></label>
+                <input id="externalBookingUrl" name="externalBookingUrl" type="url" maxlength="500" placeholder="https://" value="{{externalBookingUrl}}"
+                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+                <span class="text-xs text-muted">Si renseigné, le site renvoie vers ce lien : pas de réservation, de compte à rebours ni de liste d'attente ici. Impossible une fois une place réservée sur ce site.</span>
+            </div>
             <div class="flex justify-end">
                 <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
                     Enregistrer

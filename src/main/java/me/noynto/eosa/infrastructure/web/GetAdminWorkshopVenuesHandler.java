@@ -20,6 +20,7 @@ public record GetAdminWorkshopVenuesHandler(ReadWorkshopVenues readWorkshopVenue
             row.put("name", workshopVenue.getName());
             row.put("city", workshopVenue.getCity());
             row.put("defaultCapacity", workshopVenue.getDefaultCapacity());
+            row.put("bookingAmountSummary", WorkshopSessionFormat.bookingAmountSummary(workshopVenue.getBookingAmountKind(), workshopVenue.getDefaultBookingAmountCents()));
             row.put("archived", workshopVenue.isArchived());
             row.put("hasImage", hasImage);
             row.put("imageId", hasImage ? workshopVenue.getImageId().value() : "");

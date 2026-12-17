@@ -4,6 +4,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopSession;
 import me.noynto.eosa.shared.WorkshopSessionId;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 
 import java.time.Clock;
@@ -48,11 +49,17 @@ public record GetAdminWorkshopSessionHandler(
         model.put("timeInput", WorkshopSessionFormat.timeInput(session.getStartsAt()));
         model.put("durationMinutes", session.getDurationMinutes());
         model.put("capacity", session.getCapacity());
+        model.put("bookingAmount", WorkshopSessionFormat.centsInput(session.getBookingAmountCents()));
+        model.put("bookingAmountKindName", session.getBookingAmountKind().name());
+        model.put("bookingAmountLabel", WorkshopSessionFormat.kindLabel(session.getBookingAmountKind()));
+        model.put("isDeposit", session.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT);
+        model.put("isSupplement", session.getBookingAmountKind() == WorkshopBookingAmountKind.SUPPLEMENT);
         model.put("occupiedPlaces", sessionResult.occupiedPlaces());
         model.put("hasBookings", sessionResult.occupiedPlaces() > 0);
         model.put("bookingOpensAt", WorkshopSessionFormat.date(session.getBookingOpensAt())
                 + " à " + WorkshopSessionFormat.time(session.getBookingOpensAt()));
         model.put("status", WorkshopSessionFormat.status(session, sessionResult.occupiedPlaces(), now));
+        model.put("externalBookingUrl", session.getExternalBookingUrl() != null ? session.getExternalBookingUrl() : "");
         model.put("cancelled", cancelled);
         model.put("editable", editable);
         ctx.render("admin/workshop.mustache", model);
