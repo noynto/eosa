@@ -53,6 +53,7 @@
         <p class="text-xs text-secondary tracking-widest uppercase mb-3">{{#confirmed}}Votre réservation{{/confirmed}}{{^confirmed}}Votre demande{{/confirmed}}</p>
         <p class="flex justify-between gap-3"><span>{{seatsLabel}} × {{amountLabel}} {{unit}}</span><span class="font-medium">{{total}}</span></p>
         {{#confirmed}}<p class="text-xs text-secondary mt-1">Payé en ligne.</p>{{/confirmed}}
+        {{#hasGiftCard}}<p class="text-xs text-secondary mt-1">Dont {{giftCardAmount}} par carte cadeau{{#hasCardAmount}} et {{cardAmount}} par carte bancaire{{/hasCardAmount}}.</p>{{/hasGiftCard}}
         <p class="text-xs text-secondary mt-4 mb-1">Le jour de l'atelier, à la fin, par place :</p>
         <p class="flex justify-between gap-3"><span>Collier ({{necklacePrice}})</span><span class="font-medium">{{necklaceOnSite}}</span></p>
         <p class="flex justify-between gap-3"><span>Bracelet ({{braceletPrice}})</span><span class="font-medium">{{braceletOnSite}}</span></p>

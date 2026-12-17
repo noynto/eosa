@@ -50,19 +50,24 @@ public record PostWorkshopBookingHandler(
                     email,
                     valueOf(ctx, "phone"),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("seats")),
+                    valueOf(ctx, "giftCard"),
                     ctx.formParam("acceptedConditions") != null
             ));
         } catch (RuntimeException e) {
             WorkshopFormResponse.error(ctx, baseUrl, e.getMessage());
             return;
         }
-        // Les places sont retenues : la personne va payer chez Stripe.
+        // Les places sont retenues : la personne va payer chez Stripe. Une carte cadeau qui couvre tout ne laisse rien à
+        // payer : la réservation est déjà confirmée, la personne arrive sur sa page.
+        String destination = result.paymentUri() != null
+                ? result.paymentUri().toString()
+                : "/workshops/bookings/" + result.booking().getToken();
         if (WorkshopFormResponse.isHtmx(ctx)) {
-            ctx.header("HX-Redirect", result.paymentUri().toString());
+            ctx.header("HX-Redirect", destination);
             ctx.status(HttpStatus.NO_CONTENT);
             return;
         }
-        ctx.redirect(result.paymentUri().toString(), HttpStatus.SEE_OTHER);
+        ctx.redirect(destination, HttpStatus.SEE_OTHER);
     }
 
     private static String valueOf(Context ctx, String field) {

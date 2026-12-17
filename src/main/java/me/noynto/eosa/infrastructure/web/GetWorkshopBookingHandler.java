@@ -82,6 +82,10 @@ public record GetWorkshopBookingHandler(
         model.put("amountLabel", deposit ? "Acompte" : "Supplément");
         model.put("unit", WorkshopJewelPrices.euros(booking.getUnitBookingAmountCents()));
         model.put("total", WorkshopJewelPrices.euros(booking.getSeats() * booking.getUnitBookingAmountCents()));
+        model.put("hasGiftCard", booking.getGiftCardCents() > 0);
+        model.put("giftCardAmount", WorkshopJewelPrices.euros(booking.getGiftCardCents()));
+        model.put("hasCardAmount", booking.cardPaidCents() > 0);
+        model.put("cardAmount", WorkshopJewelPrices.euros(booking.cardPaidCents()));
         model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
         model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
         model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(

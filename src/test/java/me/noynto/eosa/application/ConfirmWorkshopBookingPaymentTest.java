@@ -60,6 +60,7 @@ class ConfirmWorkshopBookingPaymentTest {
     private final WorkshopSessionId sessionId = new WorkshopSessionId("session");
     private final WorkshopVenueId venueId = new WorkshopVenueId("venue");
     private InMemoryWorkshopBookings bookings;
+    private final InMemoryGiftCards giftCards = new InMemoryGiftCards();
     private InMemoryWorkshopWaitlistEntries waitlist;
     private Checkout checkout;
 
@@ -183,13 +184,35 @@ class ConfirmWorkshopBookingPaymentTest {
     }
 
     @Test
+    void handle_turnsTheReservedGiftCardShareIntoAUseOnlyOnce() {
+        var card = new me.noynto.eosa.giftcard.GiftCard();
+        card.setId(new me.noynto.eosa.shared.GiftCardId("card"));
+        card.getMovements().add(new me.noynto.eosa.giftcard.GiftCardMovement(
+                me.noynto.eosa.giftcard.GiftCardMovementKind.ISSUED, new java.math.BigDecimal("50.00"), null, now));
+        var reservation = card.reserve(new java.math.BigDecimal("20.00"), now);
+        reservation.setCheckoutSessionId("cs_test_1");
+        giftCards.write(card);
+        var booking = pending(now.minus(Duration.ofMinutes(5)));
+        booking.setGiftCardId(card.getId());
+        booking.setGiftCardCents(2000);
+
+        confirm().handle(new ConfirmWorkshopBookingPayment.Command("token"));
+        confirm().handle(new ConfirmWorkshopBookingPayment.Command("token"));
+
+        long uses = card.getMovements().stream()
+                .filter(movement -> movement.getKind() == me.noynto.eosa.giftcard.GiftCardMovementKind.USED).count();
+        assertEquals(1, uses);
+        assertEquals(new java.math.BigDecimal("30.00"), card.balance());
+    }
+
+    @Test
     void handle_refusesAnUnknownToken() {
         assertThrows(RuntimeException.class, () -> confirm().handle(new ConfirmWorkshopBookingPayment.Command("nope")));
     }
 
     private ConfirmWorkshopBookingPayment confirm() {
         return new ConfirmWorkshopBookingPayment(bookings, workshopSessionProvider, workshopVenueProvider, waitlist,
-                checkoutProvider, mailProvider, clock, URI.create("https://eosa.me"));
+                giftCards, checkoutProvider, mailProvider, clock, URI.create("https://eosa.me"));
     }
 
     private WorkshopBooking pending(Instant createdAt) {

@@ -2,6 +2,7 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.checkout.CheckoutProvider;
 import me.noynto.eosa.checkout.CheckoutStatus;
+import me.noynto.eosa.giftcard.GiftCardProvider;
 import me.noynto.eosa.mail.MailProvider;
 import me.noynto.eosa.service.WorkshopMails;
 import me.noynto.eosa.shared.CheckoutSessionId;
@@ -16,6 +17,7 @@ import me.noynto.eosa.workshop.WorkshopWaitlistEntryProvider;
 
 import java.net.URI;
 import java.time.Clock;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -29,6 +31,7 @@ public record ConfirmWorkshopBookingPayment(
         WorkshopSessionProvider workshopSessionProvider,
         WorkshopVenueProvider workshopVenueProvider,
         WorkshopWaitlistEntryProvider workshopWaitlistEntryProvider,
+        GiftCardProvider giftCardProvider,
         CheckoutProvider checkoutProvider,
         MailProvider mailProvider,
         Clock clock,
@@ -87,6 +90,14 @@ public record ConfirmWorkshopBookingPayment(
         workshopBooking.setState(WorkshopBookingState.CONFIRMED);
         workshopBooking.setConfirmedAt(now);
         workshopBookingProvider.write(workshopBooking);
+        // La part de la carte cadeau, mise de côté à la réservation, devient une utilisation (une seule fois).
+        if (workshopBooking.getGiftCardId() != null && workshopBooking.getGiftCardCents() > 0) {
+            var giftCard = giftCardProvider.read(workshopBooking.getGiftCardId()).orElse(null);
+            if (giftCard != null && giftCard.markUsed(workshopBooking.getStripeCheckoutSessionId(),
+                    BigDecimal.valueOf(workshopBooking.getGiftCardCents(), 2), now)) {
+                giftCardProvider.write(giftCard);
+            }
+        }
         // Elle a ses places : elle sort de la liste d'attente de la session.
         workshopWaitlistEntryProvider.readIds(workshopBooking.getSessionId(), workshopBooking.getEmail(), null, true)
                 .map(id -> workshopWaitlistEntryProvider.read(id).orElseThrow())

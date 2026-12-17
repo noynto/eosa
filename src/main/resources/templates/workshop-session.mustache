@@ -153,7 +153,7 @@
                 <fieldset class="flex flex-col gap-2">
                     <legend class="text-xs text-secondary mb-1">Nombre de places</legend>
                     <div class="flex flex-wrap gap-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change"
-                         hx-include="input[name='seats']:checked" hx-target="#workshop-quote" hx-swap="outerHTML">
+                         hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
                         {{#seatOptions}}
                         <label class="cursor-pointer">
                             <input type="radio" name="seats" value="{{value}}" class="peer sr-only"{{#checked}} checked{{/checked}}>
@@ -163,6 +163,20 @@
                     </div>
                 </fieldset>
                 <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-target="this" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
+                <details class="group">
+                    <summary class="cursor-pointer text-sm text-secondary underline underline-offset-4 hover:text-primary min-h-11 inline-flex items-center">Vous avez une carte cadeau ?</summary>
+                    <div class="flex flex-col gap-1.5 mt-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change, click from:#apply-gift-card"
+                         hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
+                        <label for="giftCard" class="text-xs text-secondary">Code de la carte cadeau</label>
+                        <div class="flex gap-2">
+                            <input id="giftCard" name="giftCard" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                   hx-on:keydown="if (event.key === 'Enter') { event.preventDefault(); htmx.trigger(this, 'change'); }"
+                                   class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary grow min-w-0">
+                            <button id="apply-gift-card" type="button" class="border border-secondary text-secondary px-5 min-h-11 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">Appliquer</button>
+                        </div>
+                        <span class="text-xs text-muted">Votre carte peut aussi régler le complément sur place : présentez-la à l'animatrice.</span>
+                    </div>
+                </details>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="flex flex-col gap-1.5">
                         <label for="firstName" class="text-xs text-secondary">Prénom</label>

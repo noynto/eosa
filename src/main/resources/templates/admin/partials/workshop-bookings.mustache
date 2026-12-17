@@ -19,6 +19,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 py-3 border-b border-bg-border last:border-0">
         <div class="flex-1 min-w-0">
             <div class="text-sm font-medium">{{name}}</div>
+            <div class="text-xs text-secondary">{{seatsLabel}}{{#hasPayment}} · {{paymentLabel}}{{/hasPayment}}</div>
             <div class="text-xs text-secondary truncate">
                 <a href="mailto:{{email}}" class="hover:underline underline-offset-4">{{email}}</a>{{#hasPhone}} · <a href="tel:{{phone}}" class="hover:underline underline-offset-4">{{phone}}</a>{{/hasPhone}}
             </div>
@@ -35,6 +36,12 @@
             </button>
             <span id="toast-booking-{{id}}" class="text-xs"></span>
             {{/canCancel}}
+            {{#canSpendGiftCard}}
+            <a href="{{#hasGiftCard}}/gift-cards/{{giftCardId}}{{/hasGiftCard}}{{^hasGiftCard}}/gift-cards{{/hasGiftCard}}"
+               class="text-xs text-secondary underline underline-offset-4 py-2 hover:text-primary transition-colors">
+                {{#hasGiftCard}}Carte cadeau utilisée{{/hasGiftCard}}{{^hasGiftCard}}Débiter une carte cadeau{{/hasGiftCard}}
+            </a>
+            {{/canSpendGiftCard}}
             <div class="flex items-center gap-2">
                 {{#canMarkAttended}}
                 <button hx-post="/workshops/{{workshopSessionId}}/bookings/{{id}}/attended"

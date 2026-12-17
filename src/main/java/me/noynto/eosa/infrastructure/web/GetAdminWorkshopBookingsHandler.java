@@ -6,6 +6,8 @@ import me.noynto.eosa.application.ReadWorkshopBookings;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingState;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopDates;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -73,6 +75,18 @@ public record GetAdminWorkshopBookingsHandler(
         row.put("noShowAvailable", noShowAvailable);
         row.put("name", booking.getFirstName() + " " + booking.getLastName());
         row.put("email", booking.getEmail());
+        row.put("seatsLabel", booking.getSeats() + (booking.getSeats() > 1 ? " places" : " place"));
+        // Ce qui a été réglé en ligne ; le complément se règle sur place, la carte cadeau se débite alors depuis sa fiche.
+        boolean hasPayment = booking.getUnitBookingAmountCents() > 0;
+        row.put("hasPayment", hasPayment);
+        row.put("paymentLabel", hasPayment
+                ? (booking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT ? "Acompte " : "Supplément ")
+                        + WorkshopJewelPrices.euros(booking.totalCents())
+                        + (booking.getGiftCardCents() > 0 ? " dont " + WorkshopJewelPrices.euros(booking.getGiftCardCents()) + " en carte cadeau" : "")
+                : "");
+        row.put("hasGiftCard", booking.getGiftCardId() != null);
+        row.put("giftCardId", booking.getGiftCardId() != null ? booking.getGiftCardId().value() : "");
+        row.put("canSpendGiftCard", booking.getState() == WorkshopBookingState.CONFIRMED || booking.getState() == WorkshopBookingState.ATTENDED);
         row.put("hasPhone", booking.getPhone() != null);
         row.put("phone", booking.getPhone() != null ? booking.getPhone() : "");
         row.put("bookedAt", BOOKED_AT.format(booking.getCreatedAt().atZone(WorkshopSession.ZONE)));

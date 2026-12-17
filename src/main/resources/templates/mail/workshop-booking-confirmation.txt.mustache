@@ -9,7 +9,8 @@ Plan : {{{mapUrl}}}
 
 {{#paid}}
 Payé en ligne : {{{seatsLabel}}} × {{{amountLabel}}} {{{unit}}} = {{{total}}}
-
+{{#hasGiftCard}}dont {{{giftCardAmount}}} par carte cadeau{{#hasCardAmount}} et {{{cardAmount}}} par carte bancaire{{/hasCardAmount}}.
+{{/hasGiftCard}}
 À régler sur place, à la fin, par place :
 - Collier ({{{necklacePrice}}}) : {{{necklaceOnSite}}}
 - Bracelet ({{{braceletPrice}}}) : {{{braceletOnSite}}}

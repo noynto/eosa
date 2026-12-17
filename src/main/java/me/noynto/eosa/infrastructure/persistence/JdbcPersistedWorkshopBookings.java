@@ -1,5 +1,6 @@
 package me.noynto.eosa.infrastructure.persistence;
 
+import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
@@ -91,7 +92,7 @@ public record JdbcPersistedWorkshopBookings(
                 SELECT id, session_id, first_name, last_name, email, phone, state, cancel_token,
                        created_at, confirmed_at, cancelled_at, confirmation_email_sent_at, cancellation_email_sent_at,
                        reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents,
-                       stripe_checkout_session_id
+                       stripe_checkout_session_id, gift_card_id, gift_card_cents
                 FROM workshop_bookings WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -118,15 +119,16 @@ public record JdbcPersistedWorkshopBookings(
                                                created_at, confirmed_at, cancelled_at, confirmation_email_sent_at,
                                                cancellation_email_sent_at, reminder_email_sent_at, seats,
                                                booking_amount_kind, unit_booking_amount_cents,
-                                               stripe_checkout_session_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               stripe_checkout_session_id, gift_card_id, gift_card_cents)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                     email = EXCLUDED.email, phone = EXCLUDED.phone, state = EXCLUDED.state,
                     confirmed_at = EXCLUDED.confirmed_at, cancelled_at = EXCLUDED.cancelled_at,
                     confirmation_email_sent_at = EXCLUDED.confirmation_email_sent_at,
                     cancellation_email_sent_at = EXCLUDED.cancellation_email_sent_at,
                     reminder_email_sent_at = EXCLUDED.reminder_email_sent_at,
-                    stripe_checkout_session_id = EXCLUDED.stripe_checkout_session_id
+                    stripe_checkout_session_id = EXCLUDED.stripe_checkout_session_id,
+                    gift_card_id = EXCLUDED.gift_card_id, gift_card_cents = EXCLUDED.gift_card_cents
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -148,6 +150,9 @@ public record JdbcPersistedWorkshopBookings(
             statement.setString(16, workshopBooking.getBookingAmountKind().name());
             statement.setInt(17, workshopBooking.getUnitBookingAmountCents());
             statement.setString(18, workshopBooking.getStripeCheckoutSessionId());
+            statement.setObject(19, workshopBooking.getGiftCardId() == null ? null
+                    : UUID.fromString(workshopBooking.getGiftCardId().value()));
+            statement.setInt(20, workshopBooking.getGiftCardCents());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire la réservation d'atelier " + workshopBooking.getId().value() + ".", e);
@@ -192,6 +197,9 @@ public record JdbcPersistedWorkshopBookings(
         workshopBooking.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
         workshopBooking.setUnitBookingAmountCents(resultSet.getInt("unit_booking_amount_cents"));
         workshopBooking.setStripeCheckoutSessionId(resultSet.getString("stripe_checkout_session_id"));
+        String giftCardId = resultSet.getString("gift_card_id");
+        workshopBooking.setGiftCardId(giftCardId == null ? null : new GiftCardId(giftCardId));
+        workshopBooking.setGiftCardCents(resultSet.getInt("gift_card_cents"));
         return workshopBooking;
     }
 

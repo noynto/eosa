@@ -3,7 +3,13 @@ package me.noynto.eosa.application;
 import me.noynto.eosa.checkout.Checkout;
 import me.noynto.eosa.checkout.CheckoutItem;
 import me.noynto.eosa.checkout.CheckoutProvider;
+import me.noynto.eosa.giftcard.GiftCard;
+import me.noynto.eosa.giftcard.GiftCardMovement;
+import me.noynto.eosa.giftcard.GiftCardProvider;
+import me.noynto.eosa.mail.MailProvider;
+import me.noynto.eosa.service.WorkshopMails;
 import me.noynto.eosa.service.WorkshopPlaces;
+import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
@@ -15,34 +21,46 @@ import me.noynto.eosa.workshop.WorkshopSessionProvider;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
 import me.noynto.eosa.workshop.WorkshopVenueProvider;
+import me.noynto.eosa.workshop.WorkshopWaitlistEntryProvider;
 
 import java.math.BigDecimal;
 import java.net.URI;
 import java.security.SecureRandom;
+import java.text.Normalizer;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 /**
  * Demande de réservation : les places sont retenues le temps du paiement, et la personne est envoyée payer chez
  * Stripe. La réservation n'est confirmée qu'au paiement ({@link ConfirmWorkshopBookingPayment}) ; sans paiement dans
- * le délai, les places sont libérées.
+ * le délai, les places sont libérées. Une carte cadeau saisie paie d'abord : son solde est réservé avant d'ouvrir le
+ * paiement, et le reste va chez Stripe sous forme de coupon. Si la carte couvre tout, il n'y a pas de paiement : la
+ * réservation est confirmée tout de suite.
  */
 public record RequestWorkshopBooking(
         WorkshopSessionProvider workshopSessionProvider,
         WorkshopVenueProvider workshopVenueProvider,
         WorkshopBookingProvider workshopBookingProvider,
+        WorkshopWaitlistEntryProvider workshopWaitlistEntryProvider,
+        GiftCardProvider giftCardProvider,
         CheckoutProvider checkoutProvider,
-        Clock clock
+        MailProvider mailProvider,
+        Clock clock,
+        URI publicBaseUrl
 ) {
 
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Pattern PHONE = Pattern.compile("^[0-9 +().-]{6,30}$");
     private static final int MAX_NAME_LENGTH = 100;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Logger LOGGER = Logger.getLogger(RequestWorkshopBooking.class.getName());
 
     public Result handle(Command command) {
         // 1. Vérification de la saisie.
@@ -121,7 +139,21 @@ public record RequestWorkshopBooking(
             }
         }
 
-        // 5. Réservation des places. Le montant vient de la session, jamais du formulaire.
+        // 5. Montants : le montant vient de la session, jamais du formulaire. Un code de carte saisi doit être valable.
+        String code = command.giftCardCode() == null ? "" : Normalizer.normalize(command.giftCardCode(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toUpperCase(Locale.ROOT)
+                .replaceAll("[\\s-]+", "");
+        GiftCard giftCard = code.isEmpty() ? null : giftCardProvider.readIds(code, null).findFirst()
+                .flatMap(giftCardProvider::read)
+                .orElse(null);
+        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountKind(), workshopSession.getBookingAmountCents(),
+                seats, giftCard, !code.isEmpty(), now);
+        if (quote.giftCardRefusal() != null) {
+            throw new RuntimeException(quote.giftCardRefusal());
+        }
+
+        // 6. Réservation des places.
         WorkshopBooking workshopBooking = new WorkshopBooking();
         workshopBooking.setSessionId(workshopSession.getId());
         workshopBooking.setFirstName(firstName);
@@ -136,7 +168,7 @@ public record RequestWorkshopBooking(
         workshopBooking.setCreatedAt(now);
         workshopBooking = workshopBookingProvider.write(workshopBooking);
 
-        // 6. Demandes simultanées : la réservation est enregistrée avant d'être recomptée. Les réservations les plus
+        // 7. Demandes simultanées : la réservation est enregistrée avant d'être recomptée. Les réservations les plus
         //    récentes au-delà de la capacité se retirent d'elles-mêmes ; chaque demande faisant le même calcul, il ne
         //    peut pas y avoir plus de places réservées que de places.
         List<WorkshopBooking> occupying = workshopBookingProvider
@@ -160,7 +192,50 @@ public record RequestWorkshopBooking(
                     : "Désolée, il ne reste que " + free + " place" + (free > 1 ? "s" : "") + " sur cette session.");
         }
 
-        // 7. Session de paiement. Sans elle, la réservation ne pourrait jamais être payée : elle expire.
+        // 8. Carte cadeau : le solde est réservé avant d'ouvrir le paiement, pour que deux réservations en même temps
+        //    ne dépassent pas le solde. Une réservation de plus qui le dépasserait est rendue et la demande refusée.
+        GiftCardMovement reservation = null;
+        if (quote.hasGiftCard()) {
+            Instant reservedAt = clock.instant();
+            reservation = giftCard.reserve(BigDecimal.valueOf(quote.giftCardCents(), 2), reservedAt);
+            if (quote.coveredByGiftCard()) {
+                // Sans paiement Stripe, la réservation est rattachée à la réservation d'atelier dès sa création.
+                reservation.setCheckoutSessionId(giftCardKeyOf(workshopBooking));
+            }
+            giftCard = giftCardProvider.write(giftCard);
+            GiftCard fresh = giftCardProvider.read(giftCard.getId()).orElseThrow();
+            String reservationId = reservation.getId().value();
+            GiftCardMovement own = fresh.getMovements().stream()
+                    .filter(movement -> movement.getId() != null && reservationId.equals(movement.getId().value()))
+                    .findFirst()
+                    .orElseThrow();
+            if (fresh.balance().signum() < 0) {
+                fresh.release(own, clock.instant());
+                giftCardProvider.write(fresh);
+                workshopBooking.setState(WorkshopBookingState.EXPIRED);
+                workshopBookingProvider.write(workshopBooking);
+                throw new RuntimeException("Le solde de cette carte ne suffit plus. Réessayez dans un instant.");
+            }
+            giftCard = fresh;
+            reservation = own;
+            workshopBooking.setGiftCardId(giftCard.getId());
+            workshopBooking.setGiftCardCents(quote.giftCardCents());
+            workshopBooking = workshopBookingProvider.write(workshopBooking);
+        }
+
+        // 9. La carte couvre tout : pas de paiement, la réservation est confirmée tout de suite.
+        if (quote.coveredByGiftCard()) {
+            giftCard.markUsed(giftCardKeyOf(workshopBooking), BigDecimal.valueOf(quote.giftCardCents(), 2), now);
+            giftCardProvider.write(giftCard);
+            workshopBooking.setState(WorkshopBookingState.CONFIRMED);
+            workshopBooking.setConfirmedAt(now);
+            workshopBooking = workshopBookingProvider.write(workshopBooking);
+            confirm(workshopBooking, workshopSession, workshopVenue, now);
+            return new Result(workshopBooking, null);
+        }
+
+        // 10. Session de paiement. Sans elle, la réservation ne pourrait jamais être payée : elle expire et le solde
+        //     mis de côté est rendu.
         CheckoutItem item = new CheckoutItem();
         item.setName((workshopBooking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT
                 ? "Acompte" : "Supplément")
@@ -173,20 +248,59 @@ public record RequestWorkshopBooking(
         checkout.setWorkshopBookingToken(workshopBooking.getToken());
         checkout.setCustomerEmail(email);
         checkout.setExpiresAt(now.plus(WorkshopBooking.PAYMENT_SESSION_DURATION));
+        if (reservation != null) {
+            checkout.setUsedGiftCardId(giftCard.getId());
+            checkout.setUsedGiftCardAmount(BigDecimal.valueOf(quote.giftCardCents(), 2));
+        }
         try {
             checkout = checkoutProvider.write(checkout);
         } catch (RuntimeException e) {
+            if (reservation != null) {
+                giftCard.release(reservation, clock.instant());
+                giftCardProvider.write(giftCard);
+            }
             workshopBooking.setState(WorkshopBookingState.EXPIRED);
             workshopBookingProvider.write(workshopBooking);
             throw new RuntimeException("Le paiement n'a pas pu être préparé. Réessayez dans un instant.", e);
         }
         workshopBooking.setStripeCheckoutSessionId(checkout.getSession().getId().getStripe());
         workshopBooking = workshopBookingProvider.write(workshopBooking);
+        if (reservation != null) {
+            // La réservation suit la session : à la confirmation elle devient une utilisation, sinon elle est rendue.
+            reservation.setCheckoutSessionId(checkout.getSession().getId().getStripe());
+            giftCardProvider.write(giftCard);
+        }
         return new Result(workshopBooking, checkout.getSession().getUri());
     }
 
+    /** Même effet que {@link ConfirmWorkshopBookingPayment} : retirée de la liste d'attente, reçu envoyé. */
+    private void confirm(WorkshopBooking workshopBooking, WorkshopSession workshopSession, WorkshopVenue workshopVenue,
+                         Instant now) {
+        workshopWaitlistEntryProvider.readIds(workshopBooking.getSessionId(), workshopBooking.getEmail(), null, true)
+                .map(id -> workshopWaitlistEntryProvider.read(id).orElseThrow())
+                .forEach(entry -> {
+                    entry.setRemovedAt(now);
+                    workshopWaitlistEntryProvider.write(entry);
+                });
+        // La réservation est confirmée même si le reçu ne part pas : il sera renvoyé plus tard.
+        try {
+            mailProvider.send(WorkshopMails.bookingConfirmation(workshopBooking, workshopSession, workshopVenue, publicBaseUrl));
+            workshopBooking.setConfirmationEmailSentAt(now);
+            workshopBookingProvider.write(workshopBooking);
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.WARNING, "Le reçu de la réservation " + workshopBooking.getId().value()
+                    + " n'est pas parti, il sera renvoyé plus tard.", e);
+        }
+    }
+
+    /** Clé du journal de la carte pour une réservation couverte sans session Stripe. */
+    static String giftCardKeyOf(WorkshopBooking workshopBooking) {
+        return "workshop-booking:" + workshopBooking.getId().value();
+    }
+
     /**
-     * @param paymentUri page de paiement où envoyer la personne
+     * @param paymentUri page de paiement où envoyer la personne ; null quand une carte cadeau couvre tout
+     *                   (la réservation est alors déjà confirmée)
      */
     public record Result(
             WorkshopBooking booking,
@@ -211,6 +325,7 @@ public record RequestWorkshopBooking(
             String email,
             String phone,
             Integer seats,
+            String giftCardCode,
             boolean acceptedConditions
     ) {
     }

@@ -3,7 +3,13 @@ package me.noynto.eosa.application;
 import me.noynto.eosa.checkout.Checkout;
 import me.noynto.eosa.checkout.CheckoutProvider;
 import me.noynto.eosa.checkout.CheckoutSession;
+import me.noynto.eosa.giftcard.GiftCard;
+import me.noynto.eosa.giftcard.GiftCardMovement;
+import me.noynto.eosa.giftcard.GiftCardMovementKind;
+import me.noynto.eosa.giftcard.GiftCardState;
+import me.noynto.eosa.mail.MailProvider;
 import me.noynto.eosa.shared.CheckoutSessionId;
+import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
@@ -48,17 +54,22 @@ class RequestWorkshopBookingTest {
     @Mock WorkshopSessionProvider workshopSessionProvider;
     @Mock WorkshopVenueProvider workshopVenueProvider;
     @Mock CheckoutProvider checkoutProvider;
+    @Mock MailProvider mailProvider;
 
     private final Instant now = Instant.parse("2026-11-10T10:00:00Z");
     private final Clock clock = Clock.fixed(now, ZoneOffset.UTC);
     private final WorkshopSessionId sessionId = new WorkshopSessionId("session");
     private final WorkshopVenueId venueId = new WorkshopVenueId("venue");
     private InMemoryWorkshopBookings bookings;
+    private InMemoryWorkshopWaitlistEntries waitlist;
+    private InMemoryGiftCards giftCards;
     private WorkshopSession session;
 
     @BeforeEach
     void setUp() {
         bookings = new InMemoryWorkshopBookings();
+        waitlist = new InMemoryWorkshopWaitlistEntries();
+        giftCards = new InMemoryGiftCards();
         session = new WorkshopSession();
         session.setId(sessionId);
         session.setVenueId(venueId);
@@ -220,7 +231,7 @@ class RequestWorkshopBookingTest {
     @Test
     void handle_refusesWithoutAcceptedConditions() {
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(new RequestWorkshopBooking.Command(
-                sessionId, "Marie", "Curie", "marie@example.com", null, 1, false
+                sessionId, "Marie", "Curie", "marie@example.com", null, 1, null, false
         )));
     }
 
@@ -232,7 +243,7 @@ class RequestWorkshopBookingTest {
     @Test
     void handle_refusesAnInvalidPhone() {
         assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(new RequestWorkshopBooking.Command(
-                sessionId, "Marie", "Curie", "marie@example.com", "<script>", 1, true
+                sessionId, "Marie", "Curie", "marie@example.com", "<script>", 1, null, true
         )));
     }
 
@@ -258,8 +269,90 @@ class RequestWorkshopBookingTest {
         verify(checkoutProvider, never()).write(any());
     }
 
+    @Test
+    void handle_aGiftCardPaysAPartAndStripeGetsACouponForIt() {
+        var card = giftCard("20.00");
+
+        var result = requestWorkshopBooking().handle(commandWithCard(3, "ab-12"));
+
+        // 3 places × 10 € = 30 € : 20 € par la carte, 10 € chez Stripe.
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, result.booking().getState());
+        assertEquals(2000, result.booking().getGiftCardCents());
+        assertEquals(card.getId(), result.booking().getGiftCardId());
+        var checkout = ArgumentCaptor.forClass(Checkout.class);
+        verify(checkoutProvider).write(checkout.capture());
+        assertEquals(new java.math.BigDecimal("20.00"), checkout.getValue().getUsedGiftCardAmount());
+        assertEquals(card.getId(), checkout.getValue().getUsedGiftCardId());
+        // Le solde est mis de côté et rattaché à la session de paiement, pour être utilisé ou rendu.
+        assertEquals(new java.math.BigDecimal("0.00"), card.balance());
+        var reservation = card.getMovements().getLast();
+        assertEquals(GiftCardMovementKind.RESERVED, reservation.getKind());
+        assertEquals("cs_test_1", reservation.getCheckoutSessionId());
+    }
+
+    @Test
+    void handle_aGiftCardThatCoversEverythingConfirmsWithoutStripe() {
+        var card = giftCard("100.00");
+
+        var result = requestWorkshopBooking().handle(commandWithCard(2, "AB12"));
+
+        assertEquals(WorkshopBookingState.CONFIRMED, result.booking().getState());
+        assertEquals(null, result.paymentUri());
+        assertEquals(2000, result.booking().getGiftCardCents());
+        verify(checkoutProvider, never()).write(any());
+        verify(mailProvider).send(any());
+        assertEquals(new java.math.BigDecimal("80.00"), card.balance());
+        var kinds = card.getMovements().stream().map(GiftCardMovement::getKind).toList();
+        assertEquals(java.util.List.of(GiftCardMovementKind.ISSUED, GiftCardMovementKind.RESERVED, GiftCardMovementKind.USED), kinds);
+    }
+
+    @Test
+    void handle_aStripeFailureGivesTheGiftCardBalanceBack() {
+        var card = giftCard("20.00");
+        doThrow(new RuntimeException("Stripe indisponible")).when(checkoutProvider).write(any());
+
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(commandWithCard(3, "AB12")));
+
+        assertEquals(new java.math.BigDecimal("20.00"), card.balance());
+        assertEquals(WorkshopBookingState.EXPIRED, bookings.all().getLast().getState());
+    }
+
+    @Test
+    void handle_refusesAnUnknownGiftCardCodeWithoutHoldingSeats() {
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(commandWithCard(1, "NOPE")));
+
+        assertTrue(bookings.all().isEmpty());
+        verify(checkoutProvider, never()).write(any());
+    }
+
+    @Test
+    void handle_aCardNeverPaysMoreThanItsBalance() {
+        var card = giftCard("4.00");
+
+        var result = requestWorkshopBooking().handle(commandWithCard(1, "AB12"));
+
+        assertEquals(400, result.booking().getGiftCardCents());
+        assertEquals(new java.math.BigDecimal("0.00"), card.balance());
+    }
+
+    private GiftCard giftCard(String amount) {
+        var card = new GiftCard();
+        card.setId(new GiftCardId("card"));
+        card.setCode("AB12");
+        card.setState(GiftCardState.ACTIVE);
+        card.setInitialAmount(new java.math.BigDecimal(amount));
+        card.setExpiresAt(now.plus(Duration.ofDays(30)));
+        card.getMovements().add(new GiftCardMovement(GiftCardMovementKind.ISSUED, new java.math.BigDecimal(amount), null, now));
+        return giftCards.write(card);
+    }
+
+    private RequestWorkshopBooking.Command commandWithCard(int seats, String code) {
+        return new RequestWorkshopBooking.Command(sessionId, "Marie", "Curie", "marie@example.com", null, seats, code, true);
+    }
+
     private RequestWorkshopBooking requestWorkshopBooking() {
-        return new RequestWorkshopBooking(workshopSessionProvider, workshopVenueProvider, bookings, checkoutProvider, clock);
+        return new RequestWorkshopBooking(workshopSessionProvider, workshopVenueProvider, bookings, waitlist, giftCards,
+                checkoutProvider, mailProvider, clock, URI.create("https://eosa.me"));
     }
 
     private RequestWorkshopBooking.Command command(String firstName, String lastName, String email) {
@@ -267,7 +360,7 @@ class RequestWorkshopBookingTest {
     }
 
     private RequestWorkshopBooking.Command command(String firstName, String lastName, String email, int seats) {
-        return new RequestWorkshopBooking.Command(sessionId, firstName, lastName, email, "06 12 34 56 78", seats, true);
+        return new RequestWorkshopBooking.Command(sessionId, firstName, lastName, email, "06 12 34 56 78", seats, null, true);
     }
 
     private WorkshopBooking existingBooking(String email, WorkshopBookingState state, Instant createdAt) {

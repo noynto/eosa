@@ -35,6 +35,7 @@
                                 <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
                                     <strong>Payé en ligne</strong><br>
                                     {{seatsLabel}} × {{amountLabel}} {{unit}} = <strong>{{total}}</strong>
+                                    {{#hasGiftCard}}<br><span style="color:#775546;">dont {{giftCardAmount}} par carte cadeau{{#hasCardAmount}} et {{cardAmount}} par carte bancaire{{/hasCardAmount}}.</span>{{/hasGiftCard}}
                                     <br><br>
                                     <strong>À régler sur place, à la fin, par place</strong><br>
                                     Collier ({{necklacePrice}}) : {{necklaceOnSite}}<br>

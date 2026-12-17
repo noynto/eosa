@@ -1,5 +1,6 @@
 package me.noynto.eosa.workshop;
 
+import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 
@@ -54,6 +55,9 @@ public class WorkshopBooking {
     private int unitBookingAmountCents;
     /** Session Stripe Checkout qui porte le paiement ; null avant sa création. */
     private String stripeCheckoutSessionId;
+    /** Carte cadeau qui a payé une part du montant en ligne, et cette part en centimes ; null et 0 sans carte. */
+    private GiftCardId giftCardId;
+    private int giftCardCents;
 
     public WorkshopBooking() {
     }
@@ -114,6 +118,32 @@ public class WorkshopBooking {
 
     public void setUnitBookingAmountCents(int unitBookingAmountCents) {
         this.unitBookingAmountCents = unitBookingAmountCents;
+    }
+
+    public GiftCardId getGiftCardId() {
+        return giftCardId;
+    }
+
+    public void setGiftCardId(GiftCardId giftCardId) {
+        this.giftCardId = giftCardId;
+    }
+
+    public int getGiftCardCents() {
+        return giftCardCents;
+    }
+
+    public void setGiftCardCents(int giftCardCents) {
+        this.giftCardCents = giftCardCents;
+    }
+
+    /** Montant en ligne : places × montant par place. */
+    public int totalCents() {
+        return seats * unitBookingAmountCents;
+    }
+
+    /** Part payée par carte bancaire chez Stripe : le montant en ligne moins la part de la carte cadeau. */
+    public int cardPaidCents() {
+        return totalCents() - giftCardCents;
     }
 
     public WorkshopBookingId getId() {

@@ -170,7 +170,7 @@ class ExpirePendingWorkshopBookingsTest {
 
     private ExpirePendingWorkshopBookings expirePendingWorkshopBookings() {
         return new ExpirePendingWorkshopBookings(bookings, workshopSessionProvider, workshopVenueProvider, waitlist,
-                checkoutProvider, mailProvider, Clock.fixed(now, ZoneOffset.UTC), URI.create("https://eosa.me"));
+                new InMemoryGiftCards(), checkoutProvider, mailProvider, Clock.fixed(now, ZoneOffset.UTC), URI.create("https://eosa.me"));
     }
 
     private WorkshopBooking booking(String id, String sessionId, WorkshopBookingState state, Instant createdAt) {

@@ -148,11 +148,18 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
      * rattrapage des commandes ne prend que les sessions d'un panier).
      */
     public CheckoutSession postWorkshopBooking(LineItem lineItem, String workshopBookingId, String customerEmail,
-                                               long expiresAt, String successUrl, String cancelUrl)
+                                               long expiresAt, String successUrl, String cancelUrl,
+                                               GiftCardDiscount giftCardDiscount)
             throws IOException, InterruptedException {
-        return http.post("/v1/checkout/sessions",
-                String.join("&", buildWorkshopBookingParams(lineItem, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl)),
-                CheckoutSession.class);
+        List<String> params = buildWorkshopBookingParams(lineItem, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
+        if (giftCardDiscount != null) {
+            // Une carte cadeau paie une part : un coupon à son montant, comme pour le panier.
+            String couponId = createCoupon(giftCardDiscount.amount(), "Carte cadeau");
+            params.add("discounts[0][coupon]=" + StripeHttpClient.encode(couponId));
+            params.add("metadata[used_gift_card_id]=" + StripeHttpClient.encode(giftCardDiscount.giftCardId()));
+            params.add("metadata[used_gift_card_amount]=" + StripeHttpClient.toStripeAmount(giftCardDiscount.amount()));
+        }
+        return http.post("/v1/checkout/sessions", String.join("&", params), CheckoutSession.class);
     }
 
     List<String> buildWorkshopBookingParams(LineItem lineItem, String workshopBookingId, String customerEmail,

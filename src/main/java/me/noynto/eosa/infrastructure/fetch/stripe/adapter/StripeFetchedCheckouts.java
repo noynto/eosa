@@ -251,7 +251,12 @@ public record StripeFetchedCheckouts(
                     checkout.getCustomerEmail(),
                     checkout.getExpiresAt().getEpochSecond(),
                     baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken() + "/paid",
-                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken());
+                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken(),
+                    checkout.getUsedGiftCardId() != null && checkout.getUsedGiftCardAmount() != null
+                            && checkout.getUsedGiftCardAmount().signum() > 0
+                            ? new StripeCheckoutSessionResource.GiftCardDiscount(
+                                    checkout.getUsedGiftCardAmount(), checkout.getUsedGiftCardId().value())
+                            : null);
 
             CheckoutSession checkoutSession = new CheckoutSession();
             checkoutSession.setUri(URI.create(stripeCheckoutSession.url()));

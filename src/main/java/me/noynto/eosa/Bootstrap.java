@@ -494,8 +494,12 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             workshopBookingProvider,
+            workshopWaitlistEntryProvider,
+            giftCardProvider,
             stripeFetchedCheckouts,
-            clock
+            mailProvider,
+            clock,
+            properties.publicBaseUrl()
         );
         ReadWorkshopBooking readWorkshopBooking = new ReadWorkshopBooking(
             workshopBookingProvider,
@@ -508,6 +512,7 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             workshopWaitlistEntryProvider,
+            giftCardProvider,
             stripeFetchedCheckouts,
             mailProvider,
             clock,
@@ -518,6 +523,7 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             workshopWaitlistEntryProvider,
+            giftCardProvider,
             stripeFetchedCheckouts,
             mailProvider,
             clock,
