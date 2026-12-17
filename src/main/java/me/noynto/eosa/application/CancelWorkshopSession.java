@@ -67,6 +67,10 @@ public record CancelWorkshopSession(
             }
             workshopBooking.setState(WorkshopBookingState.CANCELLED);
             workshopBooking.setCancelledAt(now);
+            // Une session annulée par EOSA rembourse tout, quel que soit le délai.
+            if (workshopBooking.totalCents() > 0) {
+                workshopBooking.requestRefund(now);
+            }
             workshopBookingProvider.write(workshopBooking);
             // Un e-mail qui ne part pas sera renvoyé plus tard : il ne doit pas bloquer les autres.
             try {

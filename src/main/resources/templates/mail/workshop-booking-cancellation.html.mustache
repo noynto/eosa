@@ -32,6 +32,15 @@
                         </table>
                     </td>
                 </tr>
+                {{#hasRefund}}
+                <tr>
+                    <td style="padding:0 32px 24px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
+                        <strong>Ce qui vous est rendu</strong><br>
+                        {{#hasCardRefund}}{{cardRefund}} remboursés sur votre carte bancaire (comptez 5 à 10 jours ouvrés selon votre banque).<br>{{/hasCardRefund}}
+                        {{#hasGiftRefund}}{{giftRefund}} recrédités sur votre carte cadeau EOSA, utilisables tout de suite.{{/hasGiftRefund}}
+                    </td>
+                </tr>
+                {{/hasRefund}}
                 <tr>
                     <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
                         Retrouvez les prochaines dates sur <a href="{{workshopsUrl}}" style="color:#601414;text-decoration:underline;">la page des ateliers</a> :

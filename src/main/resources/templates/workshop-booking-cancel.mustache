@@ -37,6 +37,23 @@
         <span class="text-sm text-secondary">{{timeRange}}</span>
     </div>
 
+    {{#hasRefund}}
+    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
+        <p class="text-xs text-secondary tracking-widest uppercase mb-3">{{#cancellable}}Ce qui vous sera rendu{{/cancellable}}{{^cancellable}}Ce qui vous a été rendu{{/cancellable}}</p>
+        {{#hasCardRefund}}<p class="flex justify-between gap-3"><span>Sur votre carte bancaire</span><span class="font-medium">{{cardRefund}}</span></p>
+        <p class="text-xs text-secondary mt-1 mb-3">Comptez 5 à 10 jours ouvrés selon votre banque.</p>{{/hasCardRefund}}
+        {{#hasGiftRefund}}<p class="flex justify-between gap-3"><span>Sur votre carte cadeau</span><span class="font-medium">{{giftRefund}}</span></p>
+        <p class="text-xs text-secondary mt-1">Utilisable tout de suite.</p>{{/hasGiftRefund}}
+    </div>
+    {{/hasRefund}}
+    {{#keptAmount}}
+    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
+        <p class="text-xs text-secondary tracking-widest uppercase mb-3">Montant versé</p>
+        <p class="flex justify-between gap-3"><span>Payé en ligne</span><span class="font-medium">{{paidTotal}}</span></p>
+        <p class="text-xs text-secondary mt-2">Passé le délai d'annulation, ce montant reste acquis à EOSA.</p>
+    </div>
+    {{/keptAmount}}
+
     {{#cancellable}}
     <form method="post" action="/workshops/bookings/{{token}}/cancel" class="w-full max-w-md mb-6">
         <button type="submit" class="w-full border border-secondary text-secondary px-6 py-3.5 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">

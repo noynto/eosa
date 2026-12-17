@@ -6,6 +6,12 @@ Bonjour {{{firstName}}}, votre réservation est bien annulée.{{/sessionCancelle
 
 {{{venueName}}}
 {{{date}}} · {{{timeRange}}}
+{{#hasRefund}}
+
+Ce qui vous est rendu :
+{{#hasCardRefund}}- {{{cardRefund}}} remboursés sur votre carte bancaire (comptez 5 à 10 jours ouvrés selon votre banque).
+{{/hasCardRefund}}{{#hasGiftRefund}}- {{{giftRefund}}} recrédités sur votre carte cadeau EOSA, utilisables tout de suite.
+{{/hasGiftRefund}}{{/hasRefund}}
 
 Retrouvez les prochaines dates sur la page des ateliers, on espère vous y voir bientôt :
 {{{workshopsUrl}}}

@@ -7,6 +7,7 @@ import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
+import me.noynto.eosa.workshop.WorkshopRefundState;
 
 import javax.sql.DataSource;
 import java.sql.Connection;
@@ -81,6 +82,27 @@ public record JdbcPersistedWorkshopBookings(
     }
 
     @Override
+    public Stream<WorkshopBookingId> readIdsByRefundState(Set<WorkshopRefundState> refundStates) {
+        if (refundStates == null || refundStates.isEmpty()) {
+            return Stream.empty();
+        }
+        List<WorkshopBookingId> ids = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(
+                     "SELECT id FROM workshop_bookings WHERE refund_state = ANY (?) ORDER BY created_at, id")) {
+            statement.setArray(1, connection.createArrayOf("text", refundStates.stream().map(Enum::name).toArray(String[]::new)));
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    ids.add(new WorkshopBookingId(resultSet.getString("id")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Impossible de lire les remboursements des réservations d'atelier.", e);
+        }
+        return ids.stream();
+    }
+
+    @Override
     public Optional<WorkshopBooking> read(WorkshopBookingId workshopBookingId) {
         UUID id;
         try {
@@ -92,7 +114,8 @@ public record JdbcPersistedWorkshopBookings(
                 SELECT id, session_id, first_name, last_name, email, phone, state, cancel_token,
                        created_at, confirmed_at, cancelled_at, confirmation_email_sent_at, cancellation_email_sent_at,
                        reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents,
-                       stripe_checkout_session_id, gift_card_id, gift_card_cents
+                       stripe_checkout_session_id, gift_card_id, gift_card_cents,
+                       refund_state, refund_requested_at, refunded_at, stripe_refund_id
                 FROM workshop_bookings WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -119,8 +142,9 @@ public record JdbcPersistedWorkshopBookings(
                                                created_at, confirmed_at, cancelled_at, confirmation_email_sent_at,
                                                cancellation_email_sent_at, reminder_email_sent_at, seats,
                                                booking_amount_kind, unit_booking_amount_cents,
-                                               stripe_checkout_session_id, gift_card_id, gift_card_cents)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               stripe_checkout_session_id, gift_card_id, gift_card_cents,
+                                               refund_state, refund_requested_at, refunded_at, stripe_refund_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                     email = EXCLUDED.email, phone = EXCLUDED.phone, state = EXCLUDED.state,
                     confirmed_at = EXCLUDED.confirmed_at, cancelled_at = EXCLUDED.cancelled_at,
@@ -128,7 +152,9 @@ public record JdbcPersistedWorkshopBookings(
                     cancellation_email_sent_at = EXCLUDED.cancellation_email_sent_at,
                     reminder_email_sent_at = EXCLUDED.reminder_email_sent_at,
                     stripe_checkout_session_id = EXCLUDED.stripe_checkout_session_id,
-                    gift_card_id = EXCLUDED.gift_card_id, gift_card_cents = EXCLUDED.gift_card_cents
+                    gift_card_id = EXCLUDED.gift_card_id, gift_card_cents = EXCLUDED.gift_card_cents,
+                    refund_state = EXCLUDED.refund_state, refund_requested_at = EXCLUDED.refund_requested_at,
+                    refunded_at = EXCLUDED.refunded_at, stripe_refund_id = EXCLUDED.stripe_refund_id
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -153,6 +179,10 @@ public record JdbcPersistedWorkshopBookings(
             statement.setObject(19, workshopBooking.getGiftCardId() == null ? null
                     : UUID.fromString(workshopBooking.getGiftCardId().value()));
             statement.setInt(20, workshopBooking.getGiftCardCents());
+            statement.setString(21, workshopBooking.getRefundState().name());
+            statement.setObject(22, toOffsetDateTime(workshopBooking.getRefundRequestedAt()));
+            statement.setObject(23, toOffsetDateTime(workshopBooking.getRefundedAt()));
+            statement.setString(24, workshopBooking.getStripeRefundId());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire la réservation d'atelier " + workshopBooking.getId().value() + ".", e);
@@ -200,6 +230,10 @@ public record JdbcPersistedWorkshopBookings(
         String giftCardId = resultSet.getString("gift_card_id");
         workshopBooking.setGiftCardId(giftCardId == null ? null : new GiftCardId(giftCardId));
         workshopBooking.setGiftCardCents(resultSet.getInt("gift_card_cents"));
+        workshopBooking.setRefundState(WorkshopRefundState.valueOf(resultSet.getString("refund_state")));
+        workshopBooking.setRefundRequestedAt(toInstant(resultSet, "refund_requested_at"));
+        workshopBooking.setRefundedAt(toInstant(resultSet, "refunded_at"));
+        workshopBooking.setStripeRefundId(resultSet.getString("stripe_refund_id"));
         return workshopBooking;
     }
 

@@ -16,6 +16,9 @@ public interface WorkshopBookingProvider {
     Stream<WorkshopBookingId> readIds(WorkshopSessionId sessionId, Set<WorkshopBookingState> states,
                                       String email, String token);
 
+    /** Identifiants des réservations dont le remboursement est dans l'un de ces états, de la plus ancienne à la plus récente. */
+    Stream<WorkshopBookingId> readIdsByRefundState(Set<WorkshopRefundState> refundStates);
+
     Optional<WorkshopBooking> read(WorkshopBookingId workshopBookingId);
 
     WorkshopBooking write(WorkshopBooking workshopBooking);

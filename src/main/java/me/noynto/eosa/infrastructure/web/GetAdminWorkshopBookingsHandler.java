@@ -6,6 +6,7 @@ import me.noynto.eosa.application.ReadWorkshopBookings;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingState;
+import me.noynto.eosa.workshop.WorkshopRefundState;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopDates;
@@ -84,6 +85,21 @@ public record GetAdminWorkshopBookingsHandler(
                         + WorkshopJewelPrices.euros(booking.totalCents())
                         + (booking.getGiftCardCents() > 0 ? " dont " + WorkshopJewelPrices.euros(booking.getGiftCardCents()) + " en carte cadeau" : "")
                 : "");
+        // Remboursement : à faire (la tâche le fait sous 5 minutes), fait, ou en échec (à relancer).
+        var refundState = booking.getRefundState();
+        row.put("refundLabel", switch (refundState) {
+            case NONE -> "";
+            case DUE -> "Remboursement en cours";
+            case DONE -> "Remboursée";
+            case FAILED -> "Remboursement en échec : Stripe l'a refusé";
+        });
+        row.put("hasRefundLabel", refundState != WorkshopRefundState.NONE);
+        row.put("refundFailed", refundState == WorkshopRefundState.FAILED);
+        row.put("canRefund", hasPayment && booking.getConfirmedAt() != null
+                && (refundState == WorkshopRefundState.NONE || refundState == WorkshopRefundState.FAILED)
+                && booking.getState() != WorkshopBookingState.PENDING_PAYMENT
+                && booking.getState() != WorkshopBookingState.EXPIRED);
+        row.put("refundButton", refundState == WorkshopRefundState.FAILED ? "Réessayer le remboursement" : "Rembourser");
         row.put("hasGiftCard", booking.getGiftCardId() != null);
         row.put("giftCardId", booking.getGiftCardId() != null ? booking.getGiftCardId().value() : "");
         row.put("canSpendGiftCard", booking.getState() == WorkshopBookingState.CONFIRMED || booking.getState() == WorkshopBookingState.ATTENDED);

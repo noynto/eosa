@@ -180,6 +180,21 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
         return params;
     }
 
+    /** Rembourse {@code amountCents} du paiement de la session ; la clé d'idempotence évite un double remboursement. */
+    public RefundResponse refund(String paymentIntentId, long amountCents, String idempotencyKey)
+            throws IOException, InterruptedException {
+        RefundResponse refund = http.postIdempotent("/v1/refunds",
+                "payment_intent=" + StripeHttpClient.encode(paymentIntentId) + "&amount=" + amountCents,
+                idempotencyKey, RefundResponse.class);
+        if (refund == null || refund.id() == null) {
+            throw new IOException("Stripe n'a pas créé le remboursement.");
+        }
+        return refund;
+    }
+
+    public record RefundResponse(String id, String status) {
+    }
+
     public CheckoutSession retrieveSession(String sessionId) throws IOException, InterruptedException {
         return http.get("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
     }
@@ -233,6 +248,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
             String url,
             String status,
             @SerializedName("payment_status") String paymentStatus,
+            @SerializedName("payment_intent") String paymentIntent,
             @SerializedName("customer_details") CustomerDetails customerDetails,
             @SerializedName("client_reference_id") String clientReferenceId,
             @SerializedName("amount_total") Long amountTotal,

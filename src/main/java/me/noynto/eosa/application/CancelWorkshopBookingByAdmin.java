@@ -50,6 +50,11 @@ public record CancelWorkshopBookingByAdmin(
 
         workshopBooking.setState(WorkshopBookingState.CANCELLED);
         workshopBooking.setCancelledAt(now);
+        // Tout ce qui a été versé en ligne est rendu : la tâche périodique exécute le remboursement (Stripe, puis la carte
+        // cadeau). L'annulation ne dépend jamais de Stripe.
+        if (workshopBooking.totalCents() > 0) {
+            workshopBooking.requestRefund(now);
+        }
         workshopBookingProvider.write(workshopBooking);
 
         WorkshopSession workshopSession = workshopSessionProvider.read(workshopBooking.getSessionId()).orElseThrow();

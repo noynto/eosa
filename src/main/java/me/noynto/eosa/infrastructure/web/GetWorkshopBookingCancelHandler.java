@@ -6,6 +6,7 @@ import me.noynto.eosa.application.ReadWorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -57,6 +58,16 @@ public record GetWorkshopBookingCancelHandler(
         model.put("cancellable", cancellable);
         model.put("tooLate", tooLate);
         model.put("cancelled", cancelled);
+        // Ce qui est rendu : la part payée par carte bancaire et celle de la carte cadeau. Passé le délai, le montant
+        // versé reste acquis.
+        boolean paidOnline = booking.getConfirmedAt() != null && booking.totalCents() > 0;
+        model.put("hasRefund", paidOnline && (cancellable || cancelled));
+        model.put("hasCardRefund", booking.cardPaidCents() > 0);
+        model.put("cardRefund", WorkshopJewelPrices.euros(booking.cardPaidCents()));
+        model.put("hasGiftRefund", booking.getGiftCardCents() > 0);
+        model.put("giftRefund", WorkshopJewelPrices.euros(booking.getGiftCardCents()));
+        model.put("keptAmount", paidOnline && tooLate);
+        model.put("paidTotal", WorkshopJewelPrices.euros(booking.totalCents()));
         model.put("notActive", notActive);
         ctx.render("workshop-booking-cancel.mustache", model);
     }

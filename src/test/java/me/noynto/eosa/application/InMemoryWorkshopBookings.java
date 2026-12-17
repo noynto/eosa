@@ -36,6 +36,15 @@ class InMemoryWorkshopBookings implements WorkshopBookingProvider {
     }
 
     @Override
+    public Stream<WorkshopBookingId> readIdsByRefundState(Set<me.noynto.eosa.workshop.WorkshopRefundState> refundStates) {
+        return bookings.stream()
+                .filter(booking -> refundStates.contains(booking.getRefundState()))
+                .map(WorkshopBooking::getId)
+                .toList()
+                .stream();
+    }
+
+    @Override
     public Optional<WorkshopBooking> read(WorkshopBookingId workshopBookingId) {
         return bookings.stream().filter(booking -> booking.getId().equals(workshopBookingId)).findFirst();
     }

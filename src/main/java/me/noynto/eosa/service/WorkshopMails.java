@@ -5,6 +5,7 @@ import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopRefundState;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
@@ -74,7 +75,7 @@ public final class WorkshopMails {
 
     /**
      * L'horaire d'une session change : l'ancien et le nouveau sont indiqués, avec le lien d'annulation
-     * (le délai de 48 h se calcule sur le nouvel horaire).
+     * (le délai de 72 h se calcule sur le nouvel horaire).
      */
     public static Mail bookingRescheduled(WorkshopBooking booking, WorkshopSession session, WorkshopVenue venue,
                                           Instant previousStartsAt, int previousDurationMinutes, URI publicBaseUrl) {
@@ -121,6 +122,15 @@ public final class WorkshopMails {
         model.put("date", WorkshopDates.date(session.getStartsAt()));
         model.put("timeRange", WorkshopDates.timeRange(session));
         model.put("workshopsUrl", publicBaseUrl + "/workshops");
+        // Ce qui est rendu : la part payée par carte bancaire (remboursée par Stripe) et celle de la carte cadeau
+        // (recréditée sur la carte). Une demande jamais confirmée n'avait rien versé.
+        boolean refunded = booking.getConfirmedAt() != null && booking.totalCents() > 0
+                && booking.getRefundState() != WorkshopRefundState.NONE;
+        model.put("hasRefund", refunded);
+        model.put("hasCardRefund", refunded && booking.cardPaidCents() > 0);
+        model.put("cardRefund", WorkshopJewelPrices.euros(booking.cardPaidCents()));
+        model.put("hasGiftRefund", refunded && booking.getGiftCardCents() > 0);
+        model.put("giftRefund", WorkshopJewelPrices.euros(booking.getGiftCardCents()));
         return new Mail(
                 booking.getEmail(),
                 (sessionCancelled ? "Atelier annulé" : "Réservation annulée") + " — Atelier EOSA chez " + venue.getName(),

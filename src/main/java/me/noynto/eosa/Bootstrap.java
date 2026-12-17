@@ -32,6 +32,7 @@ import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayShi
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayTrackingResource;
 import me.noynto.eosa.shipping.ShippingLabelProvider;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedCheckouts;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedRefunds;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeConfiguration;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeHttpClient;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeProperties;
@@ -114,6 +115,7 @@ public class Bootstrap {
         //// PROVIDERS
         StripeFetchedCheckouts stripeFetchedCheckouts =
             new StripeFetchedCheckouts(stripeCheckoutSessionResource, baseUrl);
+        StripeFetchedRefunds stripeFetchedRefunds = new StripeFetchedRefunds(stripeCheckoutSessionResource);
 
         // UTILS
         CryptProvider cryptProvider = new SecuredCrypts();
@@ -461,6 +463,7 @@ public class Bootstrap {
             clock,
             properties.publicBaseUrl()
         );
+        RefundWorkshopBooking refundWorkshopBooking = new RefundWorkshopBooking(workshopBookingProvider, clock);
         CancelWorkshopBookingByAdmin cancelWorkshopBookingByAdmin = new CancelWorkshopBookingByAdmin(
             workshopBookingProvider,
             workshopSessionProvider,
@@ -525,6 +528,7 @@ public class Bootstrap {
             workshopWaitlistEntryProvider,
             giftCardProvider,
             stripeFetchedCheckouts,
+            stripeFetchedRefunds,
             mailProvider,
             clock,
             properties.publicBaseUrl()
@@ -1255,6 +1259,10 @@ public class Bootstrap {
             javalinConfig.routes.post(
                 "/workshops/{id}/bookings/{bookingId}/cancel",
                 new CancelWorkshopBookingByAdminHandler(cancelWorkshopBookingByAdmin)
+            );
+            javalinConfig.routes.post(
+                "/workshops/{id}/bookings/{bookingId}/refund",
+                new RefundWorkshopBookingHandler(refundWorkshopBooking)
             );
             javalinConfig.routes.post(
                 "/workshops/{id}/waitlist/remind",

@@ -22,7 +22,7 @@ public class WorkshopBooking {
     /**
      * La participante peut annuler elle-même jusqu'à ce délai avant le début ; au-delà, elle contacte EOSA.
      */
-    public static final Duration SELF_CANCELLATION_DEADLINE = Duration.ofHours(48);
+    public static final Duration SELF_CANCELLATION_DEADLINE = Duration.ofHours(72);
 
     /**
      * Tolérance pour les retards : une participante ne peut être marquée absente qu'à partir de ce délai
@@ -58,6 +58,11 @@ public class WorkshopBooking {
     /** Carte cadeau qui a payé une part du montant en ligne, et cette part en centimes ; null et 0 sans carte. */
     private GiftCardId giftCardId;
     private int giftCardCents;
+    /** Remboursement : état, date de la demande, date de fin, identifiant du remboursement chez Stripe. */
+    private WorkshopRefundState refundState = WorkshopRefundState.NONE;
+    private Instant refundRequestedAt;
+    private Instant refundedAt;
+    private String stripeRefundId;
 
     public WorkshopBooking() {
     }
@@ -134,6 +139,44 @@ public class WorkshopBooking {
 
     public void setGiftCardCents(int giftCardCents) {
         this.giftCardCents = giftCardCents;
+    }
+
+    public WorkshopRefundState getRefundState() {
+        return refundState;
+    }
+
+    public void setRefundState(WorkshopRefundState refundState) {
+        this.refundState = refundState;
+    }
+
+    public Instant getRefundRequestedAt() {
+        return refundRequestedAt;
+    }
+
+    public void setRefundRequestedAt(Instant refundRequestedAt) {
+        this.refundRequestedAt = refundRequestedAt;
+    }
+
+    public Instant getRefundedAt() {
+        return refundedAt;
+    }
+
+    public void setRefundedAt(Instant refundedAt) {
+        this.refundedAt = refundedAt;
+    }
+
+    public String getStripeRefundId() {
+        return stripeRefundId;
+    }
+
+    public void setStripeRefundId(String stripeRefundId) {
+        this.stripeRefundId = stripeRefundId;
+    }
+
+    /** Demande le remboursement : la tâche périodique l'exécutera. */
+    public void requestRefund(Instant now) {
+        refundState = WorkshopRefundState.DUE;
+        refundRequestedAt = now;
     }
 
     /** Montant en ligne : places × montant par place. */

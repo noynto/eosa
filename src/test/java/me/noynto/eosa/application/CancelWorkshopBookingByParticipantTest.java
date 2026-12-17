@@ -80,8 +80,8 @@ class CancelWorkshopBookingByParticipantTest {
     }
 
     @Test
-    void handle_cancelsMoreThan48HoursBeforeTheStartAndSendsTheEmail() {
-        var now = startsAt.minus(Duration.ofHours(49));
+    void handle_cancelsMoreThan72HoursBeforeTheStartAndSendsTheEmail() {
+        var now = startsAt.minus(Duration.ofHours(73));
 
         var outcome = cancelAt(now);
 
@@ -96,8 +96,34 @@ class CancelWorkshopBookingByParticipantTest {
     }
 
     @Test
-    void handle_refusesLessThan48HoursBeforeTheStart() {
-        var outcome = cancelAt(startsAt.minus(Duration.ofHours(47)));
+    void handle_asksForTheRefundOfWhatWasPaidOnlineAndTellsTheAmountsInTheEmail() {
+        booking.setSeats(2);
+        booking.setUnitBookingAmountCents(1000);
+        booking.setGiftCardCents(500);
+        booking.setConfirmedAt(startsAt.minus(Duration.ofDays(5)));
+        var now = startsAt.minus(Duration.ofHours(73));
+
+        cancelAt(now);
+
+        assertEquals(me.noynto.eosa.workshop.WorkshopRefundState.DUE, booking.getRefundState());
+        assertEquals(now, booking.getRefundRequestedAt());
+        var mail = ArgumentCaptor.forClass(Mail.class);
+        verify(mailProvider).send(mail.capture());
+        assertEquals("15 €", mail.getValue().model().get("cardRefund"));
+        assertEquals("5 €", mail.getValue().model().get("giftRefund"));
+        assertEquals(true, mail.getValue().model().get("hasRefund"));
+    }
+
+    @Test
+    void handle_asksForNoRefundWhenNothingWasPaid() {
+        cancelAt(startsAt.minus(Duration.ofHours(73)));
+
+        assertEquals(me.noynto.eosa.workshop.WorkshopRefundState.NONE, booking.getRefundState());
+    }
+
+    @Test
+    void handle_refusesLessThan72HoursBeforeTheStart() {
+        var outcome = cancelAt(startsAt.minus(Duration.ofHours(71)));
 
         assertEquals(CancelWorkshopBookingByParticipant.Outcome.TOO_LATE, outcome);
         assertEquals(WorkshopBookingState.CONFIRMED, booking.getState());
@@ -105,15 +131,15 @@ class CancelWorkshopBookingByParticipantTest {
     }
 
     @Test
-    void handle_refusesExactly48HoursBeforeTheStart() {
-        assertEquals(CancelWorkshopBookingByParticipant.Outcome.TOO_LATE, cancelAt(startsAt.minus(Duration.ofHours(48))));
+    void handle_refusesExactly72HoursBeforeTheStart() {
+        assertEquals(CancelWorkshopBookingByParticipant.Outcome.TOO_LATE, cancelAt(startsAt.minus(Duration.ofHours(72))));
     }
 
     @Test
     void handle_keepsTheCancellationWhenTheEmailCannotBeSent() {
         doThrow(new RuntimeException("SMTP")).when(mailProvider).send(any());
 
-        var outcome = cancelAt(startsAt.minus(Duration.ofDays(3)));
+        var outcome = cancelAt(startsAt.minus(Duration.ofDays(4)));
 
         assertEquals(CancelWorkshopBookingByParticipant.Outcome.CANCELLED, outcome);
         assertEquals(WorkshopBookingState.CANCELLED, booking.getState());
@@ -124,7 +150,7 @@ class CancelWorkshopBookingByParticipantTest {
     void handle_reportsAnAlreadyCancelledBooking() {
         booking.setState(WorkshopBookingState.CANCELLED);
 
-        assertEquals(CancelWorkshopBookingByParticipant.Outcome.ALREADY_CANCELLED, cancelAt(startsAt.minus(Duration.ofDays(3))));
+        assertEquals(CancelWorkshopBookingByParticipant.Outcome.ALREADY_CANCELLED, cancelAt(startsAt.minus(Duration.ofDays(4))));
         verify(mailProvider, never()).send(any());
     }
 
@@ -132,7 +158,7 @@ class CancelWorkshopBookingByParticipantTest {
     void handle_hasNothingToCancelForAnExpiredRequest() {
         booking.setState(WorkshopBookingState.EXPIRED);
 
-        assertEquals(CancelWorkshopBookingByParticipant.Outcome.NOT_ACTIVE, cancelAt(startsAt.minus(Duration.ofDays(3))));
+        assertEquals(CancelWorkshopBookingByParticipant.Outcome.NOT_ACTIVE, cancelAt(startsAt.minus(Duration.ofDays(4))));
     }
 
     @Test
@@ -150,7 +176,7 @@ class CancelWorkshopBookingByParticipantTest {
         rosa.setToken("token-rosa");
         rosa.setCreatedAt(startsAt.minus(Duration.ofDays(4)));
         waitlist.write(rosa);
-        var now = startsAt.minus(Duration.ofDays(3));
+        var now = startsAt.minus(Duration.ofDays(4));
 
         cancelAt(now);
 
@@ -169,7 +195,7 @@ class CancelWorkshopBookingByParticipantTest {
         rosa.setEmail("rosa@example.com");
         rosa.setToken("token-rosa");
         rosa.setCreatedAt(startsAt.minus(Duration.ofDays(4)));
-        var now = startsAt.minus(Duration.ofDays(3));
+        var now = startsAt.minus(Duration.ofDays(4));
         rosa.setLastNotifiedAt(now.minus(Duration.ofHours(1)));
         waitlist.write(rosa);
 

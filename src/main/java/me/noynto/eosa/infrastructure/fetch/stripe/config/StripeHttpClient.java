@@ -40,6 +40,26 @@ public record StripeHttpClient(
         return GSON.fromJson(response.body(), type);
     }
 
+    /**
+     * POST idempotent : Stripe rejoue la même réponse pour la même clé. Une réponse d'erreur lève une exception,
+     * alors que {@link #post} rendrait un objet vide.
+     */
+    public <T> T postIdempotent(String path, String body, String idempotencyKey, Class<T> type)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(STRIPE_BASE.resolve(path))
+                .header("Authorization", auth())
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .header("Idempotency-Key", idempotencyKey)
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IOException("Stripe a refusé la demande (" + response.statusCode() + ") : " + response.body());
+        }
+        return GSON.fromJson(response.body(), type);
+    }
+
     public void delete(String path) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(STRIPE_BASE.resolve(path))

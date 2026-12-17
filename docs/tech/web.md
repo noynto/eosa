@@ -34,7 +34,7 @@
 | POST | `/workshops/sessions/{id}/waitlist` | Inscription en liste d'attente (avant l'ouverture ou session complète) |
 | GET | `/workshops/bookings/{token}` | Page de la réservation : en attente de paiement, confirmée, expirée ou annulée |
 | GET | `/workshops/bookings/{token}/paid` | Retour de Stripe : le site interroge Stripe, confirme la réservation si le paiement a abouti, puis redirige (`303`) vers la page de la réservation |
-| GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'à 48 h avant) |
+| GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'à 72 h avant ; demande le remboursement, exécuté par la tâche périodique) |
 | GET/POST | `/workshops/waitlist/{token}/leave` | Sortie de la liste d'attente depuis le lien de l'e-mail |
 
 Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`), `robots.txt` et `sitemap.xml` sont déclarés directement dans `Bootstrap`.
@@ -64,6 +64,7 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | * | `/workshops*` | Sessions : création, modification, annulation ; réservations (annulation, présente, absente) et liste d'attente |
 | GET | `/workshops/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
 | GET | `/workshops/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
+| POST | `/workshops/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
 | GET | `/workshops/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
 | POST | `/workshops/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
 | GET | `/workshop-venues/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |

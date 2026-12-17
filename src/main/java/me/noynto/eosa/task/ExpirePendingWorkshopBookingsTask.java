@@ -16,7 +16,7 @@ public record ExpirePendingWorkshopBookingsTask(
         try {
             var result = expirePendingWorkshopBookings.handle();
             LOGGER.log(Level.INFO, result.confirmed() + " réservation(s) payée(s) confirmée(s), " + result.expired()
-                    + " réservation(s) non payée(s) expirée(s), " + result.failed() + " échec(s).");
+                    + " réservation(s) non payée(s) expirée(s), " + result.refunded() + " remboursement(s) terminé(s), " + result.failed() + " échec(s).");
             return result.failed() == 0;
         } catch (Exception e) {
             LOGGER.log(Level.SEVERE, "L'expiration des réservations d'atelier non confirmées a échoué.", e);

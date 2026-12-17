@@ -20,7 +20,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Annulation par la participante, depuis le lien de son e-mail : possible jusqu'à 48 h avant le début.
+ * Annulation par la participante, depuis le lien de son e-mail : possible jusqu'à 72 h avant le début.
  */
 public record CancelWorkshopBookingByParticipant(
         WorkshopBookingProvider workshopBookingProvider,
@@ -60,6 +60,11 @@ public record CancelWorkshopBookingByParticipant(
 
         workshopBooking.setState(WorkshopBookingState.CANCELLED);
         workshopBooking.setCancelledAt(now);
+        // Tout ce qui a été versé en ligne est rendu : la tâche périodique exécute le remboursement (Stripe, puis la carte
+        // cadeau). L'annulation ne dépend jamais de Stripe.
+        if (workshopBooking.totalCents() > 0) {
+            workshopBooking.requestRefund(now);
+        }
         workshopBookingProvider.write(workshopBooking);
 
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
@@ -123,7 +128,7 @@ public record CancelWorkshopBookingByParticipant(
     public enum Outcome {
         CANCELLED,
         ALREADY_CANCELLED,
-        /** Moins de 48 h avant le début : il faut contacter EOSA. */
+        /** Moins de 72 h avant le début : il faut contacter EOSA. */
         TOO_LATE,
         /** Demande jamais confirmée, ou atelier déjà passé : rien à annuler. */
         NOT_ACTIVE
