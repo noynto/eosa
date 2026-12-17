@@ -518,6 +518,7 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             workshopWaitlistEntryProvider,
+            stripeFetchedCheckouts,
             mailProvider,
             clock,
             properties.publicBaseUrl()

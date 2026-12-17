@@ -1,7 +1,11 @@
 package me.noynto.eosa.application;
 
+import me.noynto.eosa.checkout.Checkout;
+import me.noynto.eosa.checkout.CheckoutProvider;
+import me.noynto.eosa.checkout.CheckoutStatus;
 import me.noynto.eosa.mail.Mail;
 import me.noynto.eosa.mail.MailProvider;
+import me.noynto.eosa.shared.CheckoutId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
@@ -28,8 +32,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -44,6 +50,7 @@ class ExpirePendingWorkshopBookingsTest {
     @Mock WorkshopSessionProvider workshopSessionProvider;
     @Mock WorkshopVenueProvider workshopVenueProvider;
     @Mock MailProvider mailProvider;
+    @Mock CheckoutProvider checkoutProvider;
 
     private final Instant now = Instant.parse("2026-11-10T10:00:00Z");
     private final InMemoryWorkshopBookings bookings = new InMemoryWorkshopBookings();
@@ -95,6 +102,61 @@ class ExpirePendingWorkshopBookingsTest {
         assertEquals(now.minus(Duration.ofHours(1)), rosa.getLastNotifiedAt());
     }
 
+    @Test
+    void handle_confirmsAPaidBookingWhoseBuyerNeverCameBackAndSendsTheReceipt() {
+        var paid = booking("paid", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(33)));
+        paid.setEmail("rosa@example.com");
+        paid.setFirstName("Rosa");
+        paid.setSeats(2);
+        paid.setStripeCheckoutSessionId("cs_paid");
+        stripe(CheckoutStatus.COMPLETED);
+        var rosa = waiting("rosa@example.com", "session-a");
+
+        var result = expirePendingWorkshopBookings().handle();
+
+        assertEquals(1, result.confirmed());
+        assertEquals(0, result.expired());
+        assertEquals(WorkshopBookingState.CONFIRMED, paid.getState());
+        assertNotNull(paid.getConfirmationEmailSentAt());
+        assertNotNull(rosa.getRemovedAt());
+        var mails = ArgumentCaptor.forClass(Mail.class);
+        verify(mailProvider).send(mails.capture());
+        assertEquals("rosa@example.com", mails.getValue().to());
+    }
+
+    @Test
+    void handle_expiresAnUnpaidBookingKnownToStripe() {
+        var stale = booking("stale", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(33)));
+        stale.setStripeCheckoutSessionId("cs_unpaid");
+        stripe(CheckoutStatus.EXPIRED);
+
+        var result = expirePendingWorkshopBookings().handle();
+
+        assertEquals(1, result.expired());
+        assertEquals(WorkshopBookingState.EXPIRED, stale.getState());
+    }
+
+    @Test
+    void handle_expiresNothingWhenStripeDoesNotAnswer() {
+        var stale = booking("stale", "session-a", WorkshopBookingState.PENDING_PAYMENT, now.minus(Duration.ofMinutes(40)));
+        stale.setStripeCheckoutSessionId("cs_unknown");
+        when(checkoutProvider.readIds(any(), any(), any())).thenAnswer(inv -> Stream.empty());
+
+        var result = expirePendingWorkshopBookings().handle();
+
+        assertEquals(1, result.failed());
+        assertEquals(0, result.expired());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, stale.getState());
+    }
+
+    private void stripe(CheckoutStatus status) {
+        var checkout = new Checkout();
+        checkout.setId(new CheckoutId());
+        checkout.setStatus(status);
+        when(checkoutProvider.readIds(any(), any(), any())).thenAnswer(inv -> Stream.of(checkout.getId()));
+        when(checkoutProvider.read(any())).thenAnswer(inv -> Optional.of(checkout));
+    }
+
     private void session(String id) {
         var session = new WorkshopSession();
         session.setId(new WorkshopSessionId(id));
@@ -108,7 +170,7 @@ class ExpirePendingWorkshopBookingsTest {
 
     private ExpirePendingWorkshopBookings expirePendingWorkshopBookings() {
         return new ExpirePendingWorkshopBookings(bookings, workshopSessionProvider, workshopVenueProvider, waitlist,
-                mailProvider, Clock.fixed(now, ZoneOffset.UTC), URI.create("https://eosa.me"));
+                checkoutProvider, mailProvider, Clock.fixed(now, ZoneOffset.UTC), URI.create("https://eosa.me"));
     }
 
     private WorkshopBooking booking(String id, String sessionId, WorkshopBookingState state, Instant createdAt) {

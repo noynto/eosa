@@ -2,7 +2,8 @@
 # (activated by its environment variable), which exits instead of starting the servers.
 # Use the same image version as the eosa Deployment.
 
-# Marks workshop bookings not confirmed within 30 minutes as EXPIRED (their place is already free).
+# Asks Stripe about each workshop booking awaiting payment: confirms the paid ones (receipt sent), marks the unpaid
+# ones not paid within 32 minutes as EXPIRED (their place is already free).
 apiVersion: batch/v1
 kind: CronJob
 metadata:
