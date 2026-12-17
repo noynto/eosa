@@ -5,6 +5,7 @@ import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopSession;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 
 import java.time.Clock;
@@ -62,6 +63,12 @@ public record GetWorkshopSessionCardHandler(
         model.put("bookingOpensAt", WorkshopDates.dateInSentence(session.getBookingOpensAt()) + " à " + WorkshopDates.time(session.getBookingOpensAt()));
         model.put("open", open);
         model.put("full", full);
+        // Le montant versé en ligne : une carte qui l'annonce évite la surprise à la page suivante.
+        boolean hasAmount = !bookedElsewhere && session.getBookingAmountCents() != null;
+        model.put("hasAmount", hasAmount);
+        model.put("amountLine", hasAmount
+                ? WorkshopJewelPrices.euros(session.getBookingAmountCents()) + " en ligne par place, le reste le jour de l'atelier"
+                : "");
         model.put("lastPlace", open && remainingPlaces == 1);
         model.put("remainingPlaces", remainingPlaces + " places restantes");
         ctx.render("partials/workshop-session-card.mustache", model);

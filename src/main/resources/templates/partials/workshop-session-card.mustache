@@ -15,7 +15,9 @@
         </h3>
         <p class="text-xs text-secondary mb-2">{{venueCity}}</p>
         <p class="text-sm font-medium">{{date}}</p>
-        <p class="text-sm text-secondary mb-4">{{timeRange}}</p>
+        <p class="text-sm text-secondary mb-2">{{timeRange}}</p>
+        {{#hasAmount}}<p class="text-xs text-secondary mb-4">{{amountLine}}</p>{{/hasAmount}}
+        {{^hasAmount}}<div class="mb-2"></div>{{/hasAmount}}
 
         <div class="mt-auto flex items-center justify-between gap-3">
             {{#bookedElsewhere}}

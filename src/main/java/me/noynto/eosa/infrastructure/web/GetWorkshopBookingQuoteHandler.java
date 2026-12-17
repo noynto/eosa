@@ -53,6 +53,10 @@ public record GetWorkshopBookingQuoteHandler(
         model.put("amountLabel", deposit ? "Acompte" : "Supplément");
         model.put("unit", WorkshopJewelPrices.euros(quote.unitCents()));
         model.put("total", WorkshopJewelPrices.euros(quote.totalCents()));
+        // Le bouton et la phrase sous le formulaire suivent le montant : payer chez Stripe, ou confirmer sans paiement.
+        model.put("submitLabel", quote.coveredByGiftCard() ? "Confirmer ma réservation"
+                : "Payer " + WorkshopJewelPrices.euros(quote.payNowCents()));
+        model.put("coveredByGiftCard", quote.coveredByGiftCard());
         model.put("hasGiftCard", quote.hasGiftCard());
         model.put("giftCardAmount", WorkshopJewelPrices.euros(quote.giftCardCents()));
         model.put("giftCardLeft", quote.giftCardBalanceLeftCents() == null ? ""

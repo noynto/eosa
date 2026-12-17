@@ -51,3 +51,10 @@
     </section>
 
 </div>
+
+<!-- Mis à jour avec le récapitulatif (échange hors bande de htmx) : le bouton et la phrase de paiement. -->
+<span id="submit-label" hx-swap-oob="true">{{submitLabel}}</span>
+<p id="payment-note" hx-swap-oob="true" class="text-xs text-muted leading-relaxed">
+    {{#coveredByGiftCard}}Votre carte cadeau règle toute la réservation : aucun paiement par carte bancaire. Le bijou se règle sur place, à la fin.{{/coveredByGiftCard}}
+    {{^coveredByGiftCard}}Vous réglez en ligne le montant « À payer maintenant », par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.{{/coveredByGiftCard}}
+</p>

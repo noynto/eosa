@@ -7,6 +7,9 @@ import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
+import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -73,6 +76,16 @@ public record SendWorkshopReminders(
             model.put("mapUrl", "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(venueAddress, StandardCharsets.UTF_8));
             model.put("date", WorkshopDates.date(workshopSession.getStartsAt()));
             model.put("timeRange", WorkshopDates.timeRange(workshopSession));
+            // Le complément à régler sur place, par bijou, selon l'acompte ou le supplément déjà versé.
+            boolean paid = workshopBooking.getUnitBookingAmountCents() > 0;
+            model.put("paid", paid);
+            model.put("seatsLabel", workshopBooking.getSeats() + (workshopBooking.getSeats() > 1 ? " places" : " place"));
+            model.put("manySeats", workshopBooking.getSeats() > 1);
+            model.put("isDeposit", workshopBooking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT);
+            model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                    workshopBooking.getBookingAmountKind(), WorkshopJewelPrices.NECKLACE_CENTS, workshopBooking.getUnitBookingAmountCents())));
+            model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
+                    workshopBooking.getBookingAmountKind(), WorkshopJewelPrices.BRACELET_CENTS, workshopBooking.getUnitBookingAmountCents())));
             try {
                 mailProvider.send(new Mail(
                         workshopBooking.getEmail(),

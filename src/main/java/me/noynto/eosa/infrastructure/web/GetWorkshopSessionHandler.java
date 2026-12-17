@@ -6,6 +6,8 @@ import me.noynto.eosa.application.ReadWorkshopSession;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopDates;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopJewelPrices;
+import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
@@ -94,6 +96,19 @@ public record GetWorkshopSessionHandler(
         model.put("seatOptions", java.util.stream.IntStream.rangeClosed(1, maxSeats)
                 .mapToObj(seats -> Map.<String, Object>of("value", seats, "checked", seats == 1))
                 .toList());
+        if (session.getBookingAmountCents() != null) {
+            boolean deposit = session.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT;
+            model.put("isDeposit", deposit);
+            model.put("amountLabel", deposit ? "acompte" : "supplément");
+            model.put("unit", WorkshopJewelPrices.euros(session.getBookingAmountCents()));
+            // La frise d'annulation : trois repères en toutes lettres, jusqu'à la date limite le remboursement est intégral.
+            Instant deadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
+            model.put("cancellationDeadline", WorkshopDates.dateInSentence(deadline) + " à " + WorkshopDates.time(deadline));
+            model.put("cancellationTime", WorkshopDates.time(deadline));
+            model.put("cancellationDeadlineDay", WorkshopDates.dateInSentence(deadline));
+            model.put("startDay", WorkshopDates.dateInSentence(session.getStartsAt()));
+            model.put("todayDay", WorkshopDates.dateInSentence(now));
+        }
         model.put("remainingPlaces", remainingPlaces == 1 ? "Dernière place" : remainingPlaces + " places restantes");
         ctx.render("workshop-session.mustache", model);
     }

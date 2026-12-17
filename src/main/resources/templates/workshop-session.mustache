@@ -147,6 +147,17 @@
                 <span class="text-xs text-secondary shrink-0">{{remainingPlaces}}</span>
             </div>
 
+            <!-- Comment ça marche : quatre étapes avant le formulaire. -->
+            <section aria-labelledby="how-it-works" class="mb-8">
+                <h3 id="how-it-works" class="text-xs text-secondary tracking-widest uppercase mb-4">Comment ça marche</h3>
+                <ol class="flex flex-col gap-3 text-sm">
+                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">1</span><span><span class="font-medium">Choisissez vos places.</span> Réservez pour vous et vos amies, jusqu'à 4 places.</span></li>
+                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">2</span><span><span class="font-medium">Versez votre {{amountLabel}} en ligne.</span> {{unit}} par place, par carte bancaire ou carte cadeau.</span></li>
+                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">3</span><span><span class="font-medium">Venez à l'atelier.</span> Vous créez votre bijou, collier ou bracelet.</span></li>
+                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">4</span><span><span class="font-medium">Réglez le complément à la fin.</span> {{#isDeposit}}Le prix de votre bijou, moins l'acompte déjà versé.{{/isDeposit}}{{^isDeposit}}Le prix de votre bijou : le supplément n'est pas déduit.{{/isDeposit}}</span></li>
+                </ol>
+            </section>
+
             <form method="post" action="/workshops/sessions/{{sessionId}}/bookings"
                   hx-post="/workshops/sessions/{{sessionId}}/bookings" hx-target="#booking-box" hx-swap="outerHTML"
                   class="flex flex-col gap-4">
@@ -163,6 +174,24 @@
                     </div>
                 </fieldset>
                 <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-target="this" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
+                <!-- Frise d'annulation : trois repères en toutes lettres, jusqu'à la date limite le remboursement est intégral. -->
+                <section aria-labelledby="cancel-timeline" class="border border-bg-border rounded-2xl p-5 bg-bg">
+                    <h3 id="cancel-timeline" class="text-xs text-secondary tracking-widest uppercase mb-4">Jusqu'à quand puis-je annuler ?</h3>
+                    <ol class="flex flex-col sm:flex-row sm:items-start text-sm">
+                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 sm:pr-3">
+                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span><span class="hidden sm:block h-0.5 grow bg-secondary"></span></span>
+                            <span><span class="block font-medium">Aujourd'hui</span><span class="block text-xs text-secondary">{{todayDay}}</span><span class="block text-xs text-secondary">Vous réservez</span></span>
+                        </li>
+                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 sm:pr-3 mt-4 sm:mt-0">
+                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full bg-primary shrink-0"></span><span class="hidden sm:block h-0.5 grow bg-outline"></span></span>
+                            <span><span class="block font-medium">Jusqu'au {{cancellationDeadlineDay}}</span><span class="block text-xs text-secondary">à {{cancellationTime}}</span><span class="block text-xs text-secondary">Annulation gratuite, tout est remboursé</span></span>
+                        </li>
+                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 mt-4 sm:mt-0">
+                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full border-2 border-outline bg-bg shrink-0"></span></span>
+                            <span><span class="block font-medium">{{startDay}}</span><span class="block text-xs text-secondary">L'atelier : plus d'annulation en ligne, le montant versé reste acquis</span></span>
+                        </li>
+                    </ol>
+                </section>
                 <details class="group">
                     <summary class="cursor-pointer text-sm text-secondary underline underline-offset-4 hover:text-primary min-h-11 inline-flex items-center">Vous avez une carte cadeau ?</summary>
                     <div class="flex flex-col gap-1.5 mt-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change, click from:#apply-gift-card"
@@ -210,12 +239,12 @@
                     <input name="acceptedConditions" type="checkbox" required class="mt-0.5 accent-primary">
                     <span>J'accepte les conditions : annulation possible jusqu'à 72 h avant l'atelier ; en cas d'absence sans prévenir, la réservation en ligne ne me sera plus proposée pendant un an. Mes données sont supprimées un an après l'atelier (<a href="/privacy" class="underline underline-offset-2 hover:text-primary">confidentialité</a>).</span>
                 </label>
-                <p class="text-xs text-muted leading-relaxed">
-                    Vous réglez en ligne le montant ci-dessus, par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.
+                <p id="payment-note" class="text-xs text-muted leading-relaxed">
+                    Vous réglez en ligne le montant « À payer maintenant », par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.
                 </p>
                 <div id="form-error" role="alert"></div>
                 <button type="submit" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-                    Réserver et payer
+                    <span id="submit-label">Réserver et payer</span>
                 </button>
             </form>
         </div>
