@@ -258,10 +258,11 @@ Chaque étape est un commit (ou une pull request) à valider avant la suivante. 
 - Aucun changement visible côté public. **Terminé quand** : le mode et le montant du lieu se copient sur la session ; un acompte égal ou supérieur au bracelet est refusé ; une capacité ne peut pas descendre sous les places occupées.
 - **Fait le 17 décembre 2026** (branche `feat/workshop-payment`) : migration `V27__workshop_booking_amount.sql` (mode et montant sur le lieu, la session et la réservation ; `seats`, `booking_amount_kind`, `unit_booking_amount_cents` sur la réservation), `WorkshopBookingAmountKind`, `WorkshopJewelPrices` (prix des bijoux, dans `workshop/` et non dans `WorkshopPricing`, qui viendra à l'étape 2), `WorkshopSession.checkBookingAmount`, places comptées en `seats` dans `WorkshopPlaces`, formulaires d'administration du lieu et de la session. Les colonnes de paiement (carte cadeau, remboursement, Stripe) viendront dans les migrations des étapes suivantes. Vérifié : `./mvnw clean verify` (679 tests) et migrations V1 à V27 appliquées sur un PostgreSQL 17 vierge. **Non vérifié** : le rendu des formulaires d'administration dans un navigateur à 390, 768 et 1280 px.
 
-### Étape 2 — Calcul et devis
+### Étape 2 — Calcul et devis ✅
 
 - `WorkshopPricing` (tests : sans carte, carte partielle, carte qui couvre tout, règle des 0,50 €, 4 places, compléments dans les deux modes) et `QuoteWorkshopBooking` avec son fragment HTMX.
 - **Terminé quand** : le récapitulatif et le bloc « Maintenant / Le jour de l'atelier » suivent les places et le code, à 390, 768 et 1280 px.
+- **Fait le 17 décembre 2026** : `WorkshopPricing` (service statique), `QuoteWorkshopBooking`, `GET /workshops/sessions/{id}/quote` (10 essais de code par heure et par IP, devis sans code non limité) et le gabarit `partials/workshop-booking-quote.mustache` (colonnes « Maintenant » / « Le jour de l'atelier » et récapitulatif). Le fragment est **servi mais pas encore inséré dans la page de session** : il y entrera à l'étape 3, avec le sélecteur de places et le paiement, pour qu'aucune page ne montre un montant tant que la réservation reste gratuite. Vérifié par tests (699, dont le rendu du gabarit). **Non vérifié** : l'affichage dans un navigateur à 390, 768 et 1280 px.
 
 ### Étape 3 — Paiement Stripe et confirmation
 

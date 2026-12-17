@@ -432,6 +432,12 @@ public class Bootstrap {
             workshopWaitlistEntryProvider,
             clock
         );
+        QuoteWorkshopBooking quoteWorkshopBooking = new QuoteWorkshopBooking(
+            workshopSessionProvider,
+            workshopBookingProvider,
+            giftCardProvider,
+            clock
+        );
         CreateWorkshopSession createWorkshopSession = new CreateWorkshopSession(
             workshopVenueProvider,
             workshopSessionProvider,
@@ -800,6 +806,11 @@ public class Bootstrap {
             javalinConfig.routes.get(
                 "/workshops/upcoming",
                 new GetUpcomingWorkshopsHandler(readUpcomingWorkshopSessionIds)
+            );
+            // Le devis sans code n'est pas limité ; chaque essai de code compte, avec le compteur des cartes cadeau du panier.
+            javalinConfig.routes.get(
+                "/workshops/sessions/{id}/quote",
+                new GetWorkshopBookingQuoteHandler(quoteWorkshopBooking, new RequestRateLimiter(10, Duration.ofHours(1), clock))
             );
             javalinConfig.routes.get(
                 "/workshops/sessions/{id}/card",

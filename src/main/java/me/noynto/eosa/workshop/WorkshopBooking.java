@@ -25,6 +25,9 @@ public class WorkshopBooking {
      */
     public static final Duration NO_SHOW_GRACE_PERIOD = Duration.ofMinutes(30);
 
+    /** Nombre maximal de places d'une réservation. */
+    public static final int MAX_SEATS = 4;
+
     private WorkshopBookingId id;
     private WorkshopSessionId sessionId;
     private String firstName;
