@@ -51,9 +51,8 @@ public record GetWorkshopSessionHandler(
         int remainingPlaces = Math.max(0, session.getCapacity() - overview.occupiedPlaces());
         boolean full = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces == 0;
         boolean openForBookings = !cancelled && !started && !bookedElsewhere && !notOpenYet && remainingPlaces > 0;
-        // Sans montant, la session ne se réserve pas en ligne : la page le dit au lieu d'un formulaire qui échouerait.
-        boolean open = openForBookings && session.getBookingAmountCents() != null;
-        boolean openWithoutAmount = openForBookings && session.getBookingAmountCents() == null;
+        // Sans montant, la réservation est gratuite : pas de paiement, le bijou se règle sur place.
+        boolean open = openForBookings;
         String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
         boolean hasVenueImage = venue.getImageId() != null;
 
@@ -90,7 +89,9 @@ public record GetWorkshopSessionHandler(
         model.put("bookingOpensAt", WorkshopDates.dateInSentence(session.getBookingOpensAt()) + " à " + WorkshopDates.time(session.getBookingOpensAt()));
         model.put("full", full);
         model.put("open", open);
-        model.put("openWithoutAmount", openWithoutAmount);
+        model.put("hasAmount", session.getBookingAmountCents() != null);
+        model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
+        model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
         // Au plus 4 places par réservation, et jamais plus que ce qui reste.
         int maxSeats = Math.min(WorkshopBooking.MAX_SEATS, remainingPlaces);
         model.put("seatOptions", java.util.stream.IntStream.rangeClosed(1, maxSeats)
@@ -101,6 +102,8 @@ public record GetWorkshopSessionHandler(
             model.put("isDeposit", deposit);
             model.put("amountLabel", deposit ? "acompte" : "supplément");
             model.put("unit", WorkshopJewelPrices.euros(session.getBookingAmountCents()));
+        }
+        {
             // La frise d'annulation : trois repères en toutes lettres, jusqu'à la date limite le remboursement est intégral.
             Instant deadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
             model.put("cancellationDeadline", WorkshopDates.dateInSentence(deadline) + " à " + WorkshopDates.time(deadline));

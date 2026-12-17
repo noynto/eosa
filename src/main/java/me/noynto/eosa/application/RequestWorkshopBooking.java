@@ -42,7 +42,8 @@ import java.util.regex.Pattern;
  * Stripe. La réservation n'est confirmée qu'au paiement ({@link ConfirmWorkshopBookingPayment}) ; sans paiement dans
  * le délai, les places sont libérées. Une carte cadeau saisie paie d'abord : son solde est réservé avant d'ouvrir le
  * paiement, et le reste va chez Stripe sous forme de coupon. Si la carte couvre tout, il n'y a pas de paiement : la
- * réservation est confirmée tout de suite.
+ * réservation est confirmée tout de suite. Une session sans montant est gratuite : même chose, sans carte ni paiement
+ * (le bijou se règle sur place).
  */
 public record RequestWorkshopBooking(
         WorkshopSessionProvider workshopSessionProvider,
@@ -101,9 +102,6 @@ public record RequestWorkshopBooking(
         if (workshopSession.isBookedElsewhere()) {
             throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
         }
-        if (workshopSession.getBookingAmountCents() == null) {
-            throw new RuntimeException("Cette session ne se réserve pas encore en ligne.");
-        }
         if (now.isBefore(workshopSession.getBookingOpensAt())) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes.");
         }
@@ -140,14 +138,17 @@ public record RequestWorkshopBooking(
         }
 
         // 5. Montants : le montant vient de la session, jamais du formulaire. Un code de carte saisi doit être valable.
-        String code = command.giftCardCode() == null ? "" : Normalizer.normalize(command.giftCardCode(), Normalizer.Form.NFD)
+        boolean freeSession = workshopSession.getBookingAmountCents() == null;
+        int unitCents = freeSession ? 0 : workshopSession.getBookingAmountCents();
+        // Une réservation gratuite n'a rien à payer : un code de carte cadeau saisi n'a pas d'objet.
+        String code = freeSession || command.giftCardCode() == null ? "" : Normalizer.normalize(command.giftCardCode(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toUpperCase(Locale.ROOT)
                 .replaceAll("[\\s-]+", "");
         GiftCard giftCard = code.isEmpty() ? null : giftCardProvider.readIds(code, null).findFirst()
                 .flatMap(giftCardProvider::read)
                 .orElse(null);
-        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountKind(), workshopSession.getBookingAmountCents(),
+        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountKind(), unitCents,
                 seats, giftCard, !code.isEmpty(), now);
         if (quote.giftCardRefusal() != null) {
             throw new RuntimeException(quote.giftCardRefusal());
@@ -162,7 +163,7 @@ public record RequestWorkshopBooking(
         workshopBooking.setPhone(phone);
         workshopBooking.setSeats(seats);
         workshopBooking.setBookingAmountKind(workshopSession.getBookingAmountKind());
-        workshopBooking.setUnitBookingAmountCents(workshopSession.getBookingAmountCents());
+        workshopBooking.setUnitBookingAmountCents(unitCents);
         workshopBooking.setState(WorkshopBookingState.PENDING_PAYMENT);
         workshopBooking.setToken(newToken());
         workshopBooking.setCreatedAt(now);
@@ -225,8 +226,10 @@ public record RequestWorkshopBooking(
 
         // 9. La carte couvre tout : pas de paiement, la réservation est confirmée tout de suite.
         if (quote.coveredByGiftCard()) {
-            giftCard.markUsed(giftCardKeyOf(workshopBooking), BigDecimal.valueOf(quote.giftCardCents(), 2), now);
-            giftCardProvider.write(giftCard);
+            if (quote.hasGiftCard()) {
+                giftCard.markUsed(giftCardKeyOf(workshopBooking), BigDecimal.valueOf(quote.giftCardCents(), 2), now);
+                giftCardProvider.write(giftCard);
+            }
             workshopBooking.setState(WorkshopBookingState.CONFIRMED);
             workshopBooking.setConfirmedAt(now);
             workshopBooking = workshopBookingProvider.write(workshopBooking);

@@ -262,11 +262,17 @@ class RequestWorkshopBookingTest {
     }
 
     @Test
-    void handle_refusesASessionWithoutAmount() {
+    void handle_aSessionWithoutAmountIsFreeAndConfirmedAtOnceWithoutStripe() {
         session.setBookingAmountCents(null);
 
-        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com")));
+        var result = requestWorkshopBooking().handle(commandWithCard(2, "IGNORED"));
+
+        assertEquals(WorkshopBookingState.CONFIRMED, result.booking().getState());
+        assertEquals(null, result.paymentUri());
+        assertEquals(0, result.booking().totalCents());
+        assertEquals(0, result.booking().getGiftCardCents());
         verify(checkoutProvider, never()).write(any());
+        verify(mailProvider).send(any());
     }
 
     @Test

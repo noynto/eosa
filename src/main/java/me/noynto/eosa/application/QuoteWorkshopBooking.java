@@ -41,7 +41,7 @@ public record QuoteWorkshopBooking(
             throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
         }
         if (workshopSession.getBookingAmountCents() == null) {
-            throw new RuntimeException("Cette session ne se réserve pas encore en ligne.");
+            throw new RuntimeException("Cette session est gratuite : il n'y a pas de montant à calculer.");
         }
         if (!workshopSession.isBookable(now)) {
             throw new RuntimeException("Les réservations ne sont pas ouvertes.");

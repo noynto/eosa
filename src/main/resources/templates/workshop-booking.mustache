@@ -60,6 +60,14 @@
         {{#isDeposit}}<p class="text-xs text-secondary mt-2">L'acompte est déjà déduit.</p>{{/isDeposit}}
     </div>
     {{/hasAmount}}
+    {{^hasAmount}}
+    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
+        <p class="text-xs text-secondary tracking-widest uppercase mb-3">Réservation gratuite</p>
+        <p class="text-xs text-secondary mb-1">Le jour de l'atelier, à la fin, par place :</p>
+        <p class="flex justify-between gap-3"><span>Collier</span><span class="font-medium">{{necklacePrice}}</span></p>
+        <p class="flex justify-between gap-3"><span>Bracelet</span><span class="font-medium">{{braceletPrice}}</span></p>
+    </div>
+    {{/hasAmount}}
 
     {{#awaiting}}
     <a href="/workshops/bookings/{{token}}/paid" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">

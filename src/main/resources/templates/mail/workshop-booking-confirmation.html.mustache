@@ -48,6 +48,13 @@
                     </td>
                 </tr>
                 {{/paid}}
+                {{^paid}}
+                <tr>
+                    <td style="padding:0 32px 24px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
+                        <strong>Réservation gratuite</strong> : le bijou se règle sur place, à la fin (collier {{necklacePrice}}, bracelet {{braceletPrice}}).
+                    </td>
+                </tr>
+                {{/paid}}
                 <tr>
                     <td style="padding:0 32px 20px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
                         Vous choisirez votre bijou, vos pierres et votre breloque le jour même. Vous avez une carte cadeau EOSA ? Apportez son code : elle règle aussi le complément.
