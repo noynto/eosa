@@ -51,6 +51,10 @@ Règles :
 
 Pas encore de `Content-Security-Policy` sur les pages : Tailwind, chargé dans la page, génère des styles en ligne, et les templates ont quelques scripts en ligne. La poser demandera de compiler Tailwind au build et de sortir ces scripts dans des fichiers.
 
+## Limites par adresse IP
+
+`RequestRateLimiter` (réservation, liste d'attente, codes de carte cadeau) identifie le client par la **dernière** adresse de `X-Forwarded-For` : c'est celle que l'ingress ajoute, les précédentes viennent du client et peuvent être inventées. Cela suppose **un seul proxy de confiance** devant l'application ; derrière deux proxys (un CDN puis l'ingress), la dernière adresse serait celle du premier proxy et tous les clients partageraient la même limite. Sans proxy (en local), l'en-tête reste forgeable : sans importance hors production.
+
 ## Points restants
 
 - Le code Mondial Relay (`infrastructure/fetch/mondialrelay`), non branché, construit sa requête SOAP par `formatted` : à échapper (XML) avant de le brancher.
