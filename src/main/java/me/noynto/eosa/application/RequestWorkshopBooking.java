@@ -152,8 +152,11 @@ public record RequestWorkshopBooking(
                 activeBooking.setState(WorkshopBookingState.EXPIRED);
                 workshopBookingProvider.write(activeBooking);
             } else if (activeBooking.getState() == WorkshopBookingState.PENDING_PAYMENT) {
-                throw new RuntimeException("Un paiement est déjà en cours pour cette adresse : "
-                        + "terminez-le, ou attendez quelques minutes pour recommencer.");
+                throw new RuntimeException(workshopSession.getBookingAmountCents() == null
+                        ? "Une demande est déjà en attente de confirmation pour cette adresse : "
+                                + "ouvrez le lien reçu par e-mail, ou attendez quelques minutes pour recommencer."
+                        : "Un paiement est déjà en cours pour cette adresse : "
+                                + "terminez-le, ou attendez quelques minutes pour recommencer.");
             } else {
                 throw new RuntimeException("Vous avez déjà une réservation pour cette session.");
             }
