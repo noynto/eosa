@@ -73,11 +73,16 @@ public record ConfirmWorkshopBookingPayment(
         }
         var sessionId = new CheckoutSessionId();
         sessionId.setStripe(workshopBooking.getStripeCheckoutSessionId());
-        boolean paid = checkoutProvider.readIds(sessionId, null, null)
+        // Une session que Stripe ne rend pas est une panne, pas une absence de paiement : on ne fait rien (la tâche
+        // périodique réessaie) plutôt que d'expirer une réservation peut-être payée.
+        var checkout = checkoutProvider.readIds(sessionId, null, null)
                 .findFirst()
                 .flatMap(checkoutProvider::read)
-                .map(checkout -> checkout.getStatus() == CheckoutStatus.COMPLETED)
-                .orElse(false);
+                .orElse(null);
+        if (checkout == null) {
+            return Outcome.AWAITING_PAYMENT;
+        }
+        boolean paid = checkout.getStatus() == CheckoutStatus.COMPLETED;
         if (!paid) {
             if (!workshopBooking.isAwaitingPayment(now)) {
                 workshopBooking.setState(WorkshopBookingState.EXPIRED);

@@ -17,7 +17,7 @@ public class WorkshopBooking {
     public static final Duration PAYMENT_HOLD = Duration.ofMinutes(32);
 
     /** Durée de la session de paiement Stripe. */
-    public static final Duration PAYMENT_SESSION_DURATION = Duration.ofMinutes(31);
+    public static final Duration PAYMENT_SESSION_DURATION = Duration.ofSeconds(30 * 60 + 30);
 
     /**
      * La participante peut annuler elle-même jusqu'à ce délai avant le début ; au-delà, elle contacte EOSA.

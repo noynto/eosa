@@ -58,12 +58,13 @@ public record JoinWorkshopWaitlist(
             throw new RuntimeException("Cet atelier a déjà commencé.");
         }
         boolean bookingOpen = !now.isBefore(workshopSession.getBookingOpensAt());
-        long occupiedPlaces = workshopBookingProvider
+        int occupiedPlaces = workshopBookingProvider
                 .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED,
                         WorkshopBookingState.ATTENDED, WorkshopBookingState.NO_SHOW), null, null)
                 .map(id -> workshopBookingProvider.read(id).orElseThrow())
                 .filter(booking -> booking.occupiesAPlace(now))
-                .count();
+                .mapToInt(me.noynto.eosa.workshop.WorkshopBooking::getSeats)
+                .sum();
         if (bookingOpen && occupiedPlaces < workshopSession.getCapacity()) {
             throw new RuntimeException("Il reste des places : réservez directement la vôtre.");
         }

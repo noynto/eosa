@@ -147,6 +147,7 @@ public record JdbcPersistedWorkshopBookings(
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
                     email = EXCLUDED.email, phone = EXCLUDED.phone, state = EXCLUDED.state,
+                    cancel_token = EXCLUDED.cancel_token,
                     confirmed_at = EXCLUDED.confirmed_at, cancelled_at = EXCLUDED.cancelled_at,
                     confirmation_email_sent_at = EXCLUDED.confirmation_email_sent_at,
                     cancellation_email_sent_at = EXCLUDED.cancellation_email_sent_at,

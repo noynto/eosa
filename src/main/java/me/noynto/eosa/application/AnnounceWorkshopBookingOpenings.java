@@ -56,12 +56,13 @@ public record AnnounceWorkshopBookingOpenings(
             workshopSessionProvider.write(workshopSession);
 
             // Rien à annoncer si la session est déjà complète : la liste attendra qu'une place se libère.
-            long occupiedPlaces = workshopBookingProvider
+            int occupiedPlaces = workshopBookingProvider
                     .readIds(workshopSession.getId(), EnumSet.of(WorkshopBookingState.PENDING_PAYMENT, WorkshopBookingState.CONFIRMED,
                             WorkshopBookingState.ATTENDED, WorkshopBookingState.NO_SHOW), null, null)
                     .map(id -> workshopBookingProvider.read(id).orElseThrow())
                     .filter(booking -> booking.occupiesAPlace(now))
-                    .count();
+                    .mapToInt(me.noynto.eosa.workshop.WorkshopBooking::getSeats)
+                    .sum();
             if (occupiedPlaces >= workshopSession.getCapacity()) {
                 continue;
             }
