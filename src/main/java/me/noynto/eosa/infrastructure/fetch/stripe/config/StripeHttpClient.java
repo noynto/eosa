@@ -29,6 +29,23 @@ public record StripeHttpClient(
         return GSON.fromJson(response.body(), type);
     }
 
+    /**
+     * Comme {@link #get}, mais une réponse d'erreur (clé refusée, panne de Stripe) lève une exception au lieu de
+     * rendre un objet vide : pour lire un paiement, une panne ne doit pas passer pour « non payé ».
+     */
+    public <T> T getOrThrow(String path, Class<T> type) throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(STRIPE_BASE.resolve(path))
+                .header("Authorization", auth())
+                .GET()
+                .build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new IOException("Stripe a refusé la lecture (" + response.statusCode() + ") : " + response.body());
+        }
+        return GSON.fromJson(response.body(), type);
+    }
+
     public <T> T post(String path, String body, Class<T> type) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(STRIPE_BASE.resolve(path))

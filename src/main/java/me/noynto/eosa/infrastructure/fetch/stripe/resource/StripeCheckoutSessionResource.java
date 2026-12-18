@@ -196,7 +196,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
     }
 
     public CheckoutSession retrieveSession(String sessionId) throws IOException, InterruptedException {
-        return http.get("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
+        return http.getOrThrow("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
     }
 
     /**
@@ -206,7 +206,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
     public SessionList listSessions(long createdSince, String startingAfter) throws IOException, InterruptedException {
         String path = "/v1/checkout/sessions?limit=100&created[gte]=" + createdSince
                 + (startingAfter != null ? "&starting_after=" + StripeHttpClient.encode(startingAfter) : "");
-        SessionList list = http.get(path, SessionList.class);
+        SessionList list = http.getOrThrow(path, SessionList.class);
         if (list == null || list.data() == null) {
             throw new IOException("Réponse inattendue de Stripe pour la liste des sessions.");
         }
