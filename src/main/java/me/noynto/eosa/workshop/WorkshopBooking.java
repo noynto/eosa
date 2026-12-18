@@ -33,6 +33,9 @@ public class WorkshopBooking {
     /** Nombre maximal de places d'une réservation. */
     public static final int MAX_SEATS = 4;
 
+    /** Places d'une réservation gratuite (une par adresse et par session) : elle ne coûte rien, on la borne. */
+    public static final int MAX_FREE_SEATS = 2;
+
     private WorkshopBookingId id;
     private WorkshopSessionId sessionId;
     private String firstName;

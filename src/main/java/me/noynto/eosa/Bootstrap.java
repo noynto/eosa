@@ -523,6 +523,15 @@ public class Bootstrap {
             clock,
             properties.publicBaseUrl()
         );
+        ConfirmFreeWorkshopBooking confirmFreeWorkshopBooking = new ConfirmFreeWorkshopBooking(
+            workshopBookingProvider,
+            workshopSessionProvider,
+            workshopVenueProvider,
+            workshopWaitlistEntryProvider,
+            mailProvider,
+            clock,
+            properties.publicBaseUrl()
+        );
         ExpirePendingWorkshopBookings expirePendingWorkshopBookings = new ExpirePendingWorkshopBookings(
             workshopBookingProvider,
             workshopSessionProvider,
@@ -799,6 +808,10 @@ public class Bootstrap {
             javalinConfig.routes.get(
                 "/workshops/bookings/{token}",
                 new GetWorkshopBookingHandler(readWorkshopBooking, clock, baseUrl)
+            );
+            javalinConfig.routes.post(
+                "/workshops/bookings/{token}/confirm",
+                new PostWorkshopBookingConfirmHandler(confirmFreeWorkshopBooking)
             );
             javalinConfig.routes.get(
                 "/workshops/bookings/{token}/paid",

@@ -112,6 +112,11 @@ public record RequestWorkshopBooking(
             throw new RuntimeException("Cet atelier a déjà commencé.");
         }
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
+        // Une réservation gratuite ne coûte rien à celui qui la fait : peu de places par adresse.
+        if (workshopSession.getBookingAmountCents() == null && seats > WorkshopBooking.MAX_FREE_SEATS) {
+            throw new RuntimeException("Une réservation gratuite est limitée à " + WorkshopBooking.MAX_FREE_SEATS
+                    + " places par adresse e-mail.");
+        }
 
         // 3. Une absence passée bloque la réservation en ligne.
         boolean missedAWorkshop = workshopBookingProvider
@@ -246,6 +251,19 @@ public record RequestWorkshopBooking(
                 releaseQuietly(giftCardId, reservationId);
                 throw e;
             }
+        }
+
+        // 8 bis. Une session gratuite : la place est retenue le temps de confirmer l'adresse par le lien de l'e-mail
+        //        (rien n'est confirmé sans ce lien, pour qu'on ne puisse pas réserver au nom d'une autre adresse).
+        if (freeSession) {
+            try {
+                mailProvider.send(WorkshopMails.bookingConfirmationRequest(workshopBooking, workshopSession, workshopVenue, publicBaseUrl));
+            } catch (RuntimeException e) {
+                workshopBooking.setState(WorkshopBookingState.EXPIRED);
+                workshopBookingProvider.write(workshopBooking);
+                throw new RuntimeException("L'e-mail de confirmation n'a pas pu être envoyé. Réessayez dans un instant.", e);
+            }
+            return new Result(workshopBooking, null);
         }
 
         // 9. La carte couvre tout : pas de paiement, la réservation est confirmée tout de suite.

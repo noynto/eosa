@@ -56,7 +56,7 @@ public record QuoteWorkshopBooking(
             throw new RuntimeException("Désolée, cette session est complète.");
         }
         // Une demande au-delà de ce qui reste est ramenée au maximum possible, pour que l'écran reste cohérent.
-        int maxSeats = Math.min(WorkshopBooking.MAX_SEATS, freePlaces);
+        int maxSeats = Math.min(workshopSession.getBookingAmountCents() == null ? WorkshopBooking.MAX_FREE_SEATS : WorkshopBooking.MAX_SEATS, freePlaces);
         int seats = command.seats == null ? 1 : Math.max(1, Math.min(command.seats, maxSeats));
 
         // Majuscules, sans accent, sans espace ni tiret : la saisie d'un code lu sur une carte imprimée.

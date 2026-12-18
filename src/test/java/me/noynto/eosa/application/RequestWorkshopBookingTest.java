@@ -24,6 +24,7 @@ import me.noynto.eosa.workshop.WorkshopVenueProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import me.noynto.eosa.mail.Mail;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -262,17 +263,27 @@ class RequestWorkshopBookingTest {
     }
 
     @Test
-    void handle_aSessionWithoutAmountIsFreeAndConfirmedAtOnceWithoutStripe() {
+    void handle_aFreeSessionHoldsThePlacesUntilTheEmailIsConfirmed() {
         session.setBookingAmountCents(null);
 
         var result = requestWorkshopBooking().handle(commandWithCard(2, "IGNORED"));
 
-        assertEquals(WorkshopBookingState.CONFIRMED, result.booking().getState());
+        assertEquals(WorkshopBookingState.PENDING_PAYMENT, result.booking().getState());
         assertEquals(null, result.paymentUri());
         assertEquals(0, result.booking().totalCents());
         assertEquals(0, result.booking().getGiftCardCents());
         verify(checkoutProvider, never()).write(any());
-        verify(mailProvider).send(any());
+        var mail = ArgumentCaptor.forClass(Mail.class);
+        verify(mailProvider).send(mail.capture());
+        assertEquals("workshop-booking-confirmation-request", mail.getValue().template());
+    }
+
+    @Test
+    void handle_aFreeSessionAllowsAtMostTwoPlacesPerAddress() {
+        session.setBookingAmountCents(null);
+
+        assertThrows(RuntimeException.class, () -> requestWorkshopBooking().handle(commandWithCard(3, null)));
+        verify(mailProvider, never()).send(any());
     }
 
     @Test

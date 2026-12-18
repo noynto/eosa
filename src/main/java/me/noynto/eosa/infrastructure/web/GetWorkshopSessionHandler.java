@@ -93,7 +93,7 @@ public record GetWorkshopSessionHandler(
         model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
         model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
         // Au plus 4 places par réservation, et jamais plus que ce qui reste.
-        int maxSeats = Math.min(WorkshopBooking.MAX_SEATS, remainingPlaces);
+        int maxSeats = Math.min(session.getBookingAmountCents() == null ? WorkshopBooking.MAX_FREE_SEATS : WorkshopBooking.MAX_SEATS, remainingPlaces);
         model.put("seatOptions", java.util.stream.IntStream.rangeClosed(1, maxSeats)
                 .mapToObj(seats -> Map.<String, Object>of("value", seats, "checked", seats == 1))
                 .toList());

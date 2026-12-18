@@ -33,6 +33,7 @@
 | POST | `/workshops/sessions/{id}/bookings` | Demande de réservation (champ piège + limite par IP) |
 | POST | `/workshops/sessions/{id}/waitlist` | Inscription en liste d'attente (avant l'ouverture ou session complète) |
 | GET | `/workshops/bookings/{token}` | Page de la réservation : en attente de paiement, confirmée, expirée ou annulée |
+| POST | `/workshops/bookings/{token}/confirm` | Réservation gratuite : confirme l'adresse depuis le bouton de la page ouverte par le lien de l'e-mail, puis redirige (`303`) |
 | GET | `/workshops/bookings/{token}/paid` | Retour de Stripe : le site interroge Stripe, confirme la réservation si le paiement a abouti, puis redirige (`303`) vers la page de la réservation |
 | GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'à 72 h avant ; demande le remboursement, exécuté par la tâche périodique) |
 | GET/POST | `/workshops/waitlist/{token}/leave` | Sortie de la liste d'attente depuis le lien de l'e-mail |

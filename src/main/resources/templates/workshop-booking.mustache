@@ -10,6 +10,14 @@
     </p>
     {{/awaiting}}
 
+    {{#awaitingConfirmation}}
+    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Confirmez votre réservation</h1>
+    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
+        {{firstName}}, vos {{seatsLabel}} sont retenues quelques minutes. Appuyez sur le bouton pour les confirmer :
+        un récapitulatif part ensuite à <span class="text-primary break-all">{{email}}</span>.
+    </p>
+    {{/awaitingConfirmation}}
+
     {{#confirmed}}
     <div class="w-16 h-16 rounded-full bg-success flex items-center justify-center mb-6">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -68,6 +76,14 @@
         <p class="flex justify-between gap-3"><span>Bracelet</span><span class="font-medium">{{braceletPrice}}</span></p>
     </div>
     {{/hasAmount}}
+
+    {{#awaitingConfirmation}}
+    <form method="post" action="/workshops/bookings/{{token}}/confirm">
+        <button type="submit" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors min-h-11">
+            Confirmer ma réservation
+        </button>
+    </form>
+    {{/awaitingConfirmation}}
 
     {{#awaiting}}
     <a href="/workshops/bookings/{{token}}/paid" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">

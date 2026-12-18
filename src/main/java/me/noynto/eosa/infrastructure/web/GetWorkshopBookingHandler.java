@@ -70,7 +70,9 @@ public record GetWorkshopBookingHandler(
         model.put("date", WorkshopDates.date(session.getStartsAt()));
         model.put("timeRange", WorkshopDates.timeRange(session));
         model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
-        model.put("awaiting", awaiting);
+        // Une réservation gratuite attend la confirmation de l'adresse, une payante son paiement.
+        model.put("awaiting", awaiting && hasAmount);
+        model.put("awaitingConfirmation", awaiting && !hasAmount);
         model.put("confirmed", confirmed);
         model.put("cancelled", cancelled);
         model.put("expired", expired);

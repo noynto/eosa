@@ -29,6 +29,31 @@ public final class WorkshopMails {
     }
 
     /**
+     * Réservation gratuite : la place est retenue, le lien confirme l'adresse (la page agit sur un {@code POST}).
+     */
+    public static Mail bookingConfirmationRequest(WorkshopBooking booking, WorkshopSession session, WorkshopVenue venue, URI publicBaseUrl) {
+        String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
+        Map<String, Object> model = new HashMap<>();
+        model.put("preheader", "Confirmez votre place du " + WorkshopDates.dateInSentence(session.getStartsAt())
+                + " chez " + venue.getName() + " : elle est retenue " + WorkshopBooking.PAYMENT_HOLD.toMinutes() + " minutes.");
+        model.put("firstName", booking.getFirstName());
+        model.put("venueName", venue.getName());
+        model.put("venueAddress", venueAddress);
+        model.put("date", WorkshopDates.date(session.getStartsAt()));
+        model.put("timeRange", WorkshopDates.timeRange(session));
+        model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
+        model.put("seatsLabel", booking.getSeats() + (booking.getSeats() > 1 ? " places" : " place"));
+        model.put("holdMinutes", WorkshopBooking.PAYMENT_HOLD.toMinutes());
+        model.put("confirmUrl", publicBaseUrl + "/workshops/bookings/" + booking.getToken());
+        return new Mail(
+                booking.getEmail(),
+                "Confirmez votre place — Atelier EOSA chez " + venue.getName(),
+                "workshop-booking-confirmation-request",
+                model
+        );
+    }
+
+    /**
      * Récapitulatif d'une réservation confirmée.
      */
     public static Mail bookingConfirmation(WorkshopBooking booking, WorkshopSession session, WorkshopVenue venue, URI publicBaseUrl) {
