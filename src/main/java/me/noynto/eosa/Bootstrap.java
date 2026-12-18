@@ -834,9 +834,11 @@ public class Bootstrap {
                 new GetUpcomingWorkshopsHandler(readUpcomingWorkshopSessionIds)
             );
             // Le devis sans code n'est pas limité ; chaque essai de code compte, avec le compteur des cartes cadeau du panier.
+            // Un code de 12 caractères aléatoires n'est pas devinable ; la limite empêche d'essayer.
+            RequestRateLimiter cartGiftCardRateLimiter = new RequestRateLimiter(10, Duration.ofHours(1), clock);
             javalinConfig.routes.get(
                 "/workshops/sessions/{id}/quote",
-                new GetWorkshopBookingQuoteHandler(quoteWorkshopBooking, new RequestRateLimiter(10, Duration.ofHours(1), clock))
+                new GetWorkshopBookingQuoteHandler(quoteWorkshopBooking, cartGiftCardRateLimiter)
             );
             javalinConfig.routes.get(
                 "/workshops/sessions/{id}/card",
@@ -916,8 +918,6 @@ public class Bootstrap {
                 "/cart/promo-code",
                 new DeleteCartPromoCodeHandler(removePromoCode)
             );
-            // Un code de 12 caractères aléatoires n'est pas devinable ; la limite empêche d'essayer.
-            RequestRateLimiter cartGiftCardRateLimiter = new RequestRateLimiter(10, Duration.ofHours(1), clock);
             javalinConfig.routes.post(
                 "/cart/gift-card",
                 new PostCartGiftCardHandler(applyGiftCardToCart, cartGiftCardRateLimiter)

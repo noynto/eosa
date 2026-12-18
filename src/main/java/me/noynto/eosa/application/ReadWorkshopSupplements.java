@@ -43,21 +43,26 @@ public record ReadWorkshopSupplements(
             int collectedCents = 0;
             int refundedCents = 0;
             int seats = 0;
+            int unitCents = 0;
             for (var bookingId : workshopBookingProvider.readIds(session.getId(), paidStates, null, null).toList()) {
                 WorkshopBooking booking = workshopBookingProvider.read(bookingId).orElseThrow();
                 if (!booking.hasPaidOnline()) {
                     continue;
                 }
                 collectedCents += booking.totalCents();
-                // Un remboursement demandé ou fait n'est plus un supplément gardé (la part carte cadeau est rendue aussi).
-                if (booking.getRefundState() == WorkshopRefundState.DONE || booking.getRefundState() == WorkshopRefundState.DUE) {
+                // Le montant par place est celui des réservations, pas celui que la session affiche aujourd'hui.
+                unitCents = booking.getUnitBookingAmountCents();
+                // Un remboursement demandé, en échec ou fait n'est plus un supplément gardé : la personne a droit au
+                // remboursement (la part carte cadeau est rendue aussi).
+                if (booking.getRefundState() == WorkshopRefundState.DONE || booking.getRefundState() == WorkshopRefundState.DUE
+                        || booking.getRefundState() == WorkshopRefundState.FAILED) {
                     refundedCents += booking.totalCents();
                 } else {
                     seats += booking.getSeats();
                 }
             }
             rows.add(new Row(venue.getName(), session.getStartsAt().atZone(WorkshopSession.ZONE).toLocalDate().toString(),
-                    session.getState() == WorkshopSessionState.CANCELLED, session.getBookingAmountCents() == null ? 0 : session.getBookingAmountCents(),
+                    session.getState() == WorkshopSessionState.CANCELLED, unitCents,
                     seats, collectedCents, refundedCents));
         }
         return new Result(month, rows);

@@ -6,6 +6,7 @@ import me.noynto.eosa.service.WorkshopPlaces;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
+import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopSession;
@@ -115,18 +116,19 @@ public record UpdateWorkshopSession(
         if (scheduleChanged) {
             WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
             for (WorkshopBooking workshopBooking : bookings) {
-                if (!workshopBooking.isActive(now)) {
+                // Une demande non payée n'est pas une réservation : elle n'a rien à apprendre du changement.
+                if (workshopBooking.getState() != WorkshopBookingState.CONFIRMED) {
                     continue;
                 }
                 try {
-                    mailProvider.send(WorkshopMails.bookingRescheduled(workshopBooking, workshopSession, workshopVenue,
-                            previousStartsAt, previousDurationMinutes, publicBaseUrl));
-                    // Le rappel de la veille doit repartir pour la nouvelle date.
+                    // Le rappel de la veille doit repartir pour la nouvelle date, même si l'e-mail ci-dessous échoue.
                     if (startChanged && workshopBooking.getReminderEmailSentAt() != null
                             && now.isBefore(startsAt.minus(SendWorkshopReminders.REMINDER_BEFORE_START))) {
                         workshopBooking.setReminderEmailSentAt(null);
                         workshopBookingProvider.write(workshopBooking);
                     }
+                    mailProvider.send(WorkshopMails.bookingRescheduled(workshopBooking, workshopSession, workshopVenue,
+                            previousStartsAt, previousDurationMinutes, publicBaseUrl));
                     notified++;
                 } catch (RuntimeException e) {
                     LOGGER.log(Level.WARNING, "L'e-mail de changement d'horaire de la réservation "

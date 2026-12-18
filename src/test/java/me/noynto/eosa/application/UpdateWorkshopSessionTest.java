@@ -346,6 +346,46 @@ class UpdateWorkshopSessionTest {
         assertEquals(1000, result.getBookingAmountCents());
     }
 
+    @Test
+    void handle_doesNotWarnAnUnpaidRequest() {
+        when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        var pending = new WorkshopBooking();
+        pending.setId(new WorkshopBookingId("pending"));
+        pending.setState(WorkshopBookingState.PENDING_PAYMENT);
+        pending.setCreatedAt(Instant.parse("2026-11-01T10:00:00Z"));
+        when(workshopBookingProvider.readIds(eq(sessionId), any(), isNull(), isNull())).thenReturn(Stream.of(pending.getId()));
+        when(workshopBookingProvider.read(pending.getId())).thenReturn(Optional.of(pending));
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+        ));
+
+        assertEquals(0, result.notified());
+        verify(mailProvider, never()).send(any());
+    }
+
+    @Test
+    void handle_resetsTheReminderEvenWhenTheEmailDoesNotLeave() {
+        when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(venueId, false)));
+        var booking = new WorkshopBooking();
+        booking.setId(new WorkshopBookingId("reminded"));
+        booking.setState(WorkshopBookingState.CONFIRMED);
+        booking.setReminderEmailSentAt(Instant.parse("2026-11-01T10:00:00Z"));
+        when(workshopBookingProvider.readIds(eq(sessionId), any(), isNull(), isNull())).thenReturn(Stream.of(booking.getId()));
+        when(workshopBookingProvider.read(booking.getId())).thenReturn(Optional.of(booking));
+        when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
+        doThrow(new RuntimeException("SMTP")).when(mailProvider).send(any());
+
+        updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+        ));
+
+        org.junit.jupiter.api.Assertions.assertNull(booking.getReminderEmailSentAt());
+    }
+
     private void bookedPlaces(int count) {
         List<WorkshopBookingId> ids = IntStream.range(0, count)
                 .mapToObj(i -> new WorkshopBookingId("booking-" + i))

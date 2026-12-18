@@ -58,6 +58,20 @@ class ReadWorkshopSupplementsTest {
         assertEquals(4000, row.refundedCents());
     }
 
+    @Test
+    void handle_countsAFailedRefundAsRefundedAndShowsTheAmountOfTheBookings() {
+        var supplement = session("supplement", "2026-12-27T13:00:00Z", WorkshopBookingAmountKind.SUPPLEMENT);
+        supplement.setBookingAmountCents(1500);
+        booking("kept", supplement, WorkshopBookingState.CONFIRMED, 1, WorkshopRefundState.NONE);
+        booking("failed", supplement, WorkshopBookingState.CANCELLED, 2, WorkshopRefundState.FAILED);
+
+        var row = readSupplements().handle(new ReadWorkshopSupplements.Command(YearMonth.of(2026, 12))).rows().getFirst();
+
+        assertEquals(1000, row.unitCents());
+        assertEquals(2000, row.refundedCents());
+        assertEquals(1000, row.netCents());
+    }
+
     private ReadWorkshopSupplements readSupplements() {
         return new ReadWorkshopSupplements(workshopSessionProvider, workshopVenueProvider, bookings, Clock.fixed(now, ZoneOffset.UTC));
     }
