@@ -31,7 +31,12 @@ import me.noynto.eosa.infrastructure.fetch.mondialrelay.config.MondialRelayTrack
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayShipmentResource;
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayTrackingResource;
 import me.noynto.eosa.shipping.ShippingLabelProvider;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedAccountSignupLinks;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedCheckouts;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedConnectedAccounts;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedTransfers;
+import me.noynto.eosa.infrastructure.fetch.stripe.resource.StripeConnectResource;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedRefunds;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeConfiguration;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeHttpClient;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeProperties;
@@ -48,24 +53,24 @@ import me.noynto.eosa.infrastructure.mail.MailTemplates;
 import me.noynto.eosa.infrastructure.mail.SmtpSentMails;
 import me.noynto.eosa.infrastructure.mail.config.SmtpConfiguration;
 import me.noynto.eosa.mail.MailProvider;
-import me.noynto.eosa.task.AnnounceWorkshopBookingOpeningsTask;
+import me.noynto.eosa.task.AnnounceEventBookingOpeningsTask;
 import me.noynto.eosa.task.CreateDefaultAdministratorIdentityTask;
-import me.noynto.eosa.task.ExpirePendingWorkshopBookingsTask;
-import me.noynto.eosa.task.PurgeWorkshopPersonalDataTask;
-import me.noynto.eosa.task.RetryWorkshopEmailsTask;
+import me.noynto.eosa.task.ExpirePendingEventBookingsTask;
+import me.noynto.eosa.task.PurgeEventPersonalDataTask;
+import me.noynto.eosa.task.RetryEventEmailsTask;
 import me.noynto.eosa.task.SendTestEmailTask;
 import me.noynto.eosa.task.PurgeOrderPersonalDataTask;
 import me.noynto.eosa.task.SettleGiftCardsTask;
 import me.noynto.eosa.task.SettleOrdersTask;
 import me.noynto.eosa.task.TrackOrderShipmentsTask;
-import me.noynto.eosa.task.SendWorkshopRemindersTask;
-import me.noynto.eosa.workshop.WorkshopBookingProvider;
-import me.noynto.eosa.workshop.WorkshopSession;
-import me.noynto.eosa.workshop.WorkshopSessionProvider;
+import me.noynto.eosa.task.SendEventRemindersTask;
+import me.noynto.eosa.event.EventBookingProvider;
+import me.noynto.eosa.event.Event;
+import me.noynto.eosa.event.EventProvider;
 import me.noynto.eosa.giftcard.GiftCardProvider;
 import me.noynto.eosa.promo.PromoCodeProvider;
-import me.noynto.eosa.workshop.WorkshopVenueProvider;
-import me.noynto.eosa.workshop.WorkshopWaitlistEntryProvider;
+import me.noynto.eosa.event.CollaboratorProvider;
+import me.noynto.eosa.event.EventWaitlistEntryProvider;
 import org.eclipse.jetty.util.thread.VirtualThreadPool;
 
 public class Bootstrap {
@@ -86,12 +91,12 @@ public class Bootstrap {
         CartProvider cartProvider = jdbcConfiguration.carts();
         MetalColorProvider metalColorProvider = jdbcConfiguration.metalColors();
         CharmProvider charmProvider = jdbcConfiguration.charms();
-        WorkshopVenueProvider workshopVenueProvider = jdbcConfiguration.workshopVenues();
+        CollaboratorProvider collaboratorProvider = jdbcConfiguration.collaborators();
         PromoCodeProvider promoCodeProvider = jdbcConfiguration.promoCodes();
         GiftCardProvider giftCardProvider = jdbcConfiguration.giftCards();
-        WorkshopSessionProvider workshopSessionProvider = jdbcConfiguration.workshopSessions();
-        WorkshopBookingProvider workshopBookingProvider = jdbcConfiguration.workshopBookings();
-        WorkshopWaitlistEntryProvider workshopWaitlistEntryProvider = jdbcConfiguration.workshopWaitlistEntries();
+        EventProvider eventProvider = jdbcConfiguration.events();
+        EventBookingProvider eventBookingProvider = jdbcConfiguration.eventBookings();
+        EventWaitlistEntryProvider eventWaitlistEntryProvider = jdbcConfiguration.eventWaitlistEntries();
         OrderProvider orderProvider = jdbcConfiguration.orders();
         Clock clock = Clock.systemUTC();
         CartShippingRuleProvider shippingRuleProvider =
@@ -114,6 +119,13 @@ public class Bootstrap {
         //// PROVIDERS
         StripeFetchedCheckouts stripeFetchedCheckouts =
             new StripeFetchedCheckouts(stripeCheckoutSessionResource, baseUrl);
+        StripeFetchedRefunds stripeFetchedRefunds = new StripeFetchedRefunds(stripeCheckoutSessionResource);
+        StripeConnectResource stripeConnectResource = new StripeConnectResource(stripeHttpClient);
+        StripeFetchedConnectedAccounts stripeFetchedConnectedAccounts =
+            new StripeFetchedConnectedAccounts(stripeConnectResource);
+        StripeFetchedTransfers stripeFetchedTransfers = new StripeFetchedTransfers(stripeConnectResource);
+        StripeFetchedAccountSignupLinks stripeFetchedAccountSignupLinks =
+            new StripeFetchedAccountSignupLinks(stripeConnectResource);
 
         // UTILS
         CryptProvider cryptProvider = new SecuredCrypts();
@@ -134,7 +146,7 @@ public class Bootstrap {
         );
         ReadJewelIds readJewelIds = new ReadJewelIds(jewelProvider);
         ReadRelatedJewels readRelatedJewels = new ReadRelatedJewels(jewelProvider);
-        ReadSitemap readSitemap =new ReadSitemap(jewelProvider, workshopSessionProvider, clock);
+        ReadSitemap readSitemap =new ReadSitemap(jewelProvider, eventProvider, clock);
         ReadJewel readJewel = new ReadJewel(jewelProvider);
         UpdateTaglineOfJewel updateTaglineOfJewel = new UpdateTaglineOfJewel(
             jewelProvider
@@ -324,15 +336,19 @@ public class Bootstrap {
         ReadGiftCard readGiftCard = new ReadGiftCard(giftCardProvider, orderProvider);
         VoidGiftCard voidGiftCard = new VoidGiftCard(giftCardProvider, clock);
         RestoreGiftCardBalance restoreGiftCardBalance = new RestoreGiftCardBalance(giftCardProvider, clock);
-        SpendGiftCardAtWorkshop spendGiftCardAtWorkshop = new SpendGiftCardAtWorkshop(giftCardProvider, clock);
-        CreateWorkshopVenue createWorkshopVenue = new CreateWorkshopVenue(workshopVenueProvider);
-        ReadWorkshopVenues readWorkshopVenues = new ReadWorkshopVenues(workshopVenueProvider);
-        ReadWorkshopVenue readWorkshopVenue = new ReadWorkshopVenue(workshopVenueProvider);
-        UpdateWorkshopVenue updateWorkshopVenue = new UpdateWorkshopVenue(workshopVenueProvider);
-        UpdateDefaultsOfWorkshopVenue updateDefaultsOfWorkshopVenue =
-            new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider);
-        AddImageToWorkshopVenue addImageToWorkshopVenue = new AddImageToWorkshopVenue(
-            workshopVenueProvider,
+        SpendGiftCardAtEvent spendGiftCardAtEvent = new SpendGiftCardAtEvent(giftCardProvider, clock);
+        CreateCollaborator createCollaborator = new CreateCollaborator(collaboratorProvider);
+        ReadCollaborators readCollaborators = new ReadCollaborators(collaboratorProvider);
+        ReadCollaborator readCollaborator = new ReadCollaborator(collaboratorProvider);
+        UpdateCollaborator updateCollaborator = new UpdateCollaborator(collaboratorProvider);
+        UpdateDefaultsOfCollaborator updateDefaultsOfCollaborator =
+            new UpdateDefaultsOfCollaborator(collaboratorProvider);
+        UpdateStripeAccountOfCollaborator updateStripeAccountOfCollaborator =
+            new UpdateStripeAccountOfCollaborator(collaboratorProvider);
+        ReadStripeAccountOfCollaborator readStripeAccountOfCollaborator =
+            new ReadStripeAccountOfCollaborator(collaboratorProvider, stripeFetchedConnectedAccounts);
+        AddImageToCollaborator addImageToCollaborator = new AddImageToCollaborator(
+            collaboratorProvider,
             imageProvider
         );
         ReadOrders readOrders = new ReadOrders(orderProvider, clock);
@@ -340,11 +356,11 @@ public class Bootstrap {
         ReadDashboardAlerts readDashboardAlerts = new ReadDashboardAlerts(orderProvider, giftCardProvider, clock);
         ReadDashboardMonth readDashboardMonth = new ReadDashboardMonth(orderProvider, clock);
         ReadDashboardLatestOrders readDashboardLatestOrders = new ReadDashboardLatestOrders(orderProvider);
-        ReadDashboardWorkshops readDashboardWorkshops = new ReadDashboardWorkshops(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        ReadDashboardEvents readDashboardEvents = new ReadDashboardEvents(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             clock
         );
         ReadDashboardOffers readDashboardOffers = new ReadDashboardOffers(
@@ -396,158 +412,216 @@ public class Bootstrap {
         CancelOrder cancelOrder = new CancelOrder(orderProvider, clock);
         SettleOrders settleOrders = new SettleOrders(
             stripeFetchedCheckouts, orderProvider, giftCardProvider, mailProvider, clock, properties.adminBaseUrl());
-        ArchiveWorkshopVenue archiveWorkshopVenue = new ArchiveWorkshopVenue(workshopVenueProvider);
-        ReadWorkshopSessions readWorkshopSessions = new ReadWorkshopSessions(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        ArchiveCollaborator archiveCollaborator = new ArchiveCollaborator(collaboratorProvider);
+        ReadEvents readEvents = new ReadEvents(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             clock
         );
-        ReadWorkshopsPage readWorkshopsPage = new ReadWorkshopsPage(workshopSessionProvider, pageVideoProvider, clock);
+        ReadEventsPage readEventsPage = new ReadEventsPage(eventProvider, pageVideoProvider, clock);
         ReadPageVideo readPageVideo = new ReadPageVideo(pageVideoProvider);
         UploadPageVideo uploadPageVideo = new UploadPageVideo(pageVideoProvider, videoProvider, imageProvider);
         RemovePageVideo removePageVideo = new RemovePageVideo(pageVideoProvider, videoProvider, imageProvider);
-        ReadUpcomingWorkshopSessionIds readUpcomingWorkshopSessionIds = new ReadUpcomingWorkshopSessionIds(
-            workshopSessionProvider,
+        ReadUpcomingEventIds readUpcomingEventIds = new ReadUpcomingEventIds(
+            eventProvider,
             clock
         );
-        JoinWorkshopWaitlist joinWorkshopWaitlist = new JoinWorkshopWaitlist(
-            workshopSessionProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        JoinEventWaitlist joinEventWaitlist = new JoinEventWaitlist(
+            eventProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             clock
         );
-        LeaveWorkshopWaitlist leaveWorkshopWaitlist = new LeaveWorkshopWaitlist(workshopWaitlistEntryProvider, clock);
-        ReadWorkshopWaitlistEntry readWorkshopWaitlistEntry = new ReadWorkshopWaitlistEntry(
-            workshopWaitlistEntryProvider,
-            workshopSessionProvider,
-            workshopVenueProvider
+        LeaveEventWaitlist leaveEventWaitlist = new LeaveEventWaitlist(eventWaitlistEntryProvider, clock);
+        ReadEventWaitlistEntry readEventWaitlistEntry = new ReadEventWaitlistEntry(
+            eventWaitlistEntryProvider,
+            eventProvider,
+            collaboratorProvider
         );
-        ReadWorkshopWaitlist readWorkshopWaitlist = new ReadWorkshopWaitlist(workshopWaitlistEntryProvider);
-        ReadWorkshopSession readWorkshopSession = new ReadWorkshopSession(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        ReadEventWaitlist readEventWaitlist = new ReadEventWaitlist(eventWaitlistEntryProvider);
+        ReadEvent readEvent = new ReadEvent(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             clock
         );
-        CreateWorkshopSession createWorkshopSession = new CreateWorkshopSession(
-            workshopVenueProvider,
-            workshopSessionProvider,
+        UpdateContactOfCollaborator updateContactOfCollaborator = new UpdateContactOfCollaborator(collaboratorProvider);
+        InviteCollaboratorToStripe inviteCollaboratorToStripe = new InviteCollaboratorToStripe(
+            collaboratorProvider,
+            stripeFetchedConnectedAccounts,
             clock
         );
-        UpdateWorkshopSession updateWorkshopSession = new UpdateWorkshopSession(
-            workshopVenueProvider,
-            workshopSessionProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        ReadStripeSignup readStripeSignup = new ReadStripeSignup(collaboratorProvider, stripeFetchedConnectedAccounts, clock);
+        StartStripeSignup startStripeSignup = new StartStripeSignup(
+            collaboratorProvider,
+            stripeFetchedConnectedAccounts,
+            stripeFetchedAccountSignupLinks,
+            clock
+        );
+        ReadCollaboratorEvents readCollaboratorEvents = new ReadCollaboratorEvents(
+            eventProvider,
+            eventBookingProvider
+        );
+        ReadEventPayout readEventPayout = new ReadEventPayout(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            stripeFetchedConnectedAccounts,
+            clock
+        );
+        PayEventCollaborator payEventCollaborator = new PayEventCollaborator(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            stripeFetchedTransfers,
+            clock
+        );
+        QuoteEventBooking quoteEventBooking = new QuoteEventBooking(
+            eventProvider,
+            eventBookingProvider,
+            giftCardProvider,
+            clock
+        );
+        CreateEvent createEvent = new CreateEvent(
+            collaboratorProvider,
+            eventProvider,
+            clock
+        );
+        UpdateEvent updateEvent = new UpdateEvent(
+            collaboratorProvider,
+            eventProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        CancelWorkshopSession cancelWorkshopSession = new CancelWorkshopSession(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        CancelEvent cancelEvent = new CancelEvent(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        CancelWorkshopBookingByAdmin cancelWorkshopBookingByAdmin = new CancelWorkshopBookingByAdmin(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopWaitlistEntryProvider,
+        ReadEventActivityAmounts readEventActivityAmounts =
+            new ReadEventActivityAmounts(eventProvider, collaboratorProvider, eventBookingProvider, clock);
+        RefundEventBooking refundEventBooking = new RefundEventBooking(eventBookingProvider, clock);
+        CancelEventBookingByAdmin cancelEventBookingByAdmin = new CancelEventBookingByAdmin(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        RemindWorkshopWaitlist remindWorkshopWaitlist = new RemindWorkshopWaitlist(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        RemindEventWaitlist remindEventWaitlist = new RemindEventWaitlist(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        CancelWorkshopBookingByParticipant cancelWorkshopBookingByParticipant = new CancelWorkshopBookingByParticipant(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopWaitlistEntryProvider,
+        CancelEventBookingByParticipant cancelEventBookingByParticipant = new CancelEventBookingByParticipant(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
 
         SendTestEmail sendTestEmail = new SendTestEmail(mailProvider);
-        RequestWorkshopBooking requestWorkshopBooking = new RequestWorkshopBooking(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
+        RequestEventBooking requestEventBooking = new RequestEventBooking(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
+            giftCardProvider,
+            stripeFetchedCheckouts,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        ReadWorkshopBooking readWorkshopBooking = new ReadWorkshopBooking(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider
+        ReadEventBooking readEventBooking = new ReadEventBooking(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider
         );
-        ReadWorkshopBookings readWorkshopBookings = new ReadWorkshopBookings(workshopBookingProvider, workshopSessionProvider);
-        ConfirmWorkshopBooking confirmWorkshopBooking = new ConfirmWorkshopBooking(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopWaitlistEntryProvider,
+        ReadEventBookings readEventBookings = new ReadEventBookings(eventBookingProvider, eventProvider);
+        ConfirmEventBookingPayment confirmEventBookingPayment = new ConfirmEventBookingPayment(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
+            eventWaitlistEntryProvider,
+            giftCardProvider,
+            stripeFetchedCheckouts,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        ExpirePendingWorkshopBookings expirePendingWorkshopBookings = new ExpirePendingWorkshopBookings(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopWaitlistEntryProvider,
+        ConfirmFreeEventBooking confirmFreeEventBooking = new ConfirmFreeEventBooking(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        MarkWorkshopBookingAttended markWorkshopBookingAttended =
-            new MarkWorkshopBookingAttended(workshopBookingProvider, workshopSessionProvider, clock);
-        MarkWorkshopBookingNoShow markWorkshopBookingNoShow =
-            new MarkWorkshopBookingNoShow(workshopBookingProvider, workshopSessionProvider, clock);
-        MarkAllWorkshopBookingsAttended markAllWorkshopBookingsAttended =
-            new MarkAllWorkshopBookingsAttended(workshopBookingProvider, workshopSessionProvider, clock);
-        PurgeWorkshopPersonalData purgeWorkshopPersonalData = new PurgeWorkshopPersonalData(
-            workshopSessionProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        ExpirePendingEventBookings expirePendingEventBookings = new ExpirePendingEventBookings(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
+            eventWaitlistEntryProvider,
+            giftCardProvider,
+            stripeFetchedCheckouts,
+            stripeFetchedRefunds,
+            mailProvider,
+            clock,
+            properties.publicBaseUrl()
+        );
+        MarkEventBookingAttended markEventBookingAttended =
+            new MarkEventBookingAttended(eventBookingProvider, eventProvider, clock);
+        MarkEventBookingNoShow markEventBookingNoShow =
+            new MarkEventBookingNoShow(eventBookingProvider, eventProvider, clock);
+        MarkAllEventBookingsAttended markAllEventBookingsAttended =
+            new MarkAllEventBookingsAttended(eventBookingProvider, eventProvider, clock);
+        PurgeEventPersonalData purgeEventPersonalData = new PurgeEventPersonalData(
+            eventProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             clock
         );
-        AnnounceWorkshopBookingOpenings announceWorkshopBookingOpenings = new AnnounceWorkshopBookingOpenings(
-            workshopSessionProvider,
-            workshopVenueProvider,
-            workshopBookingProvider,
-            workshopWaitlistEntryProvider,
+        AnnounceEventBookingOpenings announceEventBookingOpenings = new AnnounceEventBookingOpenings(
+            eventProvider,
+            collaboratorProvider,
+            eventBookingProvider,
+            eventWaitlistEntryProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
         );
-        SendWorkshopReminders sendWorkshopReminders = new SendWorkshopReminders(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
+        SendEventReminders sendEventReminders = new SendEventReminders(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
             mailProvider,
-            clock
+            clock,
+            properties.publicBaseUrl()
         );
-        RetryWorkshopEmails retryWorkshopEmails = new RetryWorkshopEmails(
-            workshopBookingProvider,
-            workshopSessionProvider,
-            workshopVenueProvider,
+        RetryEventEmails retryEventEmails = new RetryEventEmails(
+            eventBookingProvider,
+            eventProvider,
+            collaboratorProvider,
             mailProvider,
             clock,
             properties.publicBaseUrl()
@@ -570,24 +644,24 @@ public class Bootstrap {
             oneShotTasksSucceeded &= new SendTestEmailTask(sendTestEmail).task();
             ranOneShotTask = true;
         }
-        if (ExpirePendingWorkshopBookingsTask.activate()) {
-            oneShotTasksSucceeded &= new ExpirePendingWorkshopBookingsTask(expirePendingWorkshopBookings).task();
+        if (ExpirePendingEventBookingsTask.activate()) {
+            oneShotTasksSucceeded &= new ExpirePendingEventBookingsTask(expirePendingEventBookings).task();
             ranOneShotTask = true;
         }
-        if (PurgeWorkshopPersonalDataTask.activate()) {
-            oneShotTasksSucceeded &= new PurgeWorkshopPersonalDataTask(purgeWorkshopPersonalData).task();
+        if (PurgeEventPersonalDataTask.activate()) {
+            oneShotTasksSucceeded &= new PurgeEventPersonalDataTask(purgeEventPersonalData).task();
             ranOneShotTask = true;
         }
-        if (AnnounceWorkshopBookingOpeningsTask.activate()) {
-            oneShotTasksSucceeded &= new AnnounceWorkshopBookingOpeningsTask(announceWorkshopBookingOpenings).task();
+        if (AnnounceEventBookingOpeningsTask.activate()) {
+            oneShotTasksSucceeded &= new AnnounceEventBookingOpeningsTask(announceEventBookingOpenings).task();
             ranOneShotTask = true;
         }
-        if (SendWorkshopRemindersTask.activate()) {
-            oneShotTasksSucceeded &= new SendWorkshopRemindersTask(sendWorkshopReminders).task();
+        if (SendEventRemindersTask.activate()) {
+            oneShotTasksSucceeded &= new SendEventRemindersTask(sendEventReminders).task();
             ranOneShotTask = true;
         }
-        if (RetryWorkshopEmailsTask.activate()) {
-            oneShotTasksSucceeded &= new RetryWorkshopEmailsTask(retryWorkshopEmails).task();
+        if (RetryEventEmailsTask.activate()) {
+            oneShotTasksSucceeded &= new RetryEventEmailsTask(retryEventEmails).task();
             ranOneShotTask = true;
         }
         if (SettleOrdersTask.activate()) {
@@ -630,6 +704,8 @@ public class Bootstrap {
                 return publicMustache.render(filePath, modelWithYear, ctx);
             });
             javalinConfig.routes.before(SecureRequestHandler.of(properties.publicBaseUrl()));
+            // Les messageries chargent les polices des e-mails depuis une autre origine.
+            javalinConfig.routes.before("/fonts/*", ctx -> ctx.header("Access-Control-Allow-Origin", "*"));
             javalinConfig.routes.get(
                 "/",
                 new GetIndexHandler(readHome, baseUrl)
@@ -706,8 +782,9 @@ public class Bootstrap {
                         "User-agent: *\n" +
                             "Disallow: /cart\n" +
                             "Disallow: /checkout/\n" +
-                            "Disallow: /workshops/bookings/\n" +
-                            "Disallow: /workshops/waitlist/\n" +
+                            "Disallow: /events/bookings/\n" +
+                            "Disallow: /collaborators/\n" +
+                            "Disallow: /events/waitlist/\n" +
                             "\n" +
                             "Sitemap: " +
                             baseUrl +
@@ -741,7 +818,7 @@ public class Bootstrap {
                 model.put("description", "Conditions générales de vente du site Eosa.");
                 model.put("ogImageUrl", baseUrl + "/hero.webp");
                 model.put("canonicalUrl", baseUrl + context.path());
-                model.put("bookingOpeningDays", WorkshopSession.BOOKING_OPENING_DAYS);
+                model.put("bookingOpeningDays", Event.BOOKING_OPENING_DAYS);
                 context.render("cgv.mustache", model);
             });
             javalinConfig.routes.get("/privacy", context -> {
@@ -755,56 +832,78 @@ public class Bootstrap {
 
             // BRAND PAGES
             javalinConfig.routes.get("/about", new GetAboutHandler(readPageVideo, baseUrl));
+            // Avant « /events/{id} » : « upcoming » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
-                "/workshops/sessions/{id}",
-                new GetWorkshopSessionHandler(readWorkshopSession, clock, baseUrl)
+                "/events/upcoming",
+                new GetUpcomingEventsHandler(readUpcomingEventIds)
+            );
+            javalinConfig.routes.get(
+                "/events/{id}",
+                new GetEventHandler(readEvent, clock, baseUrl)
             );
             // 5 demandes (réservation ou liste d'attente) par heure et par adresse IP.
-            RequestRateLimiter workshopRequestRateLimiter = new RequestRateLimiter(5, Duration.ofHours(1), clock);
+            RequestRateLimiter eventRequestRateLimiter = new RequestRateLimiter(5, Duration.ofHours(1), clock);
             javalinConfig.routes.post(
-                "/workshops/sessions/{id}/bookings",
-                new PostWorkshopBookingHandler(requestWorkshopBooking, workshopRequestRateLimiter, baseUrl)
-            );
-            javalinConfig.routes.post(
-                "/workshops/sessions/{id}/waitlist",
-                new PostWorkshopWaitlistHandler(joinWorkshopWaitlist, workshopRequestRateLimiter, baseUrl)
-            );
-            javalinConfig.routes.get(
-                "/workshops/waitlist/{token}/leave",
-                new GetWorkshopWaitlistLeaveHandler(readWorkshopWaitlistEntry, baseUrl)
+                "/events/{id}/bookings",
+                new PostEventBookingHandler(requestEventBooking, eventRequestRateLimiter, baseUrl)
             );
             javalinConfig.routes.post(
-                "/workshops/waitlist/{token}/leave",
-                new PostWorkshopWaitlistLeaveHandler(leaveWorkshopWaitlist)
+                "/events/{id}/waitlist",
+                new PostEventWaitlistHandler(joinEventWaitlist, eventRequestRateLimiter, baseUrl)
             );
             javalinConfig.routes.get(
-                "/workshops/bookings/{token}/confirm",
-                new GetWorkshopBookingConfirmHandler(readWorkshopBooking, clock, baseUrl)
+                "/events/waitlist/{token}/leave",
+                new GetEventWaitlistLeaveHandler(readEventWaitlistEntry, baseUrl)
             );
             javalinConfig.routes.post(
-                "/workshops/bookings/{token}/confirm",
-                new PostWorkshopBookingConfirmHandler(confirmWorkshopBooking)
+                "/events/waitlist/{token}/leave",
+                new PostEventWaitlistLeaveHandler(leaveEventWaitlist)
             );
             javalinConfig.routes.get(
-                "/workshops/bookings/{token}/cancel",
-                new GetWorkshopBookingCancelHandler(readWorkshopBooking, clock, baseUrl)
+                "/events/bookings/{token}",
+                new GetEventBookingHandler(readEventBooking, clock, baseUrl)
             );
             javalinConfig.routes.post(
-                "/workshops/bookings/{token}/cancel",
-                new PostWorkshopBookingCancelHandler(cancelWorkshopBookingByParticipant)
+                "/events/bookings/{token}/confirm",
+                new PostEventBookingConfirmHandler(confirmFreeEventBooking)
             );
             javalinConfig.routes.get(
-                "/workshops",
-                new GetWorkshopsHandler(readWorkshopsPage, baseUrl)
+                "/events/bookings/{token}/paid",
+                new GetEventBookingPaidHandler(confirmEventBookingPayment)
             );
             javalinConfig.routes.get(
-                "/workshops/upcoming",
-                new GetUpcomingWorkshopsHandler(readUpcomingWorkshopSessionIds)
+                "/events/bookings/{token}/cancel",
+                new GetEventBookingCancelHandler(readEventBooking, clock, baseUrl)
+            );
+            javalinConfig.routes.post(
+                "/events/bookings/{token}/cancel",
+                new PostEventBookingCancelHandler(cancelEventBookingByParticipant)
             );
             javalinConfig.routes.get(
-                "/workshops/sessions/{id}/card",
-                new GetWorkshopSessionCardHandler(readWorkshopSession, clock)
+                "/events",
+                new GetEventsHandler(readEventsPage, baseUrl)
             );
+            // Le devis sans code n'est pas limité ; chaque essai de code compte, avec le compteur des cartes cadeau du panier.
+            // Un code de 12 caractères aléatoires n'est pas devinable ; la limite empêche d'essayer.
+            RequestRateLimiter cartGiftCardRateLimiter = new RequestRateLimiter(10, Duration.ofHours(1), clock);
+            javalinConfig.routes.get(
+                "/events/{id}/quote",
+                new GetEventBookingQuoteHandler(quoteEventBooking, cartGiftCardRateLimiter)
+            );
+            javalinConfig.routes.get(
+                "/events/{id}/card",
+                new GetEventCardHandler(readEvent, clock)
+            );
+
+            // Inscription d'un collaborateur chez Stripe, par le lien qu'on lui a transmis.
+            javalinConfig.routes.get("/collaborators/signup/{token}", new GetStripeSignupHandler(readStripeSignup, baseUrl));
+            javalinConfig.routes.post("/collaborators/signup/{token}", new PostStripeSignupHandler(startStripeSignup, baseUrl));
+
+            // Anciennes adresses des évènements.
+            var redirectFormerWorkshopUrl = new RedirectFormerWorkshopUrlHandler();
+            javalinConfig.routes.get("/workshops", redirectFormerWorkshopUrl);
+            javalinConfig.routes.get("/workshops/<path>", redirectFormerWorkshopUrl);
+            javalinConfig.routes.post("/workshops/<path>", redirectFormerWorkshopUrl);
 
             // HELP PAGES
             javalinConfig.routes.get("/returns", context ->
@@ -828,7 +927,7 @@ public class Bootstrap {
                 model.put("description", "Livraison, retours, entretien des bijoux : toutes les réponses à vos questions.");
                 model.put("ogImageUrl", baseUrl + "/hero.webp");
                 model.put("canonicalUrl", baseUrl + context.path());
-                model.put("bookingOpeningDays", WorkshopSession.BOOKING_OPENING_DAYS);
+                model.put("bookingOpeningDays", Event.BOOKING_OPENING_DAYS);
                 context.render("faq.mustache", model);
             });
             javalinConfig.routes.get("/contact", context ->
@@ -879,8 +978,6 @@ public class Bootstrap {
                 "/cart/promo-code",
                 new DeleteCartPromoCodeHandler(removePromoCode)
             );
-            // Un code de 12 caractères aléatoires n'est pas devinable ; la limite empêche d'essayer.
-            RequestRateLimiter cartGiftCardRateLimiter = new RequestRateLimiter(10, Duration.ofHours(1), clock);
             javalinConfig.routes.post(
                 "/cart/gift-card",
                 new PostCartGiftCardHandler(applyGiftCardToCart, cartGiftCardRateLimiter)
@@ -957,8 +1054,8 @@ public class Bootstrap {
             javalinConfig.routes.get("/dashboard/month", new GetAdminDashboardMonthHandler(readDashboardMonth));
             javalinConfig.routes.get("/dashboard/orders", new GetAdminDashboardOrdersHandler(readDashboardLatestOrders));
             javalinConfig.routes.get(
-                "/dashboard/workshops",
-                new GetAdminDashboardWorkshopsHandler(readDashboardWorkshops, clock)
+                "/dashboard/events",
+                new GetAdminDashboardEventsHandler(readDashboardEvents, clock)
             );
             javalinConfig.routes.get("/dashboard/offers", new GetAdminDashboardOffersHandler(readDashboardOffers));
             javalinConfig.routes.get(
@@ -1151,8 +1248,8 @@ public class Bootstrap {
                 new RestoreGiftCardBalanceHandler(restoreGiftCardBalance)
             );
             javalinConfig.routes.post(
-                "/gift-cards/{id}/workshop",
-                new SpendGiftCardAtWorkshopHandler(spendGiftCardAtWorkshop)
+                "/gift-cards/{id}/event",
+                new SpendGiftCardAtEventHandler(spendGiftCardAtEvent)
             );
             javalinConfig.routes.get("/videos/{id}", new GetVideoHandler(downloadVideoRange));
             javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections, clock));
@@ -1166,93 +1263,129 @@ public class Bootstrap {
             javalinConfig.routes.post("/collections/{id}/publish", new PublishCollectionHandler(publishCollection));
             javalinConfig.routes.post("/collections/{id}/archive", new ArchiveCollectionHandler(archiveCollection));
             javalinConfig.routes.get(
-                "/workshop-venues",
-                new GetAdminWorkshopVenuesHandler(readWorkshopVenues)
+                "/collaborators",
+                new GetAdminCollaboratorsHandler(readCollaborators)
             );
             javalinConfig.routes.post(
-                "/workshop-venues",
-                new CreateWorkshopVenueHandler(createWorkshopVenue)
+                "/collaborators",
+                new CreateCollaboratorHandler(createCollaborator)
             );
-            // Avant « /workshop-venues/{id} » : « options » ne doit pas être pris pour un identifiant.
+            // Avant « /collaborators/{id} » : « options » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
-                "/workshop-venues/options",
-                new GetAdminWorkshopVenueOptionsHandler(readWorkshopVenues)
+                "/collaborators/options",
+                new GetAdminCollaboratorOptionsHandler(readCollaborators)
             );
             javalinConfig.routes.get(
-                "/workshop-venues/{id}",
-                new GetAdminWorkshopVenueHandler(readWorkshopVenue)
+                "/collaborators/{id}",
+                new GetAdminCollaboratorHandler(readCollaborator)
             );
             javalinConfig.routes.patch(
-                "/workshop-venues/{id}",
-                new UpdateWorkshopVenueHandler(updateWorkshopVenue)
+                "/collaborators/{id}",
+                new UpdateCollaboratorHandler(updateCollaborator)
             );
             javalinConfig.routes.patch(
-                "/workshop-venues/{id}/defaults",
-                new UpdateDefaultsOfWorkshopVenueHandler(updateDefaultsOfWorkshopVenue)
+                "/collaborators/{id}/defaults",
+                new UpdateDefaultsOfCollaboratorHandler(updateDefaultsOfCollaborator)
             );
-            javalinConfig.routes.post(
-                "/workshop-venues/{id}/image",
-                new AddImageToWorkshopVenueHandler(addImageToWorkshopVenue)
-            );
-            javalinConfig.routes.post(
-                "/workshop-venues/{id}/archive",
-                new ArchiveWorkshopVenueHandler(archiveWorkshopVenue)
+            javalinConfig.routes.patch(
+                "/collaborators/{id}/contact",
+                new UpdateContactOfCollaboratorHandler(updateContactOfCollaborator)
             );
             javalinConfig.routes.get(
-                "/workshops",
-                new GetAdminWorkshopSessionsHandler(readWorkshopSessions, clock)
+                "/collaborators/{id}/events",
+                new GetAdminCollaboratorEventsHandler(readCollaboratorEvents, clock)
             );
             javalinConfig.routes.post(
-                "/workshops",
-                new CreateWorkshopSessionHandler(createWorkshopSession)
+                "/collaborators/{id}/stripe-account/invite",
+                new InviteCollaboratorToStripeHandler(inviteCollaboratorToStripe)
+            );
+            javalinConfig.routes.get(
+                "/collaborators/{id}/stripe-account",
+                new GetAdminStripeAccountOfCollaboratorHandler(readStripeAccountOfCollaborator, baseUrl, clock)
+            );
+            javalinConfig.routes.patch(
+                "/collaborators/{id}/stripe-account",
+                new UpdateStripeAccountOfCollaboratorHandler(updateStripeAccountOfCollaborator)
+            );
+            javalinConfig.routes.post(
+                "/collaborators/{id}/image",
+                new AddImageToCollaboratorHandler(addImageToCollaborator)
+            );
+            javalinConfig.routes.post(
+                "/collaborators/{id}/archive",
+                new ArchiveCollaboratorHandler(archiveCollaborator)
+            );
+            javalinConfig.routes.get(
+                "/events",
+                new GetAdminEventsHandler(readEvents, clock)
+            );
+            javalinConfig.routes.post(
+                "/events",
+                new CreateEventHandler(createEvent)
             );
             javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo));
             javalinConfig.routes.post("/page-videos/{page}", new UploadPageVideoHandler(uploadPageVideo));
             javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
-            // Avant « /workshops/{id} » : « new » ne doit pas être pris pour un identifiant.
+            // Avant « /events/{id} » : « new » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
-                "/workshops/new",
-                new GetAdminWorkshopFormHandler(readWorkshopVenues)
+                "/events/activities.csv",
+                new GetEventActivityAmountsCsvHandler(readEventActivityAmounts)
             );
             javalinConfig.routes.get(
-                "/workshops/{id}",
-                new GetAdminWorkshopSessionHandler(readWorkshopSession, clock)
+                "/events/new",
+                new GetAdminEventFormHandler(readCollaborators)
             );
             javalinConfig.routes.get(
-                "/workshops/{id}/bookings",
-                new GetAdminWorkshopBookingsHandler(readWorkshopBookings, clock)
+                "/events/{id}",
+                new GetAdminEventHandler(readEvent, clock)
             );
             javalinConfig.routes.get(
-                "/workshops/{id}/waitlist",
-                new GetAdminWorkshopWaitlistHandler(readWorkshopWaitlist)
+                "/events/{id}/bookings",
+                new GetAdminEventBookingsHandler(readEventBookings, clock)
+            );
+            javalinConfig.routes.get(
+                "/events/{id}/waitlist",
+                new GetAdminEventWaitlistHandler(readEventWaitlist)
             );
             javalinConfig.routes.patch(
-                "/workshops/{id}",
-                new UpdateWorkshopSessionHandler(updateWorkshopSession)
+                "/events/{id}",
+                new UpdateEventHandler(updateEvent)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/cancel",
-                new CancelWorkshopSessionHandler(cancelWorkshopSession)
+                "/events/{id}/cancel",
+                new CancelEventHandler(cancelEvent)
+            );
+            javalinConfig.routes.get(
+                "/events/{id}/payout",
+                new GetAdminEventPayoutHandler(readEventPayout)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/bookings/{bookingId}/cancel",
-                new CancelWorkshopBookingByAdminHandler(cancelWorkshopBookingByAdmin)
+                "/events/{id}/payout",
+                new PayEventCollaboratorHandler(payEventCollaborator)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/waitlist/remind",
-                new RemindWorkshopWaitlistHandler(remindWorkshopWaitlist)
+                "/events/{id}/bookings/{bookingId}/cancel",
+                new CancelEventBookingByAdminHandler(cancelEventBookingByAdmin)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/bookings/{bookingId}/attended",
-                new MarkWorkshopBookingAttendedHandler(markWorkshopBookingAttended)
+                "/events/{id}/bookings/{bookingId}/refund",
+                new RefundEventBookingHandler(refundEventBooking)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/bookings/{bookingId}/no-show",
-                new MarkWorkshopBookingNoShowHandler(markWorkshopBookingNoShow)
+                "/events/{id}/waitlist/remind",
+                new RemindEventWaitlistHandler(remindEventWaitlist)
             );
             javalinConfig.routes.post(
-                "/workshops/{id}/attended",
-                new MarkAllWorkshopBookingsAttendedHandler(markAllWorkshopBookingsAttended)
+                "/events/{id}/bookings/{bookingId}/attended",
+                new MarkEventBookingAttendedHandler(markEventBookingAttended)
+            );
+            javalinConfig.routes.post(
+                "/events/{id}/bookings/{bookingId}/no-show",
+                new MarkEventBookingNoShowHandler(markEventBookingNoShow)
+            );
+            javalinConfig.routes.post(
+                "/events/{id}/attended",
+                new MarkAllEventBookingsAttendedHandler(markAllEventBookingsAttended)
             );
         });
         admin.start();

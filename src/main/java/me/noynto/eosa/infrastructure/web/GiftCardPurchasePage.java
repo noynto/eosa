@@ -16,17 +16,17 @@ public record GiftCardPurchasePage(
 ) {
 
     void render(Context ctx, String error, String preset, String amount, String firstName, String email) {
-        var workshopAmounts = offer.workshopAmounts();
-        List<Map<String, Object>> workshopPresets = workshopAmounts.stream().map(amountOfWorkshop -> {
+        var eventAmounts = offer.eventAmounts();
+        List<Map<String, Object>> eventPresets = eventAmounts.stream().map(amountOfEvent -> {
             Map<String, Object> row = new HashMap<>();
-            row.put("label", amountOfWorkshop.label());
-            row.put("value", amountOfWorkshop.value());
-            row.put("checked", String.valueOf(amountOfWorkshop.value()).equals(preset));
+            row.put("label", amountOfEvent.label());
+            row.put("value", amountOfEvent.value());
+            row.put("checked", String.valueOf(amountOfEvent.value()).equals(preset));
             return row;
         }).toList();
         // Un montant déjà proposé pour un atelier n'est pas répété.
         List<Map<String, Object>> presets = offer.presetAmounts().stream()
-                .filter(value -> workshopAmounts.stream().noneMatch(workshop -> workshop.value() == value))
+                .filter(value -> eventAmounts.stream().noneMatch(event -> event.value() == value))
                 .map(value -> {
                     Map<String, Object> row = new HashMap<>();
                     row.put("value", value);
@@ -36,12 +36,12 @@ public record GiftCardPurchasePage(
 
         Map<String, Object> model = new HashMap<>();
         model.put("title", "Eosa — Carte cadeau");
-        model.put("description", "Offrez une carte cadeau EOSA : un montant à dépenser dans la boutique ou aux ateliers, reçu par e-mail.");
+        model.put("description", "Offrez une carte cadeau EOSA : un montant à dépenser dans la boutique ou aux évènements, reçu par e-mail.");
         model.put("ogImageUrl", baseUrl + "/hero.webp");
         model.put("canonicalUrl", baseUrl + "/gift-cards");
         model.put("presets", presets);
-        model.put("hasWorkshopPresets", !workshopPresets.isEmpty());
-        model.put("workshopPresets", workshopPresets);
+        model.put("hasEventPresets", !eventPresets.isEmpty());
+        model.put("eventPresets", eventPresets);
         model.put("minimum", offer.minimumAmount().intValue());
         model.put("maximum", offer.maximumAmount().intValue());
         model.put("validityLabel", offer.validityLabel());

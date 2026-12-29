@@ -1,0 +1,93 @@
+<h2 class="text-sm font-medium mb-4">Nouvel évènement</h2>
+{{#hasCollaborators}}
+<form hx-post="/events" hx-target="#create-error" hx-swap="innerHTML" class="flex flex-col gap-4">
+    <div class="flex flex-col gap-1.5">
+        <label for="collaboratorId" class="text-xs text-secondary">Collaborateur</label>
+        <select id="collaboratorId" name="collaboratorId" required
+                onchange="const o=this.selectedOptions[0]; this.form.capacity.value=o.dataset.capacity; this.form.durationMinutes.value=o.dataset.duration; this.form.bookingAmount.value=o.dataset.amount;"
+                class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
+            {{#collaborators}}
+            <option value="{{id}}" data-capacity="{{defaultCapacity}}" data-duration="{{defaultDurationMinutes}}" data-amount="{{defaultBookingAmount}}">{{name}} — {{city}}</option>
+            {{/collaborators}}
+        </select>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+            <label for="date" class="text-xs text-secondary">Date</label>
+            <input id="date" name="date" type="date" required
+                   class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        </div>
+        <div class="flex flex-col gap-1.5">
+            <label for="time" class="text-xs text-secondary">Heure de début</label>
+            <input id="time" name="time" type="time" required step="300"
+                   class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        </div>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+            <label for="durationMinutes" class="text-xs text-secondary">Durée (min)</label>
+            <input id="durationMinutes" name="durationMinutes" type="number" min="15" max="480" step="15" required value="{{firstCollaboratorDuration}}"
+                   class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        </div>
+        <div class="flex flex-col gap-1.5">
+            <label for="capacity" class="text-xs text-secondary">Places</label>
+            <input id="capacity" name="capacity" type="number" min="1" max="50" step="1" required value="{{firstCollaboratorCapacity}}"
+                   class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        </div>
+    </div>
+    <div class="flex flex-col gap-1.5">
+        <label for="bookingAmount" class="text-xs text-secondary">Acompte bijoux par place (€)</label>
+        <input id="bookingAmount" name="bookingAmount" type="text" inputmode="decimal" placeholder="Non fixé" value="{{firstCollaboratorBookingAmount}}"
+               class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        <span class="text-xs text-muted">Montant par défaut du collaborateur, déduit du bijou. Sans montant, la réservation est gratuite.</span>
+    </div>
+    <fieldset class="flex flex-col gap-3 border-t border-bg-border pt-3">
+        <legend class="text-xs text-secondary pr-2">Activité du collaborateur <span class="text-muted">(facultative)</span></legend>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+                <label for="activityName" class="text-xs text-secondary">Nom de l'activité</label>
+                <input id="activityName" name="activityName" type="text" maxlength="60" placeholder="Yoga" value="" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label for="activityAmount" class="text-xs text-secondary">Réservation par place (€)</label>
+                <input id="activityAmount" name="activityAmount" type="text" inputmode="decimal" value="" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+            </div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+            <label for="activityDescription" class="text-xs text-secondary">Description</label>
+            <textarea id="activityDescription" name="activityDescription" rows="2" maxlength="500" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full"></textarea>
+        </div>
+        <span class="text-xs text-muted">Sans nom, c'est une création de bijoux seule.</span>
+    </fieldset>
+    <div class="flex flex-col gap-1.5">
+        <label for="cancellationHours" class="text-xs text-secondary">Annulation remboursée jusqu'à (heures avant)</label>
+        <input id="cancellationHours" name="cancellationHours" type="number" min="0" max="720" required value="72" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+    </div>
+    <div class="flex flex-col gap-1.5">
+        <label for="externalBookingUrl" class="text-xs text-secondary">Inscriptions sur le site du collaborateur <span class="text-muted">(facultatif)</span></label>
+        <input id="externalBookingUrl" name="externalBookingUrl" type="url" maxlength="500" placeholder="https://"
+               class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
+        <span class="text-xs text-muted">Si renseigné, le site renvoie vers ce lien : pas de réservation, de compte à rebours ni de liste d'attente ici.</span>
+    </div>
+    <p class="text-xs text-muted">Durée et places sont pré-remplies avec les valeurs par défaut du collaborateur. Sans lien du collaborateur, les réservations ouvriront {{bookingOpeningDays}} jours avant le début.</p>
+    <span id="create-error"></span>
+    <div class="flex justify-end gap-2">
+        <button type="button" onclick="document.getElementById('modal').classList.add('hidden')"
+                class="px-4 py-2 rounded-lg text-sm text-secondary hover:text-primary transition-colors">
+            Annuler
+        </button>
+        <button type="submit"
+                class="bg-primary text-accent px-5 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
+            Créer
+        </button>
+    </div>
+</form>
+{{/hasCollaborators}}
+{{^hasCollaborators}}
+<p class="text-sm text-secondary mb-4">Il faut d'abord créer un collaborateur pour pouvoir y planifier un évènement.</p>
+<div class="flex justify-end">
+    <a href="/collaborators" class="bg-primary text-accent px-5 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
+        Gérer les collaborateurs
+    </a>
+</div>
+{{/hasCollaborators}}

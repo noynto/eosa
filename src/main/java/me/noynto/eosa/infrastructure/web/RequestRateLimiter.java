@@ -49,14 +49,24 @@ public class RequestRateLimiter {
     }
 
     /**
-     * Adresse du client : la première de l'en-tête X-Forwarded-For posé par l'ingress, sinon celle de la connexion.
+     * Adresse du client : la dernière de l'en-tête X-Forwarded-For, sinon celle de la connexion. L'ingress ajoute à la
+     * fin de la liste l'adresse qu'il voit ; les valeurs qui précèdent viennent du client et peuvent être inventées (la
+     * première permettrait de contourner toutes les limites en la changeant à chaque requête). Suppose un seul proxy
+     * de confiance devant l'application.
      */
     public static String clientOf(Context ctx) {
-        String forwardedFor = ctx.header("X-Forwarded-For");
+        return clientOf(ctx.header("X-Forwarded-For"), ctx.ip());
+    }
+
+    static String clientOf(String forwardedFor, String connectionAddress) {
         if (forwardedFor != null && !forwardedFor.isBlank()) {
-            return forwardedFor.split(",")[0].strip();
+            String[] addresses = forwardedFor.split(",", -1);
+            String last = addresses[addresses.length - 1].strip();
+            if (!last.isEmpty()) {
+                return last;
+            }
         }
-        return ctx.ip();
+        return connectionAddress;
     }
 
 }

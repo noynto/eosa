@@ -19,8 +19,8 @@ me.noynto.eosa
 ├── jewel/ charm/ metal/    domaine : classes métier + interfaces XProvider
 │   cart/ checkout/ image/
 │   identity/ hash/
-│   workshop/ mail/
-├── shared/                 identifiants (records : JewelId, WorkshopSessionId…)
+│   event/ mail/
+├── shared/                 identifiants (records : JewelId, EventId…)
 ├── service/                services statiques : règles qui croisent deux domaines ou plus
 ├── application/            cas d'usage, un par commande
 ├── task/                   tâches one-shot lancées par Bootstrap puis arrêt (CronJobs)
@@ -45,14 +45,14 @@ handler (infrastructure/web)  ──▶  cas d'usage  ──▶  services statiq
 
 ## Domaine
 
-- Les objets métier sont des classes avec getters et setters (`Jewel`, `WorkshopSession`, `WorkshopBooking`…) ; les identifiants et les petites valeurs sont des records (`shared/`).
-- Une règle propre à l'objet peut y vivre comme méthode (`WorkshopSession.getBookingOpensAt()`, `WorkshopBooking.occupiesAPlace(now)`), de même que ses constantes métier (`WorkshopBooking.CONFIRMATION_DELAY`).
+- Les objets métier sont des classes avec getters et setters (`Jewel`, `Event`, `EventBooking`…) ; les identifiants et les petites valeurs sont des records (`shared/`).
+- Une règle propre à l'objet peut y vivre comme méthode (`Event.getBookingOpensAt()`, `EventBooking.occupiesAPlace(now)`), de même que ses constantes métier (`EventBooking.CONFIRMATION_DELAY`).
 - Chaque agrégat a une interface `XProvider` limitée à de la lecture et de l'écriture : `readIds(filtres…)`, `read(id)`, `write(objet)` et, si besoin, `delete(id)`. Les filtres de `readIds` sont des paramètres, `null` voulant dire « pas de filtre » (comme `JewelProvider.readIds(states, categories)`).
 - Aucune règle métier dans les providers : pas de `reserve`, `countX` ou `expireX`. La capacité, les délais ou l'envoi d'e-mails se décident dans les cas d'usage.
 
 ## Cas d'usage (`application/`)
 
-- Un cas d'usage = un record nommé par l'action (`CreateWorkshopVenue`, `RequestWorkshopBooking`), avec une méthode `handle(Command)` et un record `Command` imbriqué.
+- Un cas d'usage = un record nommé par l'action (`CreateCollaborator`, `RequestEventBooking`), avec une méthode `handle(Command)` et un record `Command` imbriqué.
 - Il reçoit ses dépendances par son constructeur : providers, `Clock` (jamais `Instant.now()` direct, pour les tests), adresse publique du site si besoin.
 - Il vérifie la commande puis applique les règles. Un refus lève une `RuntimeException` avec un message en français, prêt à être montré à l'utilisateur.
 - **Il est le seul à parler aux providers** : il lit, applique les règles, écrit. Ce qui est lu est passé aux services et aux méthodes des objets métier ; ce qui est écrit l'est par lui.
@@ -64,11 +64,11 @@ handler (infrastructure/web)  ──▶  cas d'usage  ──▶  services statiq
 `handle` rend le record `Result` imbriqué dans le cas d'usage, jamais une entité du domaine seule, un `Optional` ni un type partagé :
 
 ```java
-public record ReadSitemap(JewelProvider jewelProvider, WorkshopSessionProvider workshopSessionProvider, Clock clock) {
+public record ReadSitemap(JewelProvider jewelProvider, EventProvider eventProvider, Clock clock) {
 
     public Result handle() { … }
 
-    public record Result(List<JewelId> jewelIds, List<WorkshopSessionId> workshopSessionIds) {
+    public record Result(List<JewelId> jewelIds, List<EventId> eventIds) {
     }
 }
 ```
@@ -77,8 +77,8 @@ public record ReadSitemap(JewelProvider jewelProvider, WorkshopSessionProvider w
 - Un statut qui décide de la réponse est une énumération dans le `Result` : `Result(Outcome outcome)` avec `CONFIRMED`, `ALREADY_CONFIRMED`, `EXPIRED`… Un refus de règle métier reste une `RuntimeException`, pas un statut.
 - Une action qui n'a rien à rendre (un envoi, une suppression) ne retourne rien : pas de `Result` vide.
 - Jamais d'`Optional` en retour. Une ressource introuvable est une `RuntimeException` (le handler répond 404, comme `GetJewelHandler`) ; un cas normal sans valeur (un visiteur sans session) est un champ du `Result` à `null`, dit dans sa documentation.
-- Quand un cas d'usage rendait une entité ou un compteur, ce qu'il rendait devient le champ du `Result`, nommé comme lui (`Result(WorkshopBooking booking)`, `Result(int expired)`) ; le comportement ne change pas.
-- Une tâche planifiée ([tâches planifiées](scheduled-tasks.md)) lit le `Result` du cas d'usage pour écrire son compte rendu dans les journaux et décider de son code de sortie (`RetryWorkshopEmailsTask`).
+- Quand un cas d'usage rendait une entité ou un compteur, ce qu'il rendait devient le champ du `Result`, nommé comme lui (`Result(EventBooking booking)`, `Result(int expired)`) ; le comportement ne change pas.
+- Une tâche planifiée ([tâches planifiées](scheduled-tasks.md)) lit le `Result` du cas d'usage pour écrire son compte rendu dans les journaux et décider de son code de sortie (`RetryEventEmailsTask`).
 
 ## Services statiques (`service/`)
 
@@ -88,7 +88,7 @@ Un service est le calcul d'une règle qui concerne deux domaines ou plus, quand 
 - Les méthodes **reçoivent des objets du domaine déjà lus** et rendent une valeur ou un record. Elles n'injectent **aucun provider**, n'appellent aucun cas d'usage, ne lisent ni l'horloge (l'instant est un paramètre `Instant now`), ni l'environnement, ni la base, et ne gardent aucun état.
 - Seul un cas d'usage les appelle : il lit avec ses providers, passe les objets au service, puis écrit.
 - Se testent sans doublure (pas de Mockito) : des objets en entrée, un résultat en sortie.
-- Une règle qui ne concerne qu'**un seul domaine** n'est pas un service : c'est une méthode de l'objet métier (`WorkshopSession.getBookingOpensAt()`), et ses constantes y vivent aussi.
+- Une règle qui ne concerne qu'**un seul domaine** n'est pas un service : c'est une méthode de l'objet métier (`Event.getBookingOpensAt()`), et ses constantes y vivent aussi.
 
 Un service qui aurait besoin de lire ou d'écrire quelque chose n'est plus un service : c'est du code de cas d'usage.
 
@@ -105,7 +105,7 @@ Quand une page affiche plusieurs informations qui viennent de cas d'usage diffé
 
 - L'essentiel : tout ce qu'il faut pour lire la page sans JavaScript et pour les moteurs de recherche, c'est-à-dire le contenu principal, le titre, la description et les données structurées (`jsonLd`, voir [SEO](seo.md)). Ce qui n'est pas dans la première réponse n'est pas vu par un moteur de recherche ni par une personne sans JavaScript.
 - Le complément : une information secondaire ou qui change (places restantes, autres bijoux, options de personnalisation). Un emplacement `hx-get="…" hx-trigger="load"` avec un squelette `animate-pulse` à la forme du contenu, qui se remplace par le fragment rendu par un template de `partials/`.
-- C'est déjà le motif des cartes : `GET /jewels/{id}/card` et `GET /workshops/sessions/{id}/card` (qui se recharge d'elle-même toutes les 30 s).
+- C'est déjà le motif des cartes : `GET /jewels/{id}/card` et `GET /events/{id}/card` (qui se recharge d'elle-même toutes les 30 s).
 - Une erreur sur un complément ne casse pas la page : le fragment est vide ou porte un court message, jamais un statut qui remplace la page.
 - Un formulaire n'a pas besoin de réafficher la page pour répondre : l'erreur s'affiche sous lui et la confirmation le remplace, par un seul cas d'usage ([web](web.md#htmx)).
 
@@ -113,13 +113,13 @@ Quand une page affiche plusieurs informations qui viennent de cas d'usage diffé
 
 Le relevé du 4 novembre 2026 a été corrigé au fil de plusieurs pull requests (une par sujet). Il n'y a plus d'écart ; ce qui suit garde la trace de ce qui a été fait, pour vérifier qu'un nouveau code ne le défait pas.
 
-**Cas d'usage qui en injectent un autre** : aucun. Les annulations (`CancelWorkshopBookingByAdmin`, `CancelWorkshopBookingByParticipant`, `CancelWorkshopSession`), `ConfirmWorkshopBooking`, `ExpirePendingWorkshopBookings`, `UpdateWorkshopSession` et `RetryWorkshopEmails` lisent, envoient et écrivent eux-mêmes ; le contenu des e-mails vient de `WorkshopMails` et le compte des places de `WorkshopPlaces` (`service/`). `ReadHome` lit avec `JewelProvider` et `CollectionProvider` (statistiques de plusieurs catégories dans une seule `Query`, et le hero de l'accueil) ; `ReadWorkshopSession` lit la session, son lieu, ses réservations et sa liste d'attente avec ses propres providers.
+**Cas d'usage qui en injectent un autre** : aucun. Les annulations (`CancelEventBookingByAdmin`, `CancelEventBookingByParticipant`, `CancelEvent`), `ConfirmEventBookingPayment`, `ExpirePendingEventBookings`, `UpdateEvent` et `RetryEventEmails` lisent, envoient et écrivent eux-mêmes ; le contenu des e-mails vient de `EventMails` et le compte des places de `EventPlaces` (`service/`). `ReadHome` lit avec `JewelProvider` et `CollectionProvider` (statistiques de plusieurs catégories dans une seule `Query`, et le hero de l'accueil) ; `ReadEvent` lit la session, son lieu, ses réservations et sa liste d'attente avec ses propres providers.
 
-**Handlers qui injectent plusieurs cas d'usage** : aucun. Ce qui a été corrigé : l'accueil (`GetIndexHandler` appelle `ReadHome` une fois, qui rend aussi le hero : premier élément de la page, il ne se charge pas après coup par htmx ; les derniers bijoux se chargent par `GET /jewels/latest` et les prochains ateliers par `GET /workshops/upcoming`), la fiche bijou (`GetJewelHandler` n'appelle que `ReadJewel` ; les autres bijoux, les couleurs de métal et les breloques se chargent par `GET /jewels/{id}/related`, `/customization/metal-colors` et `/customization/charms`, chacun avec son handler et son cas d'usage), l'administration des sessions, le formulaire de réservation publique et le panier. Dans l'administration, la page d'une session n'appelle que `ReadWorkshopSession` ; les inscrites (`GET /workshops/{id}/bookings`, avec `ReadWorkshopBookings` qui rend aussi la session), la liste d'attente (`GET /workshops/{id}/waitlist`) et les lieux proposés (`GET /workshop-venues/options`) se chargent à part. La liste des sessions n'appelle que `ReadWorkshopSessions` ; le formulaire « Nouvelle session » se charge à chaque ouverture de la fenêtre (`GET /workshops/new`). Les formulaires de réservation et de liste d'attente d'une session s'envoient en htmx : `PostWorkshopBookingHandler` et `PostWorkshopWaitlistHandler` n'appellent que `RequestWorkshopBooking` et `JoinWorkshopWaitlist`, sans réafficher la page. Le filtre `EnsureCartHandler` pose le panier dans l'attribut `cartId` de la requête, que `GetCartHandler` (`ReadCart`) et `PostCartItemHandler` (`AddJewelToCart`) lisent : ils ne créent plus un deuxième panier, qui restait vide en base à la première visite.
+**Handlers qui injectent plusieurs cas d'usage** : aucun. Ce qui a été corrigé : l'accueil (`GetIndexHandler` appelle `ReadHome` une fois, qui rend aussi le hero : premier élément de la page, il ne se charge pas après coup par htmx ; les derniers bijoux se chargent par `GET /jewels/latest` et les prochains ateliers par `GET /events/upcoming`), la fiche bijou (`GetJewelHandler` n'appelle que `ReadJewel` ; les autres bijoux, les couleurs de métal et les breloques se chargent par `GET /jewels/{id}/related`, `/customization/metal-colors` et `/customization/charms`, chacun avec son handler et son cas d'usage), l'administration des sessions, le formulaire de réservation publique et le panier. Dans l'administration, la page d'une session n'appelle que `ReadEvent` ; les inscrites (`GET /events/{id}/bookings`, avec `ReadEventBookings` qui rend aussi la session), la liste d'attente (`GET /events/{id}/waitlist`) et les lieux proposés (`GET /collaborators/options`) se chargent à part. La liste des sessions n'appelle que `ReadEvents` ; le formulaire « Nouvelle session » se charge à chaque ouverture de la fenêtre (`GET /events/new`). Les formulaires de réservation et de liste d'attente d'une session s'envoient en htmx : `PostEventBookingHandler` et `PostEventWaitlistHandler` n'appellent que `RequestEventBooking` et `JoinEventWaitlist`, sans réafficher la page. Le filtre `EnsureCartHandler` pose le panier dans l'attribut `cartId` de la requête, que `GetCartHandler` (`ReadCart`) et `PostCartItemHandler` (`AddJewelToCart`) lisent : ils ne créent plus un deuxième panier, qui restait vide en base à la première visite.
 
 **Result :** 60 cas d'usage sur 62 rendent un `Result`. `DeleteCharm` et `SendTestEmail` n'ont rien à rendre et restent `void`. `DownloadImage` lève une exception pour une image absente (404 côté handler) ; `EnsureIdentityHasValidSession` rend `Result(Identity identity)` avec `identity` à `null` pour un visiteur sans session valide, et `EnsureIdentityHandler` le lit pour rediriger vers la connexion.
 
-**Règles du domaine :** les bornes et les contrôles de capacité et de durée d'une session sont dans `WorkshopSession` (`MAX_CAPACITY`, `checkCapacity`, `checkDuration`), que les cas d'usage des sessions et des valeurs par défaut d'un lieu appellent.
+**Règles du domaine :** les bornes et les contrôles de capacité et de durée d'une session sont dans `Event` (`MAX_CAPACITY`, `checkCapacity`, `checkDuration`), que les cas d'usage des sessions et des valeurs par défaut d'un lieu appellent.
 
 **Pour un nouveau code :** un cas d'usage neuf a son `Result` imbriqué dès le départ, n'injecte que des providers, une `Clock` et de la configuration ; un handler neuf n'appelle qu'un cas d'usage, et le reste de la page se charge par htmx.
 
@@ -127,17 +127,17 @@ Le relevé du 4 novembre 2026 a été corrigé au fil de plusieurs pull requests
 
 | Rôle | Convention de nom | Exemples |
 |---|---|---|
-| Persistance PostgreSQL | `JdbcPersistedX` | `JdbcPersistedWorkshopBookings`, `JdbcPersistedCharms` |
+| Persistance PostgreSQL | `JdbcPersistedX` | `JdbcPersistedEventBookings`, `JdbcPersistedCharms` |
 | Appel d'une API externe | `<Service>FetchedX` | `StripeFetchedCheckouts` |
 | Envoi d'e-mails | `SmtpSentMails` | — |
 | Sécurité | `SecuredX` | `SecuredCrypts` |
-| Handler web | `Get…Handler`, `Post…Handler`, `<Action>Handler` | `GetWorkshopSessionHandler`, `CancelWorkshopBookingByAdminHandler` |
+| Handler web | `Get…Handler`, `Post…Handler`, `<Action>Handler` | `GetEventHandler`, `CancelEventBookingByAdminHandler` |
 
 ## Persistance
 
 - JDBC brut, sans ORM : une requête SQL par méthode, écriture par `INSERT … ON CONFLICT (id) DO UPDATE` (upsert), identifiants `UUID` générés à l'écriture.
 - Le schéma évolue par migrations Flyway (`src/main/resources/db/migration/Vn__description.sql`), appliquées automatiquement au démarrage de l'application et de chaque tâche. Une migration déjà déployée ne se modifie jamais : on en ajoute une nouvelle.
-- Les dates sont des `Instant` côté Java et des `timestamptz` en base, stockées en UTC. Les règles calendaires des ateliers (ouverture à J-14, 48 h, rappel la veille) se calculent dans le fuseau `Europe/Paris` (`WorkshopSession.ZONE`), et les dates s'affichent via `WorkshopDates`.
+- Les dates sont des `Instant` côté Java et des `timestamptz` en base, stockées en UTC. Les règles calendaires des ateliers (ouverture à J-14, 48 h, rappel la veille) se calculent dans le fuseau `Europe/Paris` (`Event.ZONE`), et les dates s'affichent via `EventDates`.
 
 ## Tâches planifiées
 

@@ -15,7 +15,7 @@ L'application envoie ses e-mails depuis `contact@eosa.me` par le SMTP d'Infomani
 - Le contenu est une suite de lignes de tableau, chacune `<tr><td style="padding:…">`, sans `margin` (Outlook l'ignore). `border-radius` et `font-weight` (400 ou 500) sont permis : Outlook pour Windows les ignore sans casser la mise en page.
 - Couleurs de fond par l'attribut `bgcolor` (avec `border-radius` dans le `style` pour arrondir), police et taille répétées sur chaque `<td>`, `role="presentation"` sur les tableaux de mise en page.
 - Bouton : un tableau d'une cellule `bgcolor="#775546"` (`border-radius:24px`, `mso-padding-alt:14px 28px`) contenant un lien `display:inline-block;padding:14px 28px`.
-- Chaque modèle reçoit `baseUrl` (adresse publique du site) et `logoUrl` de `MailTemplates` : ne pas les ajouter dans `WorkshopMails` ni dans les autres services d'e-mail. Les adresses `/fonts/…` et `/mail/logo.png` sont celles des fichiers statiques du site.
+- Chaque modèle reçoit `baseUrl` (adresse publique du site) et `logoUrl` de `MailTemplates` : ne pas les ajouter dans `EventMails` ni dans les autres services d'e-mail. Les adresses `/fonts/…` et `/mail/logo.png` sont celles des fichiers statiques du site.
 - Version texte : les valeurs en `{{{triple}}}` (sinon `&` devient `&amp;` dans les adresses web).
 - Le contrôle de compatibilité HTML de Mailpit doit rester à **90 % de prise en charge ou plus**. Les écarts voulus sont `@font-face`, `border-radius`, `overflow` et `<style>` ; 100 % n'est pas atteignable.
 - Les polices de la marque ne s'affichent pas dans Gmail ni dans Outlook sur Windows : les familles de secours (Georgia, Helvetica) font partie du rendu prévu. Le logo est une image, donc identique partout où les images s'affichent.

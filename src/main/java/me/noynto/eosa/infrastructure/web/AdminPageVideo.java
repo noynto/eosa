@@ -5,8 +5,8 @@ import me.noynto.eosa.pagevideo.PageVideoPlacement;
 
 /** Les emplacements de vidéo dans l'administration : leur adresse et leurs textes. */
 enum AdminPageVideo {
-    WORKSHOPS("workshops", PageVideoPlacement.WORKSHOPS, "Vidéo de la page Ateliers",
-            "Montrée en plein écran en tête de la page Ateliers, à la place de la photo, qui sert d'affiche. Filmez à l'horizontale, sujet au centre."),
+    EVENTS("events", PageVideoPlacement.EVENTS, "Vidéo de la page Évènements",
+            "Montrée en plein écran en tête de la page Évènements, à la place de la photo, qui sert d'affiche. Filmez à l'horizontale, sujet au centre."),
     HOME("home", PageVideoPlacement.HOME_MAKING, "Vidéo de fabrication de l'accueil",
             "Montrée dans la section « Fabrication » de l'accueil, qui n'apparaît qu'avec une vidéo. Envoyez-la avec son affiche, l'image montrée avant la lecture. Sujet au centre : l'image est recadrée."),
     STORY("story", PageVideoPlacement.STORY, "Vidéo de la page Notre histoire",

@@ -1,6 +1,6 @@
 # Design system : la boutique
 
-La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
+La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. **Exception** : la page d'un évènement et celle d'une réservation suivent Material 3 Expressive (voir [collaborations](../specs/workshop-collaboration.md)). C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
 
 ## Ce qu'on prend à Material, ce qu'on laisse
 

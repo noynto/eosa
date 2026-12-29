@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RemovePageVideoTest {
 
-    final PageVideoPlacement placement = PageVideoPlacement.WORKSHOPS;
+    final PageVideoPlacement placement = PageVideoPlacement.EVENTS;
 
     @Mock PageVideoProvider pageVideoProvider;
     @Mock VideoProvider videoProvider;

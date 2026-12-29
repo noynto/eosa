@@ -1,0 +1,18 @@
+{{#eventCancelled}}Évènement annulé
+
+{{#waitlisted}}Bonjour {{{firstName}}}, nous sommes désolées : l'évènement pour lequel vous étiez en liste d'attente est annulé.{{/waitlisted}}{{^waitlisted}}Bonjour {{{firstName}}}, nous sommes désolées : l'évènement auquel vous étiez inscrite est annulé.{{/waitlisted}}{{/eventCancelled}}{{^eventCancelled}}Réservation annulée
+
+Bonjour {{{firstName}}}, votre réservation est bien annulée.{{/eventCancelled}}
+
+{{{collaboratorName}}}
+{{{date}}} · {{{timeRange}}}
+{{#hasRefund}}
+
+Ce qui vous est rendu :
+{{#hasCardRefund}}- {{{cardRefund}}} remboursés sur votre carte bancaire (comptez 5 à 10 jours ouvrés selon votre banque).
+{{/hasCardRefund}}{{#hasGiftRefund}}- {{{giftRefund}}} recrédités sur votre carte cadeau EOSA, utilisables tout de suite.
+{{/hasGiftRefund}}{{/hasRefund}}
+
+Retrouvez les prochaines dates sur la page des évènements, on espère vous y voir bientôt :
+{{{eventsUrl}}}
+{{> partials/footer.txt.mustache}}

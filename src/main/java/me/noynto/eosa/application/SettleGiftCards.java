@@ -118,6 +118,11 @@ public record SettleGiftCards(
             if (reservation.getCreatedAt().isAfter(now.minus(RESERVATION_HOLD))) {
                 continue;
             }
+            // Une réservation d'atelier couverte par la carte n'a pas de session Stripe : elle devient une utilisation
+            // dans la même demande, il n'y a rien à interroger.
+            if (reservation.getCheckoutSessionId().startsWith("event-booking:")) {
+                continue;
+            }
             var sessionId = new CheckoutSessionId();
             sessionId.setStripe(reservation.getCheckoutSessionId());
             Checkout checkout = checkoutProvider.readIds(sessionId, null, null)

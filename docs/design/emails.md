@@ -44,6 +44,10 @@ Contrastes : voir [fondations](foundations.md#contrastes-mesurés) ; le bouton (
 
 Le gabarit `test.html.mustache` montre chacun de ces éléments : c'est le modèle à recopier.
 
+## E-mails des évènements et des ateliers
+
+Les e-mails `workshop-*` suivent le style Material 3 Expressive de la page d'un évènement, avec leurs propres partials (`event-header`, `event-footer`, `event-date`, `event-activities`) : carte `#FFF8F7` sur fond `#F6E4E2`, rayon 32 px, couleur principale `#904A46`, police Google Sans Flex (repli Helvetica ; `/fonts/*` est servi avec `Access-Control-Allow-Origin: *` pour que les messageries puissent la charger), logo sur fond transparent (`logo-transparent.png`), formes en PNG (`activity-1.png`, `activity-2.png`). Le reste de cette page décrit les autres e-mails.
+
 ## Accessibilité
 
 - Contrastes AA ; texte de 15 px au moins pour le corps, 12 px au plus petit.

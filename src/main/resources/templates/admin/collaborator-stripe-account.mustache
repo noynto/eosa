@@ -1,0 +1,31 @@
+{{#empty}}<p class="text-xs text-muted">Aucun compte : la part de l'activité ne peut pas être versée depuis le site.</p>{{/empty}}
+{{#unknown}}<p class="text-xs text-error">Stripe ne reconnaît pas ce compte : vérifiez l'identifiant et qu'il est bien relié à EOSA.</p>{{/unknown}}
+{{#ready}}<p class="text-xs text-success">Compte prêt à recevoir les versements.</p>{{/ready}}
+{{#noPayouts}}<p class="text-xs text-secondary">Le compte peut recevoir un versement, mais Stripe ne le vire pas encore sur sa banque : le collaborateur doit compléter son dossier.</p>{{/noPayouts}}
+{{#noTransfers}}<p class="text-xs text-error">Ce compte ne peut pas encore recevoir de versement : le collaborateur doit compléter son dossier chez Stripe.</p>{{/noTransfers}}
+
+{{#invitable}}
+<div class="flex flex-wrap items-center gap-3 mt-3">
+    <button hx-post="/collaborators/{{collaboratorId}}/stripe-account/invite" hx-target="#toast-invite" hx-swap="innerHTML" hx-disabled-elt="this"
+            class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm text-secondary hover:border-secondary transition-colors">
+        Créer le lien d'inscription
+    </button>
+    <span id="toast-invite" class="text-xs" role="status"></span>
+</div>
+{{/invitable}}
+{{#signupUrl}}
+<div class="flex flex-col gap-1.5 mt-3">
+    <label for="signupUrl" class="text-xs text-secondary">Lien d'inscription à transmettre au collaborateur</label>
+    <input id="signupUrl" type="text" readonly value="{{signupUrl}}" onfocus="this.select()"
+           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary w-full">
+    <p class="text-xs text-muted">Valable jusqu'au {{signupExpiry}}.</p>
+    <div class="flex flex-wrap items-center gap-3">
+        <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('signupUrl').value).then(() => this.textContent = 'Copié')"
+                class="text-xs underline underline-offset-4 min-h-11 md:min-h-9">Copier le lien</button>
+        {{#contactEmail}}<a href="{{mailto}}" class="text-xs underline underline-offset-4 min-h-11 md:min-h-9 inline-flex items-center">Écrire à {{contactEmail}}</a>{{/contactEmail}}
+        <button type="button" hx-post="/collaborators/{{collaboratorId}}/stripe-account/invite?renew=true" hx-target="#toast-invite" hx-swap="innerHTML" hx-disabled-elt="this"
+                hx-confirm="Renouveler le lien ? L'ancien ne fonctionnera plus." class="text-xs underline underline-offset-4 min-h-11 md:min-h-9">Renouveler le lien</button>
+        <span id="toast-invite" class="text-xs" role="status"></span>
+    </div>
+</div>
+{{/signupUrl}}

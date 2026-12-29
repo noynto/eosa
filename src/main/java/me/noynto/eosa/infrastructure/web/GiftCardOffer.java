@@ -15,18 +15,18 @@ public record GiftCardOffer(
 ) {
 
     /** Un montant proposé qui correspond au tarif d'un atelier. */
-    public record WorkshopAmount(String label, int value) {
+    public record EventAmount(String label, int value) {
     }
 
     /** Les tarifs des ateliers, ceux de la page « Ateliers » : à changer avec elle. */
-    private static final List<WorkshopAmount> WORKSHOP_AMOUNTS = List.of(
-            new WorkshopAmount("Bracelet en atelier", 23),
-            new WorkshopAmount("Collier en atelier", 33)
+    private static final List<EventAmount> EVENT_AMOUNTS = List.of(
+            new EventAmount("Bracelet créé en évènement", 23),
+            new EventAmount("Collier créé en évènement", 33)
     );
 
     /** Les montants d'atelier que les bornes d'achat acceptent. */
-    public List<WorkshopAmount> workshopAmounts() {
-        return WORKSHOP_AMOUNTS.stream()
+    public List<EventAmount> eventAmounts() {
+        return EVENT_AMOUNTS.stream()
                 .filter(amount -> BigDecimal.valueOf(amount.value()).compareTo(minimumAmount) >= 0
                         && BigDecimal.valueOf(amount.value()).compareTo(maximumAmount) <= 0)
                 .toList();

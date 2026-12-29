@@ -34,7 +34,7 @@ class UploadPageVideoTest {
 
     @Test
     void handle_savesTheNewVideoBeforeDeletingThePreviousOne() {
-        var placement = PageVideoPlacement.WORKSHOPS;
+        var placement = PageVideoPlacement.EVENTS;
         when(pageVideoProvider.read(placement)).thenReturn(Optional.of(new PageVideo(placement, new VideoId("old"), null)));
         var video = video("avc1");
         when(videoProvider.write(video)).thenAnswer(invocation -> {
@@ -107,7 +107,7 @@ class UploadPageVideoTest {
 
     private void handle(Video video) {
         new UploadPageVideo(pageVideoProvider, videoProvider, imageProvider)
-                .handle(new UploadPageVideo.Command(PageVideoPlacement.WORKSHOPS, video, null));
+                .handle(new UploadPageVideo.Command(PageVideoPlacement.EVENTS, video, null));
     }
 
     private static Video video(String codec) {

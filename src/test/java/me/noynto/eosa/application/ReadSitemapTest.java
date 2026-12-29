@@ -3,10 +3,10 @@ package me.noynto.eosa.application;
 import me.noynto.eosa.jewel.JewelProvider;
 import me.noynto.eosa.jewel.JewelState;
 import me.noynto.eosa.shared.JewelId;
-import me.noynto.eosa.shared.WorkshopSessionId;
-import me.noynto.eosa.workshop.WorkshopSession;
-import me.noynto.eosa.workshop.WorkshopSessionProvider;
-import me.noynto.eosa.workshop.WorkshopSessionState;
+import me.noynto.eosa.shared.EventId;
+import me.noynto.eosa.event.Event;
+import me.noynto.eosa.event.EventProvider;
+import me.noynto.eosa.event.EventState;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 class ReadSitemapTest {
 
     @Mock JewelProvider jewelProvider;
-    @Mock WorkshopSessionProvider workshopSessionProvider;
+    @Mock EventProvider eventProvider;
 
     private final Instant now = Instant.parse("2026-11-03T10:00:00Z");
 
@@ -36,23 +36,23 @@ class ReadSitemapTest {
     void handle_listsPublishedJewelsAndSessionsNotEndedYet() {
         when(jewelProvider.readIds(Set.of(JewelState.PUBLISHED), Set.of()))
                 .thenReturn(Stream.of(new JewelId("j1"), new JewelId("j2")));
-        var ended = session("ended", now.minus(Duration.ofHours(3)), WorkshopSessionState.SCHEDULED);
-        var inProgress = session("in-progress", now.minus(Duration.ofMinutes(30)), WorkshopSessionState.SCHEDULED);
-        var cancelled = session("cancelled", now.plus(Duration.ofDays(2)), WorkshopSessionState.CANCELLED);
-        when(workshopSessionProvider.readIds()).thenReturn(Stream.of(ended.getId(), inProgress.getId(), cancelled.getId()));
+        var ended = session("ended", now.minus(Duration.ofHours(3)), EventState.SCHEDULED);
+        var inProgress = session("in-progress", now.minus(Duration.ofMinutes(30)), EventState.SCHEDULED);
+        var cancelled = session("cancelled", now.plus(Duration.ofDays(2)), EventState.CANCELLED);
+        when(eventProvider.readIds()).thenReturn(Stream.of(ended.getId(), inProgress.getId(), cancelled.getId()));
         for (var session : List.of(ended, inProgress, cancelled)) {
-            when(workshopSessionProvider.read(session.getId())).thenReturn(Optional.of(session));
+            when(eventProvider.read(session.getId())).thenReturn(Optional.of(session));
         }
 
-        var result = new ReadSitemap(jewelProvider, workshopSessionProvider, Clock.fixed(now, ZoneOffset.UTC)).handle();
+        var result = new ReadSitemap(jewelProvider, eventProvider, Clock.fixed(now, ZoneOffset.UTC)).handle();
 
         assertEquals(List.of(new JewelId("j1"), new JewelId("j2")), result.jewelIds());
-        assertEquals(List.of(inProgress.getId(), cancelled.getId()), result.workshopSessionIds());
+        assertEquals(List.of(inProgress.getId(), cancelled.getId()), result.eventIds());
     }
 
-    private static WorkshopSession session(String id, Instant startsAt, WorkshopSessionState state) {
-        var session = new WorkshopSession();
-        session.setId(new WorkshopSessionId(id));
+    private static Event session(String id, Instant startsAt, EventState state) {
+        var session = new Event();
+        session.setId(new EventId(id));
         session.setStartsAt(startsAt);
         session.setDurationMinutes(120);
         session.setState(state);

@@ -142,8 +142,65 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
         return params;
     }
 
+    /**
+     * Session de paiement d'une réservation d'atelier : une ligne (le montant par place, autant de fois que de places),
+     * la réservation en métadonnée {@code workshop_booking_id}, et surtout pas de {@code client_reference_id} (le
+     * rattrapage des commandes ne prend que les sessions d'un panier).
+     */
+    public CheckoutSession postEventBooking(List<LineItem> lineItems, String eventBookingId, String customerEmail,
+                                               long expiresAt, String successUrl, String cancelUrl,
+                                               GiftCardDiscount giftCardDiscount)
+            throws IOException, InterruptedException {
+        List<String> params = buildEventBookingParams(lineItems, eventBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
+        if (giftCardDiscount != null) {
+            // Une carte cadeau paie une part : un coupon à son montant, comme pour le panier.
+            String couponId = createCoupon(giftCardDiscount.amount(), "Carte cadeau");
+            params.add("discounts[0][coupon]=" + StripeHttpClient.encode(couponId));
+            params.add("metadata[used_gift_card_id]=" + StripeHttpClient.encode(giftCardDiscount.giftCardId()));
+            params.add("metadata[used_gift_card_amount]=" + StripeHttpClient.toStripeAmount(giftCardDiscount.amount()));
+        }
+        return http.post("/v1/checkout/sessions", String.join("&", params), CheckoutSession.class);
+    }
+
+    List<String> buildEventBookingParams(List<LineItem> lineItems, String eventBookingId, String customerEmail,
+                                            long expiresAt, String successUrl, String cancelUrl) {
+        List<String> params = new ArrayList<>();
+        params.add("mode=payment");
+        params.add("success_url=" + StripeHttpClient.encode(successUrl));
+        params.add("cancel_url=" + StripeHttpClient.encode(cancelUrl));
+        for (int i = 0; i < lineItems.size(); i++) {
+            LineItem lineItem = lineItems.get(i);
+            String prefix = "line_items[" + i + "]";
+            params.add(prefix + "[price_data][currency]=eur");
+            params.add(prefix + "[price_data][unit_amount]=" + StripeHttpClient.toStripeAmount(lineItem.amount()));
+            params.add(prefix + "[price_data][product_data][name]=" + StripeHttpClient.encode(lineItem.name()));
+            params.add(prefix + "[quantity]=" + lineItem.quantity());
+        }
+        if (customerEmail != null) {
+            params.add("customer_email=" + StripeHttpClient.encode(customerEmail));
+        }
+        params.add("expires_at=" + expiresAt);
+        params.add("metadata[workshop_booking_id]=" + StripeHttpClient.encode(eventBookingId));
+        return params;
+    }
+
+    /** Rembourse {@code amountCents} du paiement de la session ; la clé d'idempotence évite un double remboursement. */
+    public RefundResponse refund(String paymentIntentId, long amountCents, String idempotencyKey)
+            throws IOException, InterruptedException {
+        RefundResponse refund = http.postIdempotent("/v1/refunds",
+                "payment_intent=" + StripeHttpClient.encode(paymentIntentId) + "&amount=" + amountCents,
+                idempotencyKey, RefundResponse.class);
+        if (refund == null || refund.id() == null) {
+            throw new IOException("Stripe n'a pas créé le remboursement.");
+        }
+        return refund;
+    }
+
+    public record RefundResponse(String id, String status) {
+    }
+
     public CheckoutSession retrieveSession(String sessionId) throws IOException, InterruptedException {
-        return http.get("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
+        return http.getOrThrow("/v1/checkout/sessions/" + sessionId, CheckoutSession.class);
     }
 
     /**
@@ -153,7 +210,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
     public SessionList listSessions(long createdSince, String startingAfter) throws IOException, InterruptedException {
         String path = "/v1/checkout/sessions?limit=100&created[gte]=" + createdSince
                 + (startingAfter != null ? "&starting_after=" + StripeHttpClient.encode(startingAfter) : "");
-        SessionList list = http.get(path, SessionList.class);
+        SessionList list = http.getOrThrow(path, SessionList.class);
         if (list == null || list.data() == null) {
             throw new IOException("Réponse inattendue de Stripe pour la liste des sessions.");
         }
@@ -195,6 +252,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
             String url,
             String status,
             @SerializedName("payment_status") String paymentStatus,
+            @SerializedName("payment_intent") String paymentIntent,
             @SerializedName("customer_details") CustomerDetails customerDetails,
             @SerializedName("client_reference_id") String clientReferenceId,
             @SerializedName("amount_total") Long amountTotal,

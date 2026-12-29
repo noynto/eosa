@@ -34,7 +34,7 @@ public class GiftCard {
         for (GiftCardMovement movement : movements) {
             switch (movement.getKind()) {
                 case ISSUED, RELEASED, RESTORED -> balance = balance.add(movement.getAmount());
-                case RESERVED, VOIDED, SPENT_AT_WORKSHOP -> balance = balance.subtract(movement.getAmount());
+                case RESERVED, VOIDED, SPENT_AT_EVENT -> balance = balance.subtract(movement.getAmount());
                 case USED -> {
                 }
             }

@@ -3,9 +3,9 @@ package me.noynto.eosa.application;
 import me.noynto.eosa.jewel.JewelProvider;
 import me.noynto.eosa.jewel.JewelState;
 import me.noynto.eosa.shared.JewelId;
-import me.noynto.eosa.shared.WorkshopSessionId;
-import me.noynto.eosa.workshop.WorkshopSession;
-import me.noynto.eosa.workshop.WorkshopSessionProvider;
+import me.noynto.eosa.shared.EventId;
+import me.noynto.eosa.event.Event;
+import me.noynto.eosa.event.EventProvider;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -18,24 +18,24 @@ import java.util.Set;
  */
 public record ReadSitemap(
         JewelProvider jewelProvider,
-        WorkshopSessionProvider workshopSessionProvider,
+        EventProvider eventProvider,
         Clock clock
 ) {
 
     public Result handle() {
         Instant now = clock.instant();
         List<JewelId> jewelIds = jewelProvider.readIds(Set.of(JewelState.PUBLISHED), Set.of()).toList();
-        List<WorkshopSessionId> workshopSessionIds = workshopSessionProvider.readIds()
-                .map(id -> workshopSessionProvider.read(id).orElseThrow())
-                .filter(workshopSession -> workshopSession.getEndsAt().isAfter(now))
-                .map(WorkshopSession::getId)
+        List<EventId> eventIds = eventProvider.readIds()
+                .map(id -> eventProvider.read(id).orElseThrow())
+                .filter(event -> event.getEndsAt().isAfter(now))
+                .map(Event::getId)
                 .toList();
-        return new Result(jewelIds, workshopSessionIds);
+        return new Result(jewelIds, eventIds);
     }
 
     public record Result(
             List<JewelId> jewelIds,
-            List<WorkshopSessionId> workshopSessionIds
+            List<EventId> eventIds
     ) {
     }
 

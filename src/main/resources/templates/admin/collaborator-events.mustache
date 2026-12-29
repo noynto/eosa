@@ -1,0 +1,16 @@
+<section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
+    <h2 class="text-sm font-medium mb-1">Évènements</h2>
+    {{#hasEvents}}
+    <ul class="flex flex-col">
+        {{#events}}
+        <li class="border-b border-bg-border last:border-0">
+            <a href="/events/{{id}}" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 min-h-11 hover:text-secondary transition-colors">
+                <span class="text-sm">{{date}} <span class="text-xs text-secondary">· {{name}}</span></span>
+                <span class="text-xs text-secondary">{{share}}</span>
+            </a>
+        </li>
+        {{/events}}
+    </ul>
+    {{/hasEvents}}
+    {{^hasEvents}}<p class="text-xs text-muted">Aucun évènement pour l'instant.</p>{{/hasEvents}}
+</section>

@@ -35,6 +35,16 @@ cp .env.example .env
 docker run --env-file .env -p 8080:8080 -p 127.0.0.1:18080:18080 eosa
 ```
 
+## Upgrading from the "workshop" names
+
+Migration `V33` renames the tables: the previous version of the application cannot read them any more, so stop it while the new one starts (no rolling update), and back up the database first.
+
+The CronJobs and their environment variables are renamed (`…_WORKSHOP_…` becomes `…_EVENT_…`). The former variable names are still accepted. `kubectl apply` does not remove the former CronJobs, which would run next to the new ones: delete them.
+
+```bash
+kubectl delete cronjob expire-pending-workshop-bookings announce-workshop-booking-openings send-workshop-reminders retry-workshop-emails purge-workshop-personal-data
+```
+
 ## Environment variables
 
 ### `EOSA_PUBLIC_BASE_URL`
@@ -182,7 +192,7 @@ When set to `true`, the application creates the default administrator identity o
 
 ### `EOSA_SMTP_HOST`
 
-SMTP server used to send e-mails (workshop bookings). In production: Infomaniak, with the `contact@eosa.me` mailbox. Locally, `docker compose` points to Mailpit (`mailpit`), which captures the e-mails (web UI on `http://localhost:8025`).
+SMTP server used to send e-mails (collaborative event bookings). In production: Infomaniak, with the `contact@eosa.me` mailbox. Locally, `docker compose` points to Mailpit (`mailpit`), which captures the e-mails (web UI on `http://localhost:8025`).
 
 | Property | Value |
 |---|---|
