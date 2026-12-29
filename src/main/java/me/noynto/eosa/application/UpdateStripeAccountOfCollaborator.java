@@ -23,6 +23,7 @@ public record UpdateStripeAccountOfCollaborator(
         if (!java.util.Objects.equals(accountId, collaborator.getStripeAccountId())) {
             // Le lien donné pour l'ancien compte ne doit pas ouvrir le nouveau.
             collaborator.setStripeSignupToken(null);
+            collaborator.setStripeSignupExpiresAt(null);
         }
         collaborator.setStripeAccountId(accountId);
         return new Result(collaboratorProvider.write(collaborator));

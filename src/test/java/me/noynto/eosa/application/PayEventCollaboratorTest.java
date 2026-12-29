@@ -2,6 +2,7 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.checkout.Transfer;
 import me.noynto.eosa.checkout.TransferProvider;
+import me.noynto.eosa.checkout.TransferRefusedException;
 import me.noynto.eosa.shared.EventBookingId;
 import me.noynto.eosa.shared.EventId;
 import me.noynto.eosa.shared.CollaboratorId;
@@ -113,6 +114,17 @@ class PayEventCollaboratorTest {
     }
 
     @Test
+    void handle_keepsTheSameKeyWhenTheOutcomeIsUnknown() {
+        booking("attended", EventBookingState.ATTENDED, 1, EventRefundState.NONE);
+        transfers.refusing = true;
+        transfers.doubtful = true;
+
+        assertThrows(RuntimeException.class, this::pay);
+
+        assertEquals(0, event.getPayoutAttempts());
+    }
+
+    @Test
     void handle_refusesBeforeTheEndOfTheEventOrWithoutAccountOrAmount() {
         assertThrows(RuntimeException.class, this::pay);
 
@@ -151,6 +163,7 @@ class PayEventCollaboratorTest {
     private static final class Transfers implements TransferProvider {
         private final List<Transfer> written = new ArrayList<>();
         private boolean refusing;
+        private boolean doubtful;
 
         @Override
         public Stream<String> readIds(String group) {
@@ -165,7 +178,7 @@ class PayEventCollaboratorTest {
         @Override
         public Transfer write(Transfer transfer) {
             if (refusing) {
-                throw new RuntimeException("refus");
+                throw doubtful ? new RuntimeException("coupure") : new TransferRefusedException("refus", null);
             }
             Transfer done = new Transfer("tr_" + (written.size() + 1), transfer.accountId(), transfer.amountCents(),
                     transfer.group(), transfer.idempotencyKey());

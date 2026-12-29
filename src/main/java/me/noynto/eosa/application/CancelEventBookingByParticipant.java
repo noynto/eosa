@@ -80,7 +80,7 @@ public record CancelEventBookingByParticipant(
         try {
             notifyWaitlist(event, collaborator, now);
         } catch (RuntimeException e) {
-            LOGGER.log(Level.WARNING, "La liste d'attente de la session " + event.getId().value()
+            LOGGER.log(Level.WARNING, "La liste d'attente de l'évènement " + event.getId().value()
                     + " n'a pas pu être prévenue.", e);
         }
         return Outcome.CANCELLED;
@@ -128,7 +128,7 @@ public record CancelEventBookingByParticipant(
     public enum Outcome {
         CANCELLED,
         ALREADY_CANCELLED,
-        /** Après le délai d'annulation de la session : il faut contacter EOSA. */
+        /** Après le délai d'annulation de l'évènement : il faut contacter EOSA. */
         TOO_LATE,
         /** Demande jamais confirmée, ou atelier déjà passé : rien à annuler. */
         NOT_ACTIVE

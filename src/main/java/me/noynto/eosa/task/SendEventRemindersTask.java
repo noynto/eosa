@@ -14,14 +14,14 @@ public record SendEventRemindersTask(
     private static final Logger LOGGER = Logger.getLogger(SendEventRemindersTask.class.getName());
 
     public boolean task() {
-        LOGGER.log(Level.INFO, "Démarrage de la tâche d'envoi des rappels d'atelier.");
+        LOGGER.log(Level.INFO, "Démarrage de la tâche d'envoi des rappels d'évènement.");
         try {
             var result = sendEventReminders.handle();
-            LOGGER.log(Level.INFO, result.sent() + " rappel(s) d'atelier envoyé(s), " + result.failed() + " en échec.");
+            LOGGER.log(Level.INFO, result.sent() + " rappel(s) d'évènement envoyé(s), " + result.failed() + " en échec.");
             // Un rappel en échec sera retenté au prochain passage : la tâche échoue pour le signaler.
             return result.failed() == 0;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "L'envoi des rappels d'atelier a échoué.", e);
+            LOGGER.log(Level.SEVERE, "L'envoi des rappels d'évènement a échoué.", e);
             return false;
         }
     }

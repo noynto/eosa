@@ -454,11 +454,12 @@ public class Bootstrap {
             stripeFetchedConnectedAccounts,
             clock
         );
-        ReadStripeSignup readStripeSignup = new ReadStripeSignup(collaboratorProvider, stripeFetchedConnectedAccounts);
+        ReadStripeSignup readStripeSignup = new ReadStripeSignup(collaboratorProvider, stripeFetchedConnectedAccounts, clock);
         StartStripeSignup startStripeSignup = new StartStripeSignup(
             collaboratorProvider,
             stripeFetchedConnectedAccounts,
-            stripeFetchedAccountSignupLinks
+            stripeFetchedAccountSignupLinks,
+            clock
         );
         ReadCollaboratorEvents readCollaboratorEvents = new ReadCollaboratorEvents(
             eventProvider,
@@ -1300,7 +1301,7 @@ public class Bootstrap {
             );
             javalinConfig.routes.get(
                 "/collaborators/{id}/stripe-account",
-                new GetAdminStripeAccountOfCollaboratorHandler(readStripeAccountOfCollaborator, baseUrl)
+                new GetAdminStripeAccountOfCollaboratorHandler(readStripeAccountOfCollaborator, baseUrl, clock)
             );
             javalinConfig.routes.patch(
                 "/collaborators/{id}/stripe-account",

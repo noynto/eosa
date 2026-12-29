@@ -1,5 +1,7 @@
 package me.noynto.eosa.event;
 
+import java.time.Instant;
+
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.CollaboratorId;
 
@@ -23,6 +25,7 @@ public class Collaborator {
     private String contactEmail;
     private String contactPhone;
     private String stripeSignupToken;
+    private Instant stripeSignupExpiresAt;
 
     public Collaborator() {
     }
@@ -164,4 +167,18 @@ public class Collaborator {
     public void setStripeSignupToken(String stripeSignupToken) {
         this.stripeSignupToken = stripeSignupToken;
     }
+
+    public Instant getStripeSignupExpiresAt() {
+        return stripeSignupExpiresAt;
+    }
+
+    public void setStripeSignupExpiresAt(Instant stripeSignupExpiresAt) {
+        this.stripeSignupExpiresAt = stripeSignupExpiresAt;
+    }
+
+    /** Le lien d'inscription existe et n'a pas expiré. */
+    public boolean hasValidSignupLink(Instant now) {
+        return stripeSignupToken != null && stripeSignupExpiresAt != null && now.isBefore(stripeSignupExpiresAt);
+    }
+
 }

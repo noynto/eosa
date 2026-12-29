@@ -10,6 +10,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -66,7 +68,8 @@ public record JdbcPersistedCollaborators(
                 SELECT id, name, description, address, postal_code, city, link_url, image_id,
                        default_capacity, default_duration_minutes, archived,
                        default_booking_amount_cents, stripe_account_id,
-                       contact_name, contact_email, contact_phone, stripe_signup_token
+                       contact_name, contact_email, contact_phone, stripe_signup_token,
+                       stripe_signup_expires_at
                 FROM collaborators WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -92,8 +95,9 @@ public record JdbcPersistedCollaborators(
                 INSERT INTO collaborators (id, name, description, address, postal_code, city, link_url, image_id,
                                              default_capacity, default_duration_minutes, archived,
                                              default_booking_amount_cents, stripe_account_id,
-                                             contact_name, contact_email, contact_phone, stripe_signup_token)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                             contact_name, contact_email, contact_phone, stripe_signup_token,
+                                             stripe_signup_expires_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
                     address = EXCLUDED.address, postal_code = EXCLUDED.postal_code, city = EXCLUDED.city,
                     link_url = EXCLUDED.link_url, image_id = EXCLUDED.image_id,
@@ -102,7 +106,8 @@ public record JdbcPersistedCollaborators(
                     default_booking_amount_cents = EXCLUDED.default_booking_amount_cents,
                     stripe_account_id = EXCLUDED.stripe_account_id,
                     contact_name = EXCLUDED.contact_name, contact_email = EXCLUDED.contact_email,
-                    contact_phone = EXCLUDED.contact_phone, stripe_signup_token = EXCLUDED.stripe_signup_token
+                    contact_phone = EXCLUDED.contact_phone, stripe_signup_token = EXCLUDED.stripe_signup_token,
+                    stripe_signup_expires_at = EXCLUDED.stripe_signup_expires_at
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -123,6 +128,8 @@ public record JdbcPersistedCollaborators(
             statement.setString(15, collaborator.getContactEmail());
             statement.setString(16, collaborator.getContactPhone());
             statement.setString(17, collaborator.getStripeSignupToken());
+            statement.setObject(18, collaborator.getStripeSignupExpiresAt() != null
+                    ? collaborator.getStripeSignupExpiresAt().atOffset(ZoneOffset.UTC) : null);
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire le collaborateur " + collaborator.getId().value() + ".", e);
@@ -150,6 +157,8 @@ public record JdbcPersistedCollaborators(
         collaborator.setContactEmail(resultSet.getString("contact_email"));
         collaborator.setContactPhone(resultSet.getString("contact_phone"));
         collaborator.setStripeSignupToken(resultSet.getString("stripe_signup_token"));
+        OffsetDateTime signupExpiresAt = resultSet.getObject("stripe_signup_expires_at", OffsetDateTime.class);
+        if (signupExpiresAt != null) collaborator.setStripeSignupExpiresAt(signupExpiresAt.toInstant());
         return collaborator;
     }
 

@@ -149,7 +149,7 @@ public record UpdateEvent(
             try {
                 notifyWaitlist(event, bookings, now);
             } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "La liste d'attente de la session " + event.getId().value()
+                LOGGER.log(Level.WARNING, "La liste d'attente de l'évènement " + event.getId().value()
                         + " n'a pas pu être prévenue.", e);
             }
         }

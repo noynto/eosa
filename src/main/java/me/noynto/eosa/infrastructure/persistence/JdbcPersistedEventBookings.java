@@ -75,7 +75,7 @@ public record JdbcPersistedEventBookings(
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire les réservations d'atelier.", e);
+            throw new RuntimeException("Impossible de lire les réservations d'évènement.", e);
         }
         return ids.stream();
     }
@@ -127,7 +127,7 @@ public record JdbcPersistedEventBookings(
                 return Optional.of(toEventBooking(resultSet));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire la réservation d'atelier " + eventBookingId.value() + ".", e);
+            throw new RuntimeException("Impossible de lire la réservation d'évènement " + eventBookingId.value() + ".", e);
         }
     }
 
@@ -185,7 +185,7 @@ public record JdbcPersistedEventBookings(
             statement.setString(24, eventBooking.getStripeRefundId());
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible d'écrire la réservation d'atelier " + eventBooking.getId().value() + ".", e);
+            throw new RuntimeException("Impossible d'écrire la réservation d'évènement " + eventBooking.getId().value() + ".", e);
         }
         return eventBooking;
     }
@@ -203,7 +203,7 @@ public record JdbcPersistedEventBookings(
             statement.setObject(1, id);
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de supprimer la réservation d'atelier " + eventBookingId.value() + ".", e);
+            throw new RuntimeException("Impossible de supprimer la réservation d'évènement " + eventBookingId.value() + ".", e);
         }
     }
 

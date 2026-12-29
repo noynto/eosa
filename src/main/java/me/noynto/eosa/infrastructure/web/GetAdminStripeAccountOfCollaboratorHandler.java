@@ -8,13 +8,15 @@ import me.noynto.eosa.shared.CollaboratorId;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
 
 /** Fragment : ce que Stripe dit du compte saisi pour un lieu. */
 public record GetAdminStripeAccountOfCollaboratorHandler(
         ReadStripeAccountOfCollaborator readStripeAccountOfCollaborator,
-        String publicBaseUrl
+        String publicBaseUrl,
+        Clock clock
 ) implements Handler {
 
     @Override
@@ -25,7 +27,7 @@ public record GetAdminStripeAccountOfCollaboratorHandler(
             var account = result.account();
             var collaborator = result.collaborator();
             boolean ready = account.map(a -> a.transfersActive() && a.payoutsEnabled()).orElse(false);
-            String signupUrl = collaborator.getStripeSignupToken() == null ? ""
+            String signupUrl = !collaborator.hasValidSignupLink(clock.instant()) ? ""
                     : publicBaseUrl + "/collaborators/signup/" + collaborator.getStripeSignupToken();
             Map<String, Object> model = new HashMap<>();
             model.put("collaboratorId", collaborator.getId().value());
@@ -36,6 +38,8 @@ public record GetAdminStripeAccountOfCollaboratorHandler(
             model.put("noTransfers", account.map(a -> !a.transfersActive()).orElse(false));
             model.put("invitable", !ready && signupUrl.isEmpty() && (!result.filled() || account.isPresent()));
             model.put("signupUrl", !ready ? signupUrl : "");
+            model.put("signupExpiry", !ready && !signupUrl.isEmpty()
+                    ? lowerFirst(EventFormat.date(collaborator.getStripeSignupExpiresAt())) : "");
             model.put("contactEmail", collaborator.getContactEmail() != null ? collaborator.getContactEmail() : "");
             model.put("mailto", collaborator.getContactEmail() == null ? "" : "mailto:" + collaborator.getContactEmail()
                     + "?subject=" + encode("Votre inscription pour recevoir votre part")
@@ -45,6 +49,10 @@ public record GetAdminStripeAccountOfCollaboratorHandler(
         } catch (RuntimeException e) {
             InlineError.render(ctx, "Stripe ne répond pas : l'état du compte n'a pas pu être vérifié.");
         }
+    }
+
+    private static String lowerFirst(String value) {
+        return Character.toLowerCase(value.charAt(0)) + value.substring(1);
     }
 
     private static String encode(String value) {

@@ -37,7 +37,7 @@ Le collaborateur est aussi le lieu de l'évènement : l'administration dit « Co
 ## Inscription Stripe du collaborateur
 
 1. L'e-mail du contact renseigné, « Créer le lien d'inscription » crée le compte connecté (API Accounts v2 : il ne fait que recevoir des transferts, tableau de bord Express, frais et pertes à la charge d'EOSA) et un lien `/collaborators/signup/{jeton}`.
-2. L'administration copie ce lien ou l'envoie depuis sa messagerie.
+2. L'administration copie ce lien ou l'envoie depuis sa messagerie. Il est valable 14 jours ; « Renouveler le lien » en crée un autre et coupe l'ancien.
 3. La page n'agit qu'au bouton (`POST`), qui ouvre un lien Stripe à usage unique. Une fois le compte complet, elle le dit et n'ouvre plus rien. Changer l'identifiant du compte révoque le lien.
 
 ## Versement de la part du collaborateur
@@ -47,6 +47,7 @@ Paiement et transfert séparés : EOSA encaisse tout, puis transfère la part de
 - **Compte** : créé depuis la fiche du collaborateur (voir ci-dessous), ou identifiant `acct_…` saisi à la main ; la fiche indique si Stripe accepte de le payer. La plateforme Connect doit être activée sur le compte Stripe d'EOSA.
 - **Quand** : bouton « Verser sa part » sur la page de l'évènement, une fois celui-ci terminé. Jamais pour un évènement annulé, et une seule fois.
 - **Combien** : les montants d'activité encaissés (carte bancaire et carte cadeau), moins les remboursements demandés ou faits. Une absente ou une annulation tardive laisse sa part entière. Aucuns frais retenus : EOSA les prend à sa charge. L'acompte bijou reste à EOSA.
+- **Doute** : si la réponse de Stripe se perd, le nouvel essai garde la même clé ; seul un refus certain en change.
 - **Sûreté** : le transfert porte le groupe `event-<id de l'évènement>` ; un transfert déjà présent chez Stripe est repris au lieu d'en créer un second, et une clé d'idempotence couvre le double clic.
 - **Solde** : Stripe refuse le transfert si le solde disponible d'EOSA ne suffit pas (virements automatiques vers la banque, paiements pas encore disponibles). Il se refait plus tard avec le même bouton.
 - **Après le versement**, un remboursement ne reprend rien au collaborateur : rembourser d'abord, verser ensuite.

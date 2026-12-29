@@ -11,7 +11,8 @@ public record InviteCollaboratorToStripeHandler(InviteCollaboratorToStripe invit
     public void handle(Context ctx) {
         try {
             var collaborator = inviteCollaboratorToStripe.handle(
-                    new InviteCollaboratorToStripe.Command(new CollaboratorId(ctx.pathParam("id")))
+                    new InviteCollaboratorToStripe.Command(new CollaboratorId(ctx.pathParam("id")),
+                            "true".equals(ctx.queryParam("renew")))
             ).collaborator();
             ctx.header("HX-Redirect", "/collaborators/" + collaborator.getId().value());
             ctx.status(200);

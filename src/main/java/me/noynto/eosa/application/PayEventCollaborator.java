@@ -2,6 +2,7 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.checkout.Transfer;
 import me.noynto.eosa.checkout.TransferProvider;
+import me.noynto.eosa.checkout.TransferRefusedException;
 import me.noynto.eosa.shared.EventId;
 import me.noynto.eosa.event.EventBooking;
 import me.noynto.eosa.event.EventBookingProvider;
@@ -67,10 +68,14 @@ public record PayEventCollaborator(
         try {
             return transferProvider.write(new Transfer(null, collaborator.getStripeAccountId(), amountCents, group,
                     group + "-" + event.getPayoutAttempts()));
-        } catch (RuntimeException e) {
-            // Stripe rejoue un refus pour la même clé pendant 24 h : le prochain essai en prend une autre.
-            event.setPayoutAttempts(event.getPayoutAttempts() + 1);
-            eventProvider.write(event);
+            } catch (TransferRefusedException e) {
+            // Stripe rejoue un refus pour la même clé pendant 24 h : le prochain essai en prend une autre. Une erreur
+            // douteuse garde la clé, qui empêche un second transfert.
+            Event current = eventProvider.read(event.getId()).orElseThrow();
+            if (!current.isPaidOut()) {
+                current.setPayoutAttempts(current.getPayoutAttempts() + 1);
+                eventProvider.write(current);
+            }
             throw e;
         }
     }

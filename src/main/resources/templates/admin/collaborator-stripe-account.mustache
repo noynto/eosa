@@ -18,10 +18,14 @@
     <label for="signupUrl" class="text-xs text-secondary">Lien d'inscription à transmettre au collaborateur</label>
     <input id="signupUrl" type="text" readonly value="{{signupUrl}}" onfocus="this.select()"
            class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary w-full">
+    <p class="text-xs text-muted">Valable jusqu'au {{signupExpiry}}.</p>
     <div class="flex flex-wrap items-center gap-3">
         <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('signupUrl').value).then(() => this.textContent = 'Copié')"
                 class="text-xs underline underline-offset-4 min-h-11 md:min-h-9">Copier le lien</button>
         {{#contactEmail}}<a href="{{mailto}}" class="text-xs underline underline-offset-4 min-h-11 md:min-h-9 inline-flex items-center">Écrire à {{contactEmail}}</a>{{/contactEmail}}
+        <button type="button" hx-post="/collaborators/{{collaboratorId}}/stripe-account/invite?renew=true" hx-target="#toast-invite" hx-swap="innerHTML" hx-disabled-elt="this"
+                hx-confirm="Renouveler le lien ? L'ancien ne fonctionnera plus." class="text-xs underline underline-offset-4 min-h-11 md:min-h-9">Renouveler le lien</button>
+        <span id="toast-invite" class="text-xs" role="status"></span>
     </div>
 </div>
 {{/signupUrl}}

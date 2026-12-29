@@ -36,7 +36,7 @@ public record JdbcPersistedEvents(
                 ids.add(new EventId(resultSet.getString("id")));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire les sessions d'atelier.", e);
+            throw new RuntimeException("Impossible de lire les évènements.", e);
         }
         return ids.stream();
     }
@@ -66,7 +66,7 @@ public record JdbcPersistedEvents(
                 return Optional.of(toEvent(resultSet));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire la session d'atelier " + eventId.value() + ".", e);
+            throw new RuntimeException("Impossible de lire l'évènement " + eventId.value() + ".", e);
         }
     }
 
@@ -118,7 +118,7 @@ public record JdbcPersistedEvents(
             statement.setString(19, event.getType().name());
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible d'écrire la session d'atelier " + event.getId().value() + ".", e);
+            throw new RuntimeException("Impossible d'écrire l'évènement " + event.getId().value() + ".", e);
         }
         return event;
     }

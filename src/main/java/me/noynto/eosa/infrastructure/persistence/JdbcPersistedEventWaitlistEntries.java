@@ -64,7 +64,7 @@ public record JdbcPersistedEventWaitlistEntries(
                 }
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire la liste d'attente des ateliers.", e);
+            throw new RuntimeException("Impossible de lire la liste d'attente des évènements.", e);
         }
         return ids.stream();
     }

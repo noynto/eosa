@@ -14,14 +14,14 @@ public record ExpirePendingEventBookingsTask(
     private static final Logger LOGGER = Logger.getLogger(ExpirePendingEventBookingsTask.class.getName());
 
     public boolean task() {
-        LOGGER.log(Level.INFO, "Démarrage de la tâche de rattrapage des réservations d'atelier en attente de paiement.");
+        LOGGER.log(Level.INFO, "Démarrage de la tâche de rattrapage des réservations d'évènement en attente de paiement.");
         try {
             var result = expirePendingEventBookings.handle();
             LOGGER.log(Level.INFO, result.confirmed() + " réservation(s) payée(s) confirmée(s), " + result.expired()
                     + " réservation(s) non payée(s) expirée(s), " + result.refunded() + " remboursement(s) terminé(s), " + result.failed() + " échec(s).");
             return result.failed() == 0;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "L'expiration des réservations d'atelier non confirmées a échoué.", e);
+            LOGGER.log(Level.SEVERE, "L'expiration des réservations d'évènement non confirmées a échoué.", e);
             return false;
         }
     }

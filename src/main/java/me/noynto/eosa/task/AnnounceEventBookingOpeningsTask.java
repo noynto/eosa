@@ -14,13 +14,13 @@ public record AnnounceEventBookingOpeningsTask(
     private static final Logger LOGGER = Logger.getLogger(AnnounceEventBookingOpeningsTask.class.getName());
 
     public boolean task() {
-        LOGGER.log(Level.INFO, "Démarrage de la tâche d'annonce des ouvertures de réservation d'atelier.");
+        LOGGER.log(Level.INFO, "Démarrage de la tâche d'annonce des ouvertures de réservation d'évènement.");
         try {
             int notified = announceEventBookingOpenings.handle().notified();
             LOGGER.log(Level.INFO, notified + " personne(s) prévenue(s) de l'ouverture des réservations.");
             return true;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "L'annonce des ouvertures de réservation d'atelier a échoué.", e);
+            LOGGER.log(Level.SEVERE, "L'annonce des ouvertures de réservation d'évènement a échoué.", e);
             return false;
         }
     }

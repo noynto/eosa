@@ -112,7 +112,7 @@ public record ExpirePendingEventBookings(
             try {
                 notifyWaitlist(eventId, now);
             } catch (RuntimeException e) {
-                LOGGER.log(Level.WARNING, "La liste d'attente de la session " + eventId.value() + " n'a pas pu être prévenue.", e);
+                LOGGER.log(Level.WARNING, "La liste d'attente de l'évènement " + eventId.value() + " n'a pas pu être prévenue.", e);
             }
         }
         return new Result(expired, confirmed, refunded, failed);

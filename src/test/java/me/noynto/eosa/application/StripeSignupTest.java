@@ -5,6 +5,7 @@ import me.noynto.eosa.checkout.ConnectedAccount;
 import me.noynto.eosa.checkout.ConnectedAccountProvider;
 import me.noynto.eosa.event.Collaborator;
 import me.noynto.eosa.event.CollaboratorProvider;
+import me.noynto.eosa.event.InvalidSignupLinkException;
 import me.noynto.eosa.shared.CollaboratorId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -28,6 +30,7 @@ import static org.mockito.Mockito.when;
 
 class StripeSignupTest {
 
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC);
     private final CollaboratorId id = new CollaboratorId("collaborator");
     private final Collaborator collaborator = new Collaborator();
     private final CollaboratorProvider collaborators = mock(CollaboratorProvider.class);
@@ -68,11 +71,13 @@ class StripeSignupTest {
     @Test
     void start_opensStripeOnlyWhileSomethingIsMissing() {
         collaborator.setStripeAccountId("acct_old");
+        collaborator.setStripeSignupToken("token");
+        collaborator.setStripeSignupExpiresAt(CLOCK.instant().plusSeconds(60));
         when(collaborators.readIds("token")).thenAnswer(invocation -> Stream.of(id));
         when(accounts.read("acct_old")).thenReturn(Optional.of(
                 new ConnectedAccount("acct_old", null, null, false, false, true, null)));
         var start = new StartStripeSignup(collaborators, accounts,
-                link -> new AccountSignupLink(link.accountId(), link.returnUrl(), "https://stripe.test/signup"));
+                link -> new AccountSignupLink(link.accountId(), link.returnUrl(), "https://stripe.test/signup"), CLOCK);
 
         assertEquals("https://stripe.test/signup",
                 start.handle(new StartStripeSignup.Command("token", "https://eosa.me/back")).url());
@@ -96,10 +101,23 @@ class StripeSignupTest {
         assertNull(collaborator.getStripeSignupToken());
     }
 
+    @Test
+    void anExpiredLinkIsRefusedAndReplaced() {
+        collaborator.setStripeAccountId("acct_old");
+        collaborator.setStripeSignupToken("token");
+        collaborator.setStripeSignupExpiresAt(CLOCK.instant());
+        when(collaborators.readIds("token")).thenAnswer(invocation -> Stream.of(id));
+
+        assertThrows(InvalidSignupLinkException.class, () -> new ReadStripeSignup(collaborators, accounts, CLOCK)
+                .handle(new ReadStripeSignup.Command("token")));
+
+        invite();
+        assertNotEquals("token", collaborator.getStripeSignupToken());
+    }
+
     private void invite() {
-        new InviteCollaboratorToStripe(collaborators, accounts,
-                Clock.fixed(Instant.parse("2027-01-01T10:00:00Z"), ZoneOffset.UTC))
-                .handle(new InviteCollaboratorToStripe.Command(id));
+        new InviteCollaboratorToStripe(collaborators, accounts, CLOCK)
+                .handle(new InviteCollaboratorToStripe.Command(id, false));
     }
 
 }

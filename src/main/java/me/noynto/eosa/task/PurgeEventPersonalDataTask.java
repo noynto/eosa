@@ -14,7 +14,7 @@ public record PurgeEventPersonalDataTask(
     private static final Logger LOGGER = Logger.getLogger(PurgeEventPersonalDataTask.class.getName());
 
     public boolean task() {
-        LOGGER.log(Level.INFO, "Démarrage de la tâche de suppression des données personnelles des ateliers.");
+        LOGGER.log(Level.INFO, "Démarrage de la tâche de suppression des données personnelles des évènements.");
         try {
             var result = purgeEventPersonalData.handle();
             LOGGER.log(Level.INFO, result.deletedBookings() + " réservation(s) supprimée(s), "
@@ -22,7 +22,7 @@ public record PurgeEventPersonalDataTask(
                     + result.deletedWaitlistEntries() + " inscription(s) en liste d'attente supprimée(s).");
             return true;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "La suppression des données personnelles des ateliers a échoué.", e);
+            LOGGER.log(Level.SEVERE, "La suppression des données personnelles des évènements a échoué.", e);
             return false;
         }
     }

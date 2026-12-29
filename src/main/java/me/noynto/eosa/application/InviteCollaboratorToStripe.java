@@ -8,6 +8,7 @@ import me.noynto.eosa.shared.CollaboratorId;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Base64;
 
 /**
@@ -20,6 +21,7 @@ public record InviteCollaboratorToStripe(
         Clock clock
 ) {
 
+    private static final Duration LINK_VALIDITY = Duration.ofDays(14);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     public Result handle(Command command) {
@@ -35,16 +37,19 @@ public record InviteCollaboratorToStripe(
                     new ConnectedAccount(null, collaborator.getName(), collaborator.getContactEmail(), false, false, true, key));
             collaborator.setStripeAccountId(account.id());
         }
-        if (collaborator.getStripeSignupToken() == null) {
+        // Un lien encore valable est gardé, sauf demande de renouvellement : l'ancien cesse alors de fonctionner.
+        if (command.renew() || !collaborator.hasValidSignupLink(clock.instant())) {
             byte[] token = new byte[32];
             RANDOM.nextBytes(token);
             collaborator.setStripeSignupToken(Base64.getUrlEncoder().withoutPadding().encodeToString(token));
+            collaborator.setStripeSignupExpiresAt(clock.instant().plus(LINK_VALIDITY));
         }
         return new Result(collaboratorProvider.write(collaborator));
     }
 
     public record Command(
-            CollaboratorId collaboratorId
+            CollaboratorId collaboratorId,
+            boolean renew
     ) {
     }
 

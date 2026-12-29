@@ -2,6 +2,7 @@ package me.noynto.eosa.infrastructure.fetch.stripe.adapter;
 
 import me.noynto.eosa.checkout.Transfer;
 import me.noynto.eosa.checkout.TransferProvider;
+import me.noynto.eosa.checkout.TransferRefusedException;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeRefusedException;
 import me.noynto.eosa.infrastructure.fetch.stripe.resource.StripeConnectResource;
 
@@ -46,11 +47,13 @@ public record StripeFetchedTransfers(
             return new Transfer(response.id(), transfer.accountId(), transfer.amountCents(), transfer.group(),
                     transfer.idempotencyKey());
         } catch (StripeRefusedException e) {
-            if (e.getMessage().contains("balance_insufficient")) {
-                throw new RuntimeException("Le solde disponible du compte Stripe d'EOSA ne suffit pas. "
-                        + "Réessayez quand les paiements seront disponibles.", e);
-            }
-            throw new RuntimeException("Stripe a refusé le transfert : " + e.stripeMessage(), e);
+            String message = e.getMessage().contains("balance_insufficient")
+                    ? "Le solde disponible du compte Stripe d'EOSA ne suffit pas. Réessayez quand les paiements seront disponibles."
+                    : "Stripe a refusé le transfert : " + e.stripeMessage();
+            // 409 : la même demande est en cours ; 429 et 5xx : rien ne dit ce que Stripe a fait.
+            boolean refused = e.statusCode() >= 400 && e.statusCode() < 500
+                    && e.statusCode() != 409 && e.statusCode() != 429;
+            throw refused ? new TransferRefusedException(message, e) : new RuntimeException(message, e);
         } catch (RuntimeException e) {
             throw e;
         } catch (Exception e) {

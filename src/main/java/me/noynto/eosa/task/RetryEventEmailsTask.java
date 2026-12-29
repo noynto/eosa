@@ -14,14 +14,14 @@ public record RetryEventEmailsTask(
     private static final Logger LOGGER = Logger.getLogger(RetryEventEmailsTask.class.getName());
 
     public boolean task() {
-        LOGGER.log(Level.INFO, "Démarrage de la tâche de renvoi des e-mails d'atelier.");
+        LOGGER.log(Level.INFO, "Démarrage de la tâche de renvoi des e-mails d'évènement.");
         try {
             var result = retryEventEmails.handle();
-            LOGGER.log(Level.INFO, result.sent() + " e-mail(s) d'atelier renvoyé(s), " + result.failed() + " en échec.");
+            LOGGER.log(Level.INFO, result.sent() + " e-mail(s) d'évènement renvoyé(s), " + result.failed() + " en échec.");
             // Un e-mail encore en échec sera retenté au prochain passage : la tâche échoue pour le signaler.
             return result.failed() == 0;
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Le renvoi des e-mails d'atelier a échoué.", e);
+            LOGGER.log(Level.SEVERE, "Le renvoi des e-mails d'évènement a échoué.", e);
             return false;
         }
     }

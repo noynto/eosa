@@ -71,7 +71,7 @@ public record CancelEventBookingByAdmin(
         try {
             notifyWaitlist(event, collaborator, now);
         } catch (RuntimeException e) {
-            LOGGER.log(Level.WARNING, "La liste d'attente de la session " + event.getId().value()
+            LOGGER.log(Level.WARNING, "La liste d'attente de l'évènement " + event.getId().value()
                     + " n'a pas pu être prévenue.", e);
         }
         return new Result(eventBooking);

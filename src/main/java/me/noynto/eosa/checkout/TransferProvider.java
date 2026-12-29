@@ -10,7 +10,10 @@ public interface TransferProvider {
 
     Optional<Transfer> read(String transferId);
 
-    /** Fait le transfert et le rend avec son identifiant ; lève une exception si Stripe le refuse. */
+    /**
+     * Fait le transfert et le rend avec son identifiant ; lève {@link TransferRefusedException} si Stripe le refuse,
+     * une autre exception si l'on ne sait pas s'il a eu lieu.
+     */
     Transfer write(Transfer transfer);
 
 }
