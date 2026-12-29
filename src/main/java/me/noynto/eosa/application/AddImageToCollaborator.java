@@ -13,7 +13,7 @@ public record AddImageToCollaborator(
 
     public Result handle(Command command) {
         if (command.collaboratorId == null || command.collaboratorId.value() == null) {
-            throw new RuntimeException("L'identifiant du lieu sur lequel ajouter une photo est nécessaire.");
+            throw new RuntimeException("L'identifiant du collaborateur sur lequel ajouter une photo est nécessaire.");
         }
         if (command.image == null) {
             throw new RuntimeException("Une photo est nécessaire.");
@@ -23,7 +23,7 @@ public record AddImageToCollaborator(
         }
 
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId())
-                .orElseThrow(() -> new RuntimeException("Le lieu " + command.collaboratorId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Le collaborateur " + command.collaboratorId.value() + " n'existe pas."));
 
         Image uploaded = imageProvider.upload(command.image());
         collaborator.setImageId(uploaded.getId());

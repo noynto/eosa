@@ -30,11 +30,21 @@ Il n'y a **qu'un modèle** : la session d'atelier est l'évènement. Sans activi
 - **Administration** : acompte, activité facultative et délai sur la session ; export CSV mensuel des montants d'activité à reverser.
 - Ne change plus après la première place réservée : la présence d'une activité et le délai d'annulation.
 
+## Fiche collaborateur
+
+Le collaborateur est aussi le lieu de l'évènement : l'administration dit « Collaborateur », la boutique parle du lieu. Sa fiche réunit les informations et la photo, un **contact** (nom, e-mail, téléphone, jamais affichés sur le site), la liste de ses **évènements** avec sa part (encaissée, à verser ou versée), le reversement et les valeurs par défaut.
+
+## Inscription Stripe du collaborateur
+
+1. L'e-mail du contact renseigné, « Créer le lien d'inscription » crée le compte connecté (API Accounts v2 : il ne fait que recevoir des transferts, tableau de bord Express, frais et pertes à la charge d'EOSA) et un lien `/collaborators/signup/{jeton}`.
+2. L'administration copie ce lien ou l'envoie depuis sa messagerie.
+3. La page n'agit qu'au bouton (`POST`), qui ouvre un lien Stripe à usage unique. Une fois le compte complet, elle le dit et n'ouvre plus rien. Changer l'identifiant du compte révoque le lien.
+
 ## Versement de la part du collaborateur
 
 Paiement et transfert séparés : EOSA encaisse tout, puis transfère la part de l'activité vers le compte Stripe connecté du collaborateur.
 
-- **Compte** : l'identifiant `acct_…` se saisit sur la page du lieu (« Reversement »), qui indique si Stripe accepte de le payer. La plateforme Connect doit être activée sur le compte Stripe d'EOSA.
+- **Compte** : créé depuis la fiche du collaborateur (voir ci-dessous), ou identifiant `acct_…` saisi à la main ; la fiche indique si Stripe accepte de le payer. La plateforme Connect doit être activée sur le compte Stripe d'EOSA.
 - **Quand** : bouton « Verser sa part » sur la page de l'évènement, une fois celui-ci terminé. Jamais pour un évènement annulé, et une seule fois.
 - **Combien** : les montants d'activité encaissés (carte bancaire et carte cadeau), moins les remboursements demandés ou faits. Une absente ou une annulation tardive laisse sa part entière. Aucuns frais retenus : EOSA les prend à sa charge. L'acompte bijou reste à EOSA.
 - **Sûreté** : le transfert porte le groupe `event-<id de l'évènement>` ; un transfert déjà présent chez Stripe est repris au lieu d'en créer un second, et une clé d'idempotence couvre le double clic.
@@ -46,7 +56,7 @@ Paiement et transfert séparés : EOSA encaisse tout, puis transfère la part de
 
 Décidé ou envisagé, hors de cette livraison :
 
-- Inscription du collaborateur chez Stripe depuis l'administration (lien d'inscription) : aujourd'hui le compte connecté se crée dans le tableau de bord Stripe.
+- E-mail d'invitation envoyé par le site (aujourd'hui l'administration copie le lien ou ouvre sa messagerie).
 - Règlement sur place par **QR code** Stripe généré dans l'administration. Tap to Pay demanderait une application mobile native.
 
 ## Décidé le 29 décembre 2026

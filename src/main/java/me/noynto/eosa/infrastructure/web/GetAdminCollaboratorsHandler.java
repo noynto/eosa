@@ -28,7 +28,7 @@ public record GetAdminCollaboratorsHandler(ReadCollaborators readCollaborators) 
         }).toList();
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Lieux d'évènement");
+        model.put("title", "Eosa — Collaborateurs");
         model.put("collaborators", rows);
         model.put("hasCollaborators", !rows.isEmpty());
         ctx.render("admin/collaborators.mustache", model);

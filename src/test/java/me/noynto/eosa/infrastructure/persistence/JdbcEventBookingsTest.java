@@ -142,8 +142,12 @@ class JdbcEventBookingsTest {
 
         var collaborator = collaborators.read(event.getCollaboratorId()).orElseThrow();
         collaborator.setStripeAccountId("acct_test");
+        collaborator.setContactEmail("contact@example.com");
+        collaborator.setStripeSignupToken("token-" + collaborator.getId().value());
         collaborators.write(collaborator);
         assertEquals("acct_test", collaborators.read(collaborator.getId()).orElseThrow().getStripeAccountId());
+        assertEquals("contact@example.com", collaborators.read(collaborator.getId()).orElseThrow().getContactEmail());
+        assertEquals(collaborator.getId(), collaborators.readIds(collaborator.getStripeSignupToken()).findFirst().orElseThrow());
     }
 
     @Test

@@ -19,6 +19,11 @@ public class Collaborator {
 
     private String stripeAccountId;
 
+    private String contactName;
+    private String contactEmail;
+    private String contactPhone;
+    private String stripeSignupToken;
+
     public Collaborator() {
     }
 
@@ -125,5 +130,38 @@ public class Collaborator {
 
     public void setArchived(boolean archived) {
         this.archived = archived;
+    }
+
+    public String getContactName() {
+        return contactName;
+    }
+
+    public void setContactName(String contactName) {
+        this.contactName = contactName;
+    }
+
+    public String getContactEmail() {
+        return contactEmail;
+    }
+
+    public void setContactEmail(String contactEmail) {
+        this.contactEmail = contactEmail;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
+    }
+
+    /** Jeton du lien d'inscription chez Stripe ; null tant qu'aucun lien n'a été créé. */
+    public String getStripeSignupToken() {
+        return stripeSignupToken;
+    }
+
+    public void setStripeSignupToken(String stripeSignupToken) {
+        this.stripeSignupToken = stripeSignupToken;
     }
 }

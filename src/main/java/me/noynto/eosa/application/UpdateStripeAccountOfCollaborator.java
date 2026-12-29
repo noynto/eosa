@@ -19,7 +19,11 @@ public record UpdateStripeAccountOfCollaborator(
             throw new RuntimeException("L'identifiant d'un compte Stripe commence par « acct_ ».");
         }
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId())
-                .orElseThrow(() -> new RuntimeException("Ce lieu n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Ce collaborateur n'existe pas."));
+        if (!java.util.Objects.equals(accountId, collaborator.getStripeAccountId())) {
+            // Le lien donné pour l'ancien compte ne doit pas ouvrir le nouveau.
+            collaborator.setStripeSignupToken(null);
+        }
         collaborator.setStripeAccountId(accountId);
         return new Result(collaboratorProvider.write(collaborator));
     }

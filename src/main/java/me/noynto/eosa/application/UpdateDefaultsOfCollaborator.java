@@ -11,14 +11,14 @@ public record UpdateDefaultsOfCollaborator(
 
     public Result handle(Command command) {
         if (command.collaboratorId == null || command.collaboratorId.value() == null) {
-            throw new RuntimeException("L'identifiant du lieu est nécessaire.");
+            throw new RuntimeException("L'identifiant du collaborateur est nécessaire.");
         }
         Event.checkCapacity(command.defaultCapacity());
         Event.checkDuration(command.defaultDurationMinutes());
         Event.checkBookingAmount(command.defaultBookingAmountCents());
 
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId)
-                .orElseThrow(() -> new RuntimeException("Le lieu " + command.collaboratorId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Le collaborateur " + command.collaboratorId.value() + " n'existe pas."));
 
         collaborator.setDefaultCapacity(command.defaultCapacity());
         collaborator.setDefaultDurationMinutes(command.defaultDurationMinutes());

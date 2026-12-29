@@ -16,4 +16,7 @@ public interface CollaboratorProvider {
 
     Collaborator write(Collaborator collaborator);
 
+    /** Les collaborateurs dont le lien d'inscription chez Stripe porte ce jeton (un au plus). */
+    Stream<CollaboratorId> readIds(String stripeSignupToken);
+
 }

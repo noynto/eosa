@@ -3,7 +3,7 @@
 <div class="max-w-2xl">
 
     <div class="flex flex-wrap items-center gap-3 mb-8">
-        <a href="/collaborators" class="text-xs text-muted hover:text-secondary transition-colors">← Lieux</a>
+        <a href="/collaborators" class="text-xs text-muted hover:text-secondary transition-colors">← Collaborateurs</a>
         <span class="text-muted">/</span>
         <h1 class="text-xl font-medium">{{name}}</h1>
         {{#archived}}<span class="text-xs text-muted border border-bg-border rounded-full px-2 py-0.5">Archivé</span>{{/archived}}
@@ -47,7 +47,7 @@
                 </div>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label for="linkUrl" class="text-xs text-secondary">Lien (site ou Instagram du lieu)</label>
+                <label for="linkUrl" class="text-xs text-secondary">Lien (site ou Instagram du collaborateur)</label>
                 <input id="linkUrl" name="linkUrl" type="url" value="{{linkUrl}}" placeholder="https://www.instagram.com/…"
                        class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary placeholder-muted focus:border-secondary">
             </div>
@@ -58,6 +58,38 @@
             </div>
         </form>
     </section>
+
+    <!-- Contact -->
+    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
+        <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-medium">Contact</h2>
+            <span id="toast-contact" class="text-xs"></span>
+        </div>
+        <p class="text-xs text-muted mb-3">La personne à joindre. Ces informations ne sont pas affichées sur le site.</p>
+        <form hx-patch="/collaborators/{{collaboratorId}}/contact" hx-target="#toast-contact" hx-swap="innerHTML"
+              class="flex flex-col gap-3">
+            <div class="flex flex-col gap-1.5">
+                <label for="contactName" class="text-xs text-secondary">Nom du contact</label>
+                <input id="contactName" name="contactName" type="text" value="{{contactName}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1.5">
+                    <label for="contactEmail" class="text-xs text-secondary">E-mail</label>
+                    <input id="contactEmail" name="contactEmail" type="email" value="{{contactEmail}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="contactPhone" class="text-xs text-secondary">Téléphone</label>
+                    <input id="contactPhone" name="contactPhone" type="tel" value="{{contactPhone}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
+                </div>
+            </div>
+            <div class="flex justify-end">
+                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">Enregistrer</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Évènements : se chargent à part. -->
+    <div hx-get="/collaborators/{{collaboratorId}}/events" hx-trigger="load" hx-swap="outerHTML"></div>
 
     <!-- Reversement -->
     <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
@@ -88,7 +120,7 @@
             <h2 class="text-sm font-medium">Valeurs par défaut des évènements</h2>
             <span id="toast-defaults" class="text-xs text-success"></span>
         </div>
-        <p class="text-xs text-muted mb-3">Pré-remplies à la création d'un évènement dans ce lieu, et modifiables évènement par évènement.</p>
+        <p class="text-xs text-muted mb-3">Pré-remplies à la création d'un évènement chez ce collaborateur, et modifiables évènement par évènement.</p>
         <p class="text-xs text-muted mb-3">L'<strong>acompte</strong> se déduit du prix du bijou réglé sur place et reste inférieur au prix du bracelet (23 €). Sans montant, la réservation est gratuite. Changer le montant ne modifie pas les sessions existantes.</p>
         <form hx-patch="/collaborators/{{collaboratorId}}/defaults"
               hx-target="#toast-defaults" hx-swap="innerHTML"
@@ -157,12 +189,12 @@
             <h2 class="text-sm font-medium">Archivage</h2>
             <span id="toast-archive" class="text-xs"></span>
         </div>
-        <p class="text-xs text-muted mb-3">Un lieu archivé n'est plus proposé pour les nouveaux évènements. Ses évènements existants ne changent pas.</p>
+        <p class="text-xs text-muted mb-3">Un collaborateur archivé n'est plus proposé pour les nouveaux évènements. Ses évènements existants ne changent pas.</p>
         <button hx-post="/collaborators/{{collaboratorId}}/archive"
                 hx-target="#toast-archive" hx-swap="innerHTML"
                 hx-confirm="Archiver « {{name}} » ?"
                 class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm text-secondary hover:border-secondary hover:text-primary transition-colors">
-            Archiver ce lieu
+            Archiver ce collaborateur
         </button>
     </section>
     {{/archived}}

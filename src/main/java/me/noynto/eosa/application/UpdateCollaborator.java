@@ -13,19 +13,19 @@ public record UpdateCollaborator(
 
     public Result handle(Command command) {
         if (command.collaboratorId == null || command.collaboratorId.value() == null) {
-            throw new RuntimeException("L'identifiant du lieu est nécessaire.");
+            throw new RuntimeException("L'identifiant du collaborateur est nécessaire.");
         }
         if (command.name == null || command.name.isBlank()) {
-            throw new RuntimeException("Le nom du lieu est requis.");
+            throw new RuntimeException("Le nom du collaborateur est requis.");
         }
         if (command.address == null || command.address.isBlank()) {
-            throw new RuntimeException("L'adresse du lieu est requise.");
+            throw new RuntimeException("L'adresse du collaborateur est requise.");
         }
         if (command.postalCode == null || command.postalCode.isBlank()) {
-            throw new RuntimeException("Le code postal du lieu est requis.");
+            throw new RuntimeException("Le code postal du collaborateur est requis.");
         }
         if (command.city == null || command.city.isBlank()) {
-            throw new RuntimeException("La ville du lieu est requise.");
+            throw new RuntimeException("La ville du collaborateur est requise.");
         }
         String linkUrl = blankToNull(command.linkUrl());
         if (linkUrl != null && !isWebUrl(linkUrl)) {
@@ -33,7 +33,7 @@ public record UpdateCollaborator(
         }
 
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId)
-                .orElseThrow(() -> new RuntimeException("Le lieu " + command.collaboratorId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Le collaborateur " + command.collaboratorId.value() + " n'existe pas."));
 
         collaborator.setName(command.name().strip());
         collaborator.setDescription(blankToNull(command.description()));

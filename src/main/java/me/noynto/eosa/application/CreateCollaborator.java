@@ -12,16 +12,16 @@ public record CreateCollaborator(
 
     public Result handle(Command command) {
         if (command.name == null || command.name.isBlank()) {
-            throw new RuntimeException("Le nom du lieu est requis.");
+            throw new RuntimeException("Le nom du collaborateur est requis.");
         }
         if (command.address == null || command.address.isBlank()) {
-            throw new RuntimeException("L'adresse du lieu est requise.");
+            throw new RuntimeException("L'adresse du collaborateur est requise.");
         }
         if (command.postalCode == null || command.postalCode.isBlank()) {
-            throw new RuntimeException("Le code postal du lieu est requis.");
+            throw new RuntimeException("Le code postal du collaborateur est requis.");
         }
         if (command.city == null || command.city.isBlank()) {
-            throw new RuntimeException("La ville du lieu est requise.");
+            throw new RuntimeException("La ville du collaborateur est requise.");
         }
 
         Collaborator collaborator = new Collaborator();

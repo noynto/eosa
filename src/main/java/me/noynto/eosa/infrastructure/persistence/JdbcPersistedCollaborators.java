@@ -31,7 +31,25 @@ public record JdbcPersistedCollaborators(
                 ids.add(new CollaboratorId(resultSet.getString("id")));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire les lieux d'atelier.", e);
+            throw new RuntimeException("Impossible de lire les collaborateurs.", e);
+        }
+        return ids.stream();
+    }
+
+    @Override
+    public Stream<CollaboratorId> readIds(String stripeSignupToken) {
+        String sql = "SELECT id FROM collaborators WHERE stripe_signup_token = ?";
+        List<CollaboratorId> ids = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, stripeSignupToken);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    ids.add(new CollaboratorId(resultSet.getString("id")));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Impossible de lire les collaborateurs.", e);
         }
         return ids.stream();
     }
@@ -47,7 +65,8 @@ public record JdbcPersistedCollaborators(
         String sql = """
                 SELECT id, name, description, address, postal_code, city, link_url, image_id,
                        default_capacity, default_duration_minutes, archived,
-                       default_booking_amount_cents, stripe_account_id
+                       default_booking_amount_cents, stripe_account_id,
+                       contact_name, contact_email, contact_phone, stripe_signup_token
                 FROM collaborators WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -60,7 +79,7 @@ public record JdbcPersistedCollaborators(
                 return Optional.of(toCollaborator(resultSet));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible de lire le lieu d'atelier " + collaboratorId.value() + ".", e);
+            throw new RuntimeException("Impossible de lire le collaborateur " + collaboratorId.value() + ".", e);
         }
     }
 
@@ -72,15 +91,18 @@ public record JdbcPersistedCollaborators(
         String sql = """
                 INSERT INTO collaborators (id, name, description, address, postal_code, city, link_url, image_id,
                                              default_capacity, default_duration_minutes, archived,
-                                             default_booking_amount_cents, stripe_account_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                             default_booking_amount_cents, stripe_account_id,
+                                             contact_name, contact_email, contact_phone, stripe_signup_token)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
                     address = EXCLUDED.address, postal_code = EXCLUDED.postal_code, city = EXCLUDED.city,
                     link_url = EXCLUDED.link_url, image_id = EXCLUDED.image_id,
                     default_capacity = EXCLUDED.default_capacity,
                     default_duration_minutes = EXCLUDED.default_duration_minutes, archived = EXCLUDED.archived,
                     default_booking_amount_cents = EXCLUDED.default_booking_amount_cents,
-                    stripe_account_id = EXCLUDED.stripe_account_id
+                    stripe_account_id = EXCLUDED.stripe_account_id,
+                    contact_name = EXCLUDED.contact_name, contact_email = EXCLUDED.contact_email,
+                    contact_phone = EXCLUDED.contact_phone, stripe_signup_token = EXCLUDED.stripe_signup_token
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -97,9 +119,13 @@ public record JdbcPersistedCollaborators(
             statement.setBoolean(11, collaborator.isArchived());
             statement.setObject(12, collaborator.getDefaultBookingAmountCents());
             statement.setString(13, collaborator.getStripeAccountId());
+            statement.setString(14, collaborator.getContactName());
+            statement.setString(15, collaborator.getContactEmail());
+            statement.setString(16, collaborator.getContactPhone());
+            statement.setString(17, collaborator.getStripeSignupToken());
             statement.executeUpdate();
         } catch (SQLException e) {
-            throw new RuntimeException("Impossible d'écrire le lieu d'atelier " + collaborator.getId().value() + ".", e);
+            throw new RuntimeException("Impossible d'écrire le collaborateur " + collaborator.getId().value() + ".", e);
         }
         return collaborator;
     }
@@ -120,6 +146,10 @@ public record JdbcPersistedCollaborators(
         collaborator.setArchived(resultSet.getBoolean("archived"));
         collaborator.setDefaultBookingAmountCents(resultSet.getObject("default_booking_amount_cents", Integer.class));
         collaborator.setStripeAccountId(resultSet.getString("stripe_account_id"));
+        collaborator.setContactName(resultSet.getString("contact_name"));
+        collaborator.setContactEmail(resultSet.getString("contact_email"));
+        collaborator.setContactPhone(resultSet.getString("contact_phone"));
+        collaborator.setStripeSignupToken(resultSet.getString("stripe_signup_token"));
         return collaborator;
     }
 

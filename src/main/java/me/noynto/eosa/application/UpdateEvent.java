@@ -41,7 +41,7 @@ public record UpdateEvent(
             throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         if (command.collaboratorId == null || command.collaboratorId.value() == null) {
-            throw new RuntimeException("Le lieu de l'évènement est requis.");
+            throw new RuntimeException("Le collaborateur de l'évènement est requis.");
         }
         if (command.startsAt == null) {
             throw new RuntimeException("La date et l'heure de début sont requises.");
@@ -64,9 +64,9 @@ public record UpdateEvent(
         boolean collaboratorChanged = !event.getCollaboratorId().equals(command.collaboratorId());
         if (collaboratorChanged) {
             Collaborator collaborator = collaboratorProvider.read(command.collaboratorId)
-                    .orElseThrow(() -> new RuntimeException("Le lieu " + command.collaboratorId.value() + " n'existe pas."));
+                    .orElseThrow(() -> new RuntimeException("Le collaborateur " + command.collaboratorId.value() + " n'existe pas."));
             if (collaborator.isArchived()) {
-                throw new RuntimeException("Le lieu « " + collaborator.getName() + " » est archivé.");
+                throw new RuntimeException("Le collaborateur « " + collaborator.getName() + " » est archivé.");
             }
         }
         Instant startsAt = command.startsAt().atZone(Event.ZONE).toInstant();
@@ -81,12 +81,12 @@ public record UpdateEvent(
                 .toList();
         int occupiedPlaces = EventPlaces.occupied(bookings, now);
         if (occupiedPlaces > 0 && collaboratorChanged) {
-            throw new RuntimeException("Le lieu ne peut plus changer : " + occupiedPlaces
+            throw new RuntimeException("Le collaborateur ne peut plus changer : " + occupiedPlaces
                     + " place(s) déjà réservée(s). Annulez l'évènement et créez-en un nouveau.");
         }
         String externalBookingUrl = Event.normalizeExternalBookingUrl(command.externalBookingUrl());
         if (externalBookingUrl != null && occupiedPlaces > 0) {
-            throw new RuntimeException("Les inscriptions ne peuvent plus se faire sur le site du lieu : " + occupiedPlaces
+            throw new RuntimeException("Les inscriptions ne peuvent plus se faire sur le site du collaborateur : " + occupiedPlaces
                     + " place(s) déjà réservée(s) ici. Annulez l'évènement et créez-en un nouveau.");
         }
         boolean activityPresenceChanged = event.hasActivity()

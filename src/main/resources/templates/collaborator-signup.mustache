@@ -1,0 +1,19 @@
+{{> partials/event-head}}
+<main id="main">
+    <p class="label muted">{{collaboratorName}}</p>
+    {{#due}}
+    <h1 class="headline">Recevoir votre part</h1>
+    <p>EOSA vous verse votre part des évènements collaboratifs avec Stripe, son prestataire de paiement. Vous renseignez votre identité et votre compte bancaire directement chez Stripe&nbsp;: EOSA ne les voit pas.</p>
+    <p>Prévoyez une pièce d’identité et votre IBAN, environ 10 minutes.</p>
+    <form method="post" action="/collaborators/signup/{{token}}"><button type="submit" class="btn filled">S’inscrire chez Stripe</button></form>
+    {{/due}}
+    {{#pending}}
+    <h1 class="headline">Vérification en cours</h1>
+    <p>Stripe vérifie vos informations. Vous n’avez rien à faire ; revenez sur cette page plus tard pour voir le résultat.</p>
+    {{/pending}}
+    {{#done}}
+    <h1 class="headline">Inscription terminée</h1>
+    <p>Merci, EOSA peut vous verser votre part.</p>
+    {{/done}}
+</main>
+{{> partials/event-foot}}

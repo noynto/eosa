@@ -2,7 +2,7 @@
 
 <div class="flex items-center justify-between gap-3 mb-6">
     <h1 class="text-xl font-medium">Évènements collaboratifs</h1>
-    <!-- Le formulaire a besoin des lieux : il se charge à chaque ouverture de la fenêtre, donc toujours à jour. -->
+    <!-- Le formulaire a besoin des collaborateurs : il se charge à chaque ouverture de la fenêtre, donc toujours à jour. -->
     <button hx-get="/events/new" hx-target="#modal-body" hx-swap="innerHTML"
             onclick="document.getElementById('modal').classList.remove('hidden')"
             class="bg-primary text-accent px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors shrink-0">

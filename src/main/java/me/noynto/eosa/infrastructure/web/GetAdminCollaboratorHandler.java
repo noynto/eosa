@@ -28,6 +28,9 @@ public record GetAdminCollaboratorHandler(ReadCollaborator readCollaborator) imp
             model.put("defaultDurationMinutes", collaborator.getDefaultDurationMinutes());
             model.put("defaultBookingAmount", EventFormat.centsInput(collaborator.getDefaultBookingAmountCents()));
             model.put("stripeAccountId", collaborator.getStripeAccountId() != null ? collaborator.getStripeAccountId() : "");
+            model.put("contactName", collaborator.getContactName() != null ? collaborator.getContactName() : "");
+            model.put("contactEmail", collaborator.getContactEmail() != null ? collaborator.getContactEmail() : "");
+            model.put("contactPhone", collaborator.getContactPhone() != null ? collaborator.getContactPhone() : "");
             model.put("archived", collaborator.isArchived());
             model.put("hasImage", hasImage);
             model.put("imageId", hasImage ? collaborator.getImageId().value() : "");

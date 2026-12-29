@@ -15,11 +15,11 @@ public record ReadStripeAccountOfCollaborator(
 
     public Result handle(Command command) {
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId())
-                .orElseThrow(() -> new RuntimeException("Ce lieu n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Ce collaborateur n'existe pas."));
         if (collaborator.getStripeAccountId() == null) {
-            return new Result(false, Optional.empty());
+            return new Result(collaborator, false, Optional.empty());
         }
-        return new Result(true, connectedAccountProvider.read(collaborator.getStripeAccountId()));
+        return new Result(collaborator, true, connectedAccountProvider.read(collaborator.getStripeAccountId()));
     }
 
     public record Command(
@@ -29,6 +29,7 @@ public record ReadStripeAccountOfCollaborator(
 
     /** @param account vide si aucun compte n'est saisi, ou si Stripe ne le reconnaît pas */
     public record Result(
+            Collaborator collaborator,
             boolean filled,
             Optional<ConnectedAccount> account
     ) {

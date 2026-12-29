@@ -26,6 +26,7 @@
 | GET | `/gift-cards/success` | Retour de Stripe : active la carte payée et envoie l'e-mail ; aucun code n'est affiché |
 | GET | `/gift-cards/{token}` | Page imprimable d'une carte, ouverte par son jeton (jamais par son code) |
 | GET, POST | `/workshops*` | Anciennes adresses (e-mails déjà envoyés, moteurs de recherche) : redirection permanente (`308`) vers `/events*` |
+| GET, POST | `/collaborators/signup/{token}` | Lien donné à un collaborateur : où en est son compte Stripe, et ouverture de l'inscription par le bouton (`303` vers Stripe) |
 | GET | `/events` | Page des ateliers et prochaines sessions |
 | GET | `/events/{id}` | Page d'une session (lieu, réservation, liste d'attente) |
 | GET | `/events/upcoming` | Fragment : la section « Prochains ateliers » de l'accueil (les trois prochaines sessions programmées, dont chaque carte se charge ensuite par `.../card`) ; vide, donc sans section, quand aucune session n'est à venir |
@@ -69,6 +70,9 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | POST | `/events/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
 | GET | `/events/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
 | POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
+| PATCH | `/collaborators/{id}/contact` | Contact du collaborateur |
+| GET | `/collaborators/{id}/events` | Fragment : ses évènements et sa part de chacun |
+| POST | `/collaborators/{id}/stripe-account/invite` | Crée le compte connecté et le lien d'inscription |
 | GET, PATCH | `/collaborators/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
 | GET, POST | `/events/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
 | GET | `/collaborators/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |

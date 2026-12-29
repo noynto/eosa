@@ -19,16 +19,16 @@ public record CreateEvent(
 
     public Result handle(Command command) {
         if (command.collaboratorId == null || command.collaboratorId.value() == null) {
-            throw new RuntimeException("Le lieu de l'évènement est requis.");
+            throw new RuntimeException("Le collaborateur de l'évènement est requis.");
         }
         if (command.startsAt == null) {
             throw new RuntimeException("La date et l'heure de début sont requises.");
         }
 
         Collaborator collaborator = collaboratorProvider.read(command.collaboratorId)
-                .orElseThrow(() -> new RuntimeException("Le lieu " + command.collaboratorId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Le collaborateur " + command.collaboratorId.value() + " n'existe pas."));
         if (collaborator.isArchived()) {
-            throw new RuntimeException("Le lieu « " + collaborator.getName() + " » est archivé.");
+            throw new RuntimeException("Le collaborateur « " + collaborator.getName() + " » est archivé.");
         }
 
         Instant startsAt = command.startsAt().atZone(Event.ZONE).toInstant();
@@ -40,7 +40,7 @@ public record CreateEvent(
         Event.checkCapacity(capacity);
         Event.checkDuration(durationMinutes);
         String externalBookingUrl = Event.normalizeExternalBookingUrl(command.externalBookingUrl());
-        // L'acompte, saisi ou repris de la valeur par défaut du lieu.
+        // L'acompte, saisi ou repris de la valeur par défaut du collaborateur.
         Integer bookingAmountCents = command.bookingAmountCents() != null
                 ? command.bookingAmountCents() : collaborator.getDefaultBookingAmountCents();
         Event.checkBookingAmount(bookingAmountCents);
@@ -68,10 +68,10 @@ public record CreateEvent(
 
     /**
      * @param startsAt        date et heure de début, en heure de Paris
-     * @param durationMinutes durée ; celle par défaut du lieu si absente
-     * @param capacity        nombre de places ; celui par défaut du lieu si absent
-     * @param externalBookingUrl page d'inscription du lieu si les inscriptions se font sur son site, sinon vide
-     * @param bookingAmountCents acompte par place, en centimes ; celui par défaut du lieu si absent
+     * @param durationMinutes durée ; celle par défaut du collaborateur si absente
+     * @param capacity        nombre de places ; celui par défaut du collaborateur si absent
+     * @param externalBookingUrl page d'inscription du collaborateur si les inscriptions se font sur son site, sinon vide
+     * @param bookingAmountCents acompte par place, en centimes ; celui par défaut du collaborateur si absent
      * @param activityName       activité du collaborateur, vide s'il n'en propose pas
      * @param cancellationHours  délai d'annulation en heures ; 72 si absent
      */

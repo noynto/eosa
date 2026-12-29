@@ -31,6 +31,7 @@ import me.noynto.eosa.infrastructure.fetch.mondialrelay.config.MondialRelayTrack
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayShipmentResource;
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayTrackingResource;
 import me.noynto.eosa.shipping.ShippingLabelProvider;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedAccountSignupLinks;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedCheckouts;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedConnectedAccounts;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedTransfers;
@@ -123,6 +124,8 @@ public class Bootstrap {
         StripeFetchedConnectedAccounts stripeFetchedConnectedAccounts =
             new StripeFetchedConnectedAccounts(stripeConnectResource);
         StripeFetchedTransfers stripeFetchedTransfers = new StripeFetchedTransfers(stripeConnectResource);
+        StripeFetchedAccountSignupLinks stripeFetchedAccountSignupLinks =
+            new StripeFetchedAccountSignupLinks(stripeConnectResource);
 
         // UTILS
         CryptProvider cryptProvider = new SecuredCrypts();
@@ -445,6 +448,22 @@ public class Bootstrap {
             eventWaitlistEntryProvider,
             clock
         );
+        UpdateContactOfCollaborator updateContactOfCollaborator = new UpdateContactOfCollaborator(collaboratorProvider);
+        InviteCollaboratorToStripe inviteCollaboratorToStripe = new InviteCollaboratorToStripe(
+            collaboratorProvider,
+            stripeFetchedConnectedAccounts,
+            clock
+        );
+        ReadStripeSignup readStripeSignup = new ReadStripeSignup(collaboratorProvider, stripeFetchedConnectedAccounts);
+        StartStripeSignup startStripeSignup = new StartStripeSignup(
+            collaboratorProvider,
+            stripeFetchedConnectedAccounts,
+            stripeFetchedAccountSignupLinks
+        );
+        ReadCollaboratorEvents readCollaboratorEvents = new ReadCollaboratorEvents(
+            eventProvider,
+            eventBookingProvider
+        );
         ReadEventPayout readEventPayout = new ReadEventPayout(
             eventProvider,
             collaboratorProvider,
@@ -763,6 +782,7 @@ public class Bootstrap {
                             "Disallow: /cart\n" +
                             "Disallow: /checkout/\n" +
                             "Disallow: /events/bookings/\n" +
+                            "Disallow: /collaborators/\n" +
                             "Disallow: /events/waitlist/\n" +
                             "\n" +
                             "Sitemap: " +
@@ -873,6 +893,10 @@ public class Bootstrap {
                 "/events/{id}/card",
                 new GetEventCardHandler(readEvent, clock)
             );
+
+            // Inscription d'un collaborateur chez Stripe, par le lien qu'on lui a transmis.
+            javalinConfig.routes.get("/collaborators/signup/{token}", new GetStripeSignupHandler(readStripeSignup, baseUrl));
+            javalinConfig.routes.post("/collaborators/signup/{token}", new PostStripeSignupHandler(startStripeSignup, baseUrl));
 
             // Anciennes adresses des évènements.
             var redirectFormerWorkshopUrl = new RedirectFormerWorkshopUrlHandler();
@@ -1262,9 +1286,21 @@ public class Bootstrap {
                 "/collaborators/{id}/defaults",
                 new UpdateDefaultsOfCollaboratorHandler(updateDefaultsOfCollaborator)
             );
+            javalinConfig.routes.patch(
+                "/collaborators/{id}/contact",
+                new UpdateContactOfCollaboratorHandler(updateContactOfCollaborator)
+            );
+            javalinConfig.routes.get(
+                "/collaborators/{id}/events",
+                new GetAdminCollaboratorEventsHandler(readCollaboratorEvents, clock)
+            );
+            javalinConfig.routes.post(
+                "/collaborators/{id}/stripe-account/invite",
+                new InviteCollaboratorToStripeHandler(inviteCollaboratorToStripe)
+            );
             javalinConfig.routes.get(
                 "/collaborators/{id}/stripe-account",
-                new GetAdminStripeAccountOfCollaboratorHandler(readStripeAccountOfCollaborator)
+                new GetAdminStripeAccountOfCollaboratorHandler(readStripeAccountOfCollaborator, baseUrl)
             );
             javalinConfig.routes.patch(
                 "/collaborators/{id}/stripe-account",

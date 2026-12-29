@@ -18,6 +18,7 @@ public record StripeHttpClient(
 
     private static final URI STRIPE_BASE = URI.create("https://api.stripe.com");
     private static final Gson GSON = new Gson();
+    private static final String V2_VERSION = "2026-12-16.endive";
 
     public <T> T get(String path, Class<T> type) throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder()
@@ -69,6 +70,27 @@ public record StripeHttpClient(
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .header("Idempotency-Key", idempotencyKey)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 400) {
+            throw new StripeRefusedException(response.statusCode(), "Stripe a refusé la demande (" + response.statusCode() + ") : " + response.body());
+        }
+        return GSON.fromJson(response.body(), type);
+    }
+
+    /**
+     * POST de l'API v2 (comptes connectés) : corps JSON et version d'API obligatoire. Une réponse d'erreur lève une
+     * exception.
+     */
+    public <T> T postV2(String path, Object body, String idempotencyKey, Class<T> type)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(STRIPE_BASE.resolve(path))
+                .header("Authorization", "Bearer " + properties.secretKey())
+                .header("Stripe-Version", V2_VERSION)
+                .header("Content-Type", "application/json")
+                .header("Idempotency-Key", idempotencyKey)
+                .POST(HttpRequest.BodyPublishers.ofString(GSON.toJson(body)))
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() >= 400) {
