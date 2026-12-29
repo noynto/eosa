@@ -25,18 +25,19 @@
 | GET, POST | `/gift-cards` | Achat d'une carte cadeau : page (non indexée tant que les textes ne sont pas écrits) ; le `POST` (champ piège + limite par IP) crée la carte en attente et la session Stripe puis redirige vers le paiement ; un refus réaffiche la page (422) |
 | GET | `/gift-cards/success` | Retour de Stripe : active la carte payée et envoie l'e-mail ; aucun code n'est affiché |
 | GET | `/gift-cards/{token}` | Page imprimable d'une carte, ouverte par son jeton (jamais par son code) |
-| GET | `/workshops` | Page des ateliers et prochaines sessions |
-| GET | `/workshops/sessions/{id}` | Page d'une session (lieu, réservation, liste d'attente) |
-| GET | `/workshops/upcoming` | Fragment : la section « Prochains ateliers » de l'accueil (les trois prochaines sessions programmées, dont chaque carte se charge ensuite par `.../card`) ; vide, donc sans section, quand aucune session n'est à venir |
-| GET | `/workshops/sessions/{id}/card` | Fragment : carte d'une session (rafraîchie toutes les 30 s) |
-| GET | `/workshops/sessions/{id}/quote` | Fragment : récapitulatif d'une réservation (places, carte cadeau, acompte, activité, reste à payer), pour htmx |
-| POST | `/workshops/sessions/{id}/bookings` | Demande de réservation (champ piège + limite par IP) |
-| POST | `/workshops/sessions/{id}/waitlist` | Inscription en liste d'attente (avant l'ouverture ou session complète) |
-| GET | `/workshops/bookings/{token}` | Page de la réservation : en attente de paiement, confirmée, expirée ou annulée |
-| POST | `/workshops/bookings/{token}/confirm` | Réservation gratuite : confirme l'adresse depuis le bouton de la page ouverte par le lien de l'e-mail, puis redirige (`303`) |
-| GET | `/workshops/bookings/{token}/paid` | Retour de Stripe : le site interroge Stripe, confirme la réservation si le paiement a abouti, puis redirige (`303`) vers la page de la réservation |
-| GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'au délai réglé sur la session ; demande le remboursement, exécuté par la tâche périodique) |
-| GET/POST | `/workshops/waitlist/{token}/leave` | Sortie de la liste d'attente depuis le lien de l'e-mail |
+| GET, POST | `/workshops*` | Anciennes adresses (e-mails déjà envoyés, moteurs de recherche) : redirection permanente (`308`) vers `/events*` |
+| GET | `/events` | Page des ateliers et prochaines sessions |
+| GET | `/events/{id}` | Page d'une session (lieu, réservation, liste d'attente) |
+| GET | `/events/upcoming` | Fragment : la section « Prochains ateliers » de l'accueil (les trois prochaines sessions programmées, dont chaque carte se charge ensuite par `.../card`) ; vide, donc sans section, quand aucune session n'est à venir |
+| GET | `/events/{id}/card` | Fragment : carte d'une session (rafraîchie toutes les 30 s) |
+| GET | `/events/{id}/quote` | Fragment : récapitulatif d'une réservation (places, carte cadeau, acompte, activité, reste à payer), pour htmx |
+| POST | `/events/{id}/bookings` | Demande de réservation (champ piège + limite par IP) |
+| POST | `/events/{id}/waitlist` | Inscription en liste d'attente (avant l'ouverture ou session complète) |
+| GET | `/events/bookings/{token}` | Page de la réservation : en attente de paiement, confirmée, expirée ou annulée |
+| POST | `/events/bookings/{token}/confirm` | Réservation gratuite : confirme l'adresse depuis le bouton de la page ouverte par le lien de l'e-mail, puis redirige (`303`) |
+| GET | `/events/bookings/{token}/paid` | Retour de Stripe : le site interroge Stripe, confirme la réservation si le paiement a abouti, puis redirige (`303`) vers la page de la réservation |
+| GET/POST | `/events/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'au délai réglé sur la session ; demande le remboursement, exécuté par la tâche périodique) |
+| GET/POST | `/events/waitlist/{token}/leave` | Sortie de la liste d'attente depuis le lien de l'e-mail |
 
 Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`), `robots.txt` et `sitemap.xml` sont déclarés directement dans `Bootstrap`.
 
@@ -48,7 +49,7 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 |---|---|---|
 | GET/POST | `/sign-in` | Connexion (pose le cookie `identity-session-id`) |
 | GET | `/` | Tableau de bord : une coquille dont chaque bloc se charge par htmx, avec son propre cas d'usage |
-| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/orders`, `/dashboard/workshops`, `/dashboard/offers` | Blocs du tableau de bord (fragments htmx) : e-mails non partis (204 quand tout va bien), à faire (fabriquer, expédier, suivre), chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues), dernières commandes, prochains ateliers, cartes cadeau, codes de promotion et catalogue |
+| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/orders`, `/dashboard/events`, `/dashboard/offers` | Blocs du tableau de bord (fragments htmx) : e-mails non partis (204 quand tout va bien), à faire (fabriquer, expédier, suivre), chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues), dernières commandes, prochains ateliers, cartes cadeau, codes de promotion et catalogue |
 | * | `/jewels*`, `/metal-colors*`, `/charms*` | Catalogue ; `PATCH /jewels/{id}/name` renomme un bijou (nom non vide, espaces retirés ; le titre de la fiche est remplacé par `hx-swap-oob`) ; `PATCH /jewels/{id}/published-at` corrige la date de publication d'un bijou déjà publié (un jour, jamais dans le futur) ; `POST` et `DELETE /jewels/{id}/video` envoient (multipart, MP4 en H.264 de 8 Mo au plus) ou retirent la vidéo d'un bijou |
 | GET | `/orders`, `/orders/{id}`, `/orders/badge` | Commandes : liste filtrée (état, recherche), détail, pastille « à fabriquer » du menu (fragment htmx) |
 | POST | `/orders/{id}/craft` | « Pièce fabriquée » : crée l'étiquette Mondial Relay (poids et dimensions du colis saisis) et passe la commande à fabriquée ; en cas d'échec, message en fragment (422) et la commande reste à fabriquer |
@@ -58,19 +59,19 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | GET | `/orders/{id}/label` | PDF de l'étiquette (redirection vers l'adresse protégée du transporteur), commande fabriquée ou expédiée ; ne modifie rien |
 | * | `/promo-codes*` | Codes de promotion : liste, création, modification des règles (`PATCH`), activation et désactivation (`POST .../activate`, `.../deactivate`), suppression d'un code jamais utilisé (`DELETE`) ; la page d'un code liste les commandes qui l'ont utilisé |
 | * | `/collections*` | Collections : liste, création, modification (`PATCH`), vidéo et affiche (`POST .../media`, multipart, MP4 en H.264 de 8 Mo au plus), bijoux (`PATCH .../jewels`), publication et archivage (`POST .../publish`, `.../archive` ; la publication publie les bijoux en brouillon et est refusée si l'un est incomplet), suppression d'une collection non publiée (`DELETE`) ; `GET .../jewels` est le fragment htmx de la liste à cocher |
-| * | `/page-videos/{workshops,home,story}` | Vidéo d'une page (ateliers, section « Fabrication » de l'accueil, histoire) : consultation, envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
+| * | `/page-videos/{events,home,story}` | Vidéo d'une page (ateliers, section « Fabrication » de l'accueil, histoire) : consultation, envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
 | GET | `/videos/{id}` | Vidéo d'une collection, par plage (même handler que la boutique), pour l'aperçu de la fiche |
-| * | `/gift-cards*` | Cartes cadeau : liste, émission d'une carte offerte (`POST`), détail avec journal, recrédit (`POST .../restore`), débit à un atelier (`POST .../workshop`) et annulation (`POST .../void`) |
-| * | `/workshop-venues*` | Lieux des ateliers : création, modification, photo, archivage |
-| * | `/workshops*` | Sessions (évènements) : création, modification (acompte, activité du collaborateur, délai d'annulation), annulation, export CSV des montants d'activité par mois (`/workshops/activities.csv`) ; réservations (annulation, présente, absente) et liste d'attente |
-| GET | `/workshops/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
-| GET | `/workshops/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
-| POST | `/workshops/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
-| GET | `/workshops/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
-| POST | `/workshops/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
-| GET, PATCH | `/workshop-venues/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
-| GET, POST | `/workshops/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
-| GET | `/workshop-venues/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |
+| * | `/gift-cards*` | Cartes cadeau : liste, émission d'une carte offerte (`POST`), détail avec journal, recrédit (`POST .../restore`), débit à un atelier (`POST .../event`) et annulation (`POST .../void`) |
+| * | `/collaborators*` | Lieux des ateliers : création, modification, photo, archivage |
+| * | `/events*` | Sessions (évènements) : création, modification (acompte, activité du collaborateur, délai d'annulation), annulation, export CSV des montants d'activité par mois (`/events/activities.csv`) ; réservations (annulation, présente, absente) et liste d'attente |
+| GET | `/events/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
+| GET | `/events/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
+| POST | `/events/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
+| GET | `/events/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
+| POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
+| GET, PATCH | `/collaborators/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
+| GET, POST | `/events/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
+| GET | `/collaborators/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |
 | GET | `/images/{id}` | Images (miniatures) |
 
 L'administration est une PWA installable : son service worker (`public/sw.js`) ne met jamais les pages en cache, seulement les fichiers statiques et les images.
@@ -87,7 +88,7 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 
 ## Page d'un évènement
 
-`/workshops/sessions/{id}` la page d'une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/event-head`), leur style (`public/event.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/event.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
+`/events/{id}` la page d'une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/event-head`), leur style (`public/event.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/event.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
 
 ## htmx
 
@@ -95,7 +96,7 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - **Réponses de l'administration** : succès → `HX-Redirect` (aller sur une page) ou `HX-Refresh` (recharger) ; refus métier → statut 422 avec le fragment `partials/inline-error` rendu par `InlineError.render(ctx, e)`, affiché dans la cible (`hx-target`). Jamais de message concaténé dans du HTML en Java (voir [sécurité](security.md)). La configuration `htmx.config.responseHandling` de `header-admin` laisse afficher les réponses 422.
 - **Appels complémentaires** : le handler d'une page n'appelle qu'un cas d'usage ; les informations d'un autre cas d'usage se chargent par un fragment htmx (voir [architecture](architecture.md#pages-composées-avec-htmx)).
 - **Confirmations** : `hx-confirm` ouvre la boîte de dialogue maison de `footer-admin` au lieu du `confirm()` du navigateur.
-- **Formulaires publics** (réservation et liste d'attente d'une session) : envoyés par htmx (`hx-post`, `hx-target` sur leur bloc, `hx-swap="outerHTML"`). Un refus s'affiche sous le formulaire (`#form-error`, statut 422 et en-têtes `HX-Retarget` / `HX-Reswap` posés par `WorkshopFormResponse`), et ce qui a été saisi reste en place ; un succès remplace le formulaire par sa confirmation. Le site a besoin de JavaScript pour s'afficher (Tailwind est compilé dans le navigateur), mais le formulaire garde `method="post"` : sans htmx, la même réponse arrive sur une page simple (`workshop-form-result`) avec un lien de retour. La page d'une session déclare `htmx.config.responseHandling` pour accepter les 422, comme l'administration.
+- **Formulaires publics** (réservation et liste d'attente d'une session) : envoyés par htmx (`hx-post`, `hx-target` sur leur bloc, `hx-swap="outerHTML"`). Un refus s'affiche sous le formulaire (`#form-error`, statut 422 et en-têtes `HX-Retarget` / `HX-Reswap` posés par `EventFormResponse`), et ce qui a été saisi reste en place ; un succès remplace le formulaire par sa confirmation. Le site a besoin de JavaScript pour s'afficher (Tailwind est compilé dans le navigateur), mais le formulaire garde `method="post"` : sans htmx, la même réponse arrive sur une page simple (`event-form-result`) avec un lien de retour. La page d'une session déclare `htmx.config.responseHandling` pour accepter les 422, comme l'administration.
 
 ## Liens envoyés par e-mail
 

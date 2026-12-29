@@ -5,7 +5,7 @@ import me.noynto.eosa.infrastructure.fetch.stripe.resource.StripeCheckoutSession
 import me.noynto.eosa.shared.CartId;
 import me.noynto.eosa.shared.CheckoutId;
 import me.noynto.eosa.shared.CheckoutSessionId;
-import me.noynto.eosa.shared.WorkshopBookingId;
+import me.noynto.eosa.shared.EventBookingId;
 import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.JewelId;
@@ -153,9 +153,9 @@ public record StripeFetchedCheckouts(
         if (giftCardId != null && !giftCardId.isBlank()) {
             checkout.setGiftCardId(new GiftCardId(giftCardId));
         }
-        String workshopBookingId = stripeSession.metadata("workshop_booking_id");
-        if (workshopBookingId != null && !workshopBookingId.isBlank()) {
-            checkout.setWorkshopBookingId(new WorkshopBookingId(workshopBookingId));
+        String eventBookingId = stripeSession.metadata("workshop_booking_id");
+        if (eventBookingId != null && !eventBookingId.isBlank()) {
+            checkout.setEventBookingId(new EventBookingId(eventBookingId));
         }
         var customer = stripeSession.customerDetails();
         if (customer != null) {
@@ -183,8 +183,8 @@ public record StripeFetchedCheckouts(
         if (checkout.getGiftCardId() != null) {
             return writeGiftCard(checkout);
         }
-        if (checkout.getWorkshopBookingId() != null) {
-            return writeWorkshopBooking(checkout);
+        if (checkout.getEventBookingId() != null) {
+            return writeEventBooking(checkout);
         }
         try {
             List<StripeCheckoutSessionResource.LineItem> lineItems = checkout.getItems()
@@ -238,21 +238,21 @@ public record StripeFetchedCheckouts(
     }
 
     /** Session de paiement d'une réservation d'atelier : une ligne par place, la réservation en métadonnée. */
-    private Checkout writeWorkshopBooking(Checkout checkout) {
+    private Checkout writeEventBooking(Checkout checkout) {
         if (checkout.getItems() == null || checkout.getItems().isEmpty() || checkout.getExpiresAt() == null) {
             throw new IllegalArgumentException("Une session de réservation porte au moins une ligne et une date d'expiration.");
         }
         try {
-            var stripeCheckoutSession = checkoutSessionResource.postWorkshopBooking(
+            var stripeCheckoutSession = checkoutSessionResource.postEventBooking(
                     checkout.getItems().stream()
                             .map(item -> new StripeCheckoutSessionResource.LineItem(
                                     item.getName(), item.getUnitPrice(), item.getQuantity(), null, null, null))
                             .toList(),
-                    checkout.getWorkshopBookingId().value(),
+                    checkout.getEventBookingId().value(),
                     checkout.getCustomerEmail(),
                     checkout.getExpiresAt().getEpochSecond(),
-                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken() + "/paid",
-                    baseUrl + "/workshops/bookings/" + checkout.getWorkshopBookingToken(),
+                    baseUrl + "/events/bookings/" + checkout.getEventBookingToken() + "/paid",
+                    baseUrl + "/events/bookings/" + checkout.getEventBookingToken(),
                     checkout.getUsedGiftCardId() != null && checkout.getUsedGiftCardAmount() != null
                             && checkout.getUsedGiftCardAmount().signum() > 0
                             ? new StripeCheckoutSessionResource.GiftCardDiscount(

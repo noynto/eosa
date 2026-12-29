@@ -1,0 +1,21 @@
+<div id="event-quote" aria-live="polite" class="stack">
+    <h2 class="title">Maintenant, en ligne</h2>
+    <div class="list">
+        <div><span>Acompte bijoux · {{seats}} × {{unit}}</span><span>{{depositTotal}}</span></div>
+        {{#hasActivity}}<div><span>Réservation {{activityName}} · {{seats}} × {{activityUnit}}</span><span>{{activityTotal}}</span></div>{{/hasActivity}}
+        {{#hasGiftCard}}<div><span>Carte cadeau</span><span>− {{giftCardAmount}}</span></div>{{/hasGiftCard}}
+        <div><strong>À payer</strong><span>{{payNow}}</span></div>
+    </div>
+    {{#hasGiftCardLeft}}<p class="help">Il vous restera {{giftCardLeft}} sur la carte.</p>{{/hasGiftCardLeft}}
+    {{#hasRefusal}}<p role="alert" class="msg error">{{giftCardRefusal}}</p>{{/hasRefusal}}
+    <h2 class="title">Le jour même, par place</h2>
+    <div class="list">
+        <div><span>Collier ({{necklacePrice}})</span><span>{{necklaceOnSite}}</span></div>
+        <div><span>Bracelet ({{braceletPrice}})</span><span>{{braceletOnSite}}</span></div>
+    </div>
+    <p class="help">L’acompte est déjà déduit. Votre carte cadeau EOSA peut aussi régler ce montant.</p>
+</div>
+
+<!-- Mis à jour avec le récapitulatif (échange hors bande de htmx) : le bouton et la phrase de paiement. -->
+<span id="submit-label" hx-swap-oob="true">{{submitLabel}}</span>
+<p id="payment-note" hx-swap-oob="true" class="help">{{#coveredByGiftCard}}Votre carte cadeau règle toute la réservation : aucun paiement par carte bancaire.{{/coveredByGiftCard}}{{^coveredByGiftCard}}Paiement sécurisé sur la page de Stripe.{{/coveredByGiftCard}}</p>

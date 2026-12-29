@@ -52,12 +52,12 @@ class StripeCheckoutSessionParamsTest {
     }
 
     @Test
-    void workshopBookingSessionChargesOneLinePerSeatAndCarriesTheBookingInMetadata() {
-        var params = resource.buildWorkshopBookingParams(
+    void eventBookingSessionChargesOneLinePerSeatAndCarriesTheBookingInMetadata() {
+        var params = resource.buildEventBookingParams(
                 List.of(new StripeCheckoutSessionResource.LineItem("Acompte — atelier EOSA", new BigDecimal("10.00"), 3, null, null, null),
                         new StripeCheckoutSessionResource.LineItem("Réservation — Yoga", new BigDecimal("15.00"), 3, null, null, null)),
                 "booking-1", "marie@example.com", 1_700_000_000L,
-                "https://shop/workshops/bookings/tok/paid", "https://shop/workshops/bookings/tok");
+                "https://shop/events/bookings/tok/paid", "https://shop/events/bookings/tok");
 
         assertTrue(params.contains("metadata[workshop_booking_id]=booking-1"), params.toString());
         assertTrue(params.contains("line_items[0][quantity]=3"), params.toString());

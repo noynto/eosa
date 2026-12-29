@@ -15,5 +15,5 @@ public enum GiftCardMovementKind {
     /** Montant rendu à la main par l'administration (ajoute au solde). */
     RESTORED,
     /** Montant utilisé à un atelier, réglé sur place et saisi par l'administration (retire du solde). */
-    SPENT_AT_WORKSHOP
+    SPENT_AT_EVENT
 }

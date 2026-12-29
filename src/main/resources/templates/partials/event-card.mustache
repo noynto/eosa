@@ -1,0 +1,54 @@
+<article hx-get="/events/{{eventId}}/card" hx-trigger="every 30s" hx-swap="outerHTML"
+         class="border border-bg-border rounded-2xl overflow-hidden flex flex-col bg-bg">
+    <a href="/events/{{eventId}}" class="block aspect-[4/3] bg-bg-soft overflow-hidden">
+        {{#hasCollaboratorImage}}
+        <img src="/images/{{collaboratorImageId}}" alt="{{collaboratorName}}" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500">
+        {{/hasCollaboratorImage}}
+        {{^hasCollaboratorImage}}
+        <img src="/workshops.webp" alt="Pierres naturelles et perles de l'évènement" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500">
+        {{/hasCollaboratorImage}}
+    </a>
+    <div class="p-5 flex flex-col gap-1 flex-1">
+        <p class="text-xs text-secondary tracking-widest uppercase">{{label}}</p>
+        <h3 class="font-serif text-2xl leading-tight">
+            <a href="/events/{{eventId}}" class="hover:text-secondary transition-colors inline-block py-2 -my-2">{{collaboratorName}}</a>
+        </h3>
+        <p class="text-xs text-secondary mb-2">{{collaboratorCity}}</p>
+        <p class="text-sm font-medium">{{date}}</p>
+        <p class="text-sm text-secondary mb-2">{{timeRange}}</p>
+        {{#hasAmount}}<p class="text-xs text-secondary mb-4">{{amountLine}}</p>{{/hasAmount}}
+        {{^hasAmount}}<div class="mb-2"></div>{{/hasAmount}}
+
+        <div class="mt-auto flex items-center justify-between gap-3">
+            {{#bookedElsewhere}}
+            <span class="text-xs text-secondary">Inscriptions sur le site du lieu</span>
+            <a href="{{externalBookingUrl}}" target="_blank" rel="noopener" class="bg-secondary text-bg px-5 min-h-11 inline-flex items-center rounded-full text-xs font-medium hover:bg-primary transition-colors shrink-0">
+                S'inscrire
+            </a>
+            {{/bookedElsewhere}}
+            {{#notOpenYet}}
+            <div class="flex flex-col">
+                <span class="text-xs font-medium">Ouverture des réservations {{countdown}}</span>
+                <span class="text-xs text-muted">le {{bookingOpensAt}}</span>
+            </div>
+            <a href="/events/{{eventId}}#me-prevenir" class="border border-bg-border px-4 min-h-11 inline-flex items-center rounded-full text-xs text-secondary hover:border-secondary transition-colors shrink-0">
+                Me prévenir
+            </a>
+            {{/notOpenYet}}
+            {{#open}}
+            <span class="text-xs {{#lastPlace}}text-primary font-medium{{/lastPlace}}{{^lastPlace}}text-secondary{{/lastPlace}}">
+                {{#lastPlace}}Dernière place{{/lastPlace}}{{^lastPlace}}{{remainingPlaces}}{{/lastPlace}}
+            </span>
+            <a href="/events/{{eventId}}" class="bg-secondary text-bg px-5 min-h-11 inline-flex items-center rounded-full text-xs font-medium hover:bg-primary transition-colors shrink-0">
+                Réserver
+            </a>
+            {{/open}}
+            {{#full}}
+            <span class="text-xs font-medium">Complet</span>
+            <a href="/events/{{eventId}}" class="border border-bg-border px-5 min-h-11 inline-flex items-center rounded-full text-xs text-secondary hover:border-secondary transition-colors shrink-0">
+                Voir
+            </a>
+            {{/full}}
+        </div>
+    </div>
+</article>

@@ -49,7 +49,7 @@ final class GiftCardFormat {
             case RELEASED -> "Libéré";
             case VOIDED -> "Annulation";
             case RESTORED -> "Recrédité";
-            case SPENT_AT_WORKSHOP -> "Évènement";
+            case SPENT_AT_EVENT -> "Évènement";
         };
     }
 
@@ -57,7 +57,7 @@ final class GiftCardFormat {
     static String movementSign(GiftCardMovementKind kind) {
         return switch (kind) {
             case ISSUED, RELEASED, RESTORED -> "+";
-            case RESERVED, VOIDED, SPENT_AT_WORKSHOP -> "−";
+            case RESERVED, VOIDED, SPENT_AT_EVENT -> "−";
             case USED -> "";
         };
     }

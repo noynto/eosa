@@ -1,0 +1,28 @@
+<section aria-labelledby="next-events" class="lg:col-span-2 bg-bg border border-bg-border rounded-xl p-5">
+    <div class="flex items-center justify-between gap-3 mb-2">
+        <h2 id="next-events" class="text-sm font-medium">Prochains évènements</h2>
+        <a href="/events" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Tout voir</a>
+    </div>
+    {{#hasEvents}}
+    <ul class="flex flex-col">
+        {{#events}}
+        <li class="border-b border-bg-border last:border-0">
+            <a href="/events/{{id}}" class="block py-3 hover:text-secondary transition-colors">
+                <span class="flex items-baseline justify-between gap-3">
+                    <span class="text-sm font-medium">{{date}}</span>
+                    <span class="text-xs text-secondary">{{timeRange}}</span>
+                </span>
+                <span class="block text-xs text-secondary">{{collaborator}}</span>
+                <span class="flex items-center gap-3 mt-2">
+                    <span class="flex-1 h-1.5 rounded-full bg-bg-border" role="img" aria-label="{{ariaLabel}}"><span class="block h-1.5 rounded-full bg-primary" style="width:{{percent}}%"></span></span>
+                    <span class="text-xs text-secondary whitespace-nowrap">{{status}}</span>
+                </span>
+            </a>
+        </li>
+        {{/events}}
+    </ul>
+    {{/hasEvents}}
+    {{^hasEvents}}
+    <p class="text-xs text-muted py-4">Aucun évènement à venir.</p>
+    {{/hasEvents}}
+</section>

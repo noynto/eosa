@@ -13,12 +13,12 @@ import me.noynto.eosa.infrastructure.persistence.JdbcPersistedMetalColors;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedOrders;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedPageVideos;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedVideos;
-import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopBookings;
-import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopSessions;
+import me.noynto.eosa.infrastructure.persistence.JdbcPersistedEventBookings;
+import me.noynto.eosa.infrastructure.persistence.JdbcPersistedEvents;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedGiftCards;
 import me.noynto.eosa.infrastructure.persistence.JdbcPersistedPromoCodes;
-import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopVenues;
-import me.noynto.eosa.infrastructure.persistence.JdbcPersistedWorkshopWaitlistEntries;
+import me.noynto.eosa.infrastructure.persistence.JdbcPersistedCollaborators;
+import me.noynto.eosa.infrastructure.persistence.JdbcPersistedEventWaitlistEntries;
 import org.flywaydb.core.Flyway;
 
 import javax.sql.DataSource;
@@ -123,24 +123,24 @@ public class JdbcConfiguration {
         return new JdbcPersistedGiftCards(dataSource);
     }
 
-    public JdbcPersistedWorkshopVenues workshopVenues() {
-        return new JdbcPersistedWorkshopVenues(dataSource);
+    public JdbcPersistedCollaborators collaborators() {
+        return new JdbcPersistedCollaborators(dataSource);
     }
 
-    public JdbcPersistedWorkshopSessions workshopSessions() {
-        return new JdbcPersistedWorkshopSessions(dataSource);
+    public JdbcPersistedEvents events() {
+        return new JdbcPersistedEvents(dataSource);
     }
 
     public JdbcPersistedOrders orders() {
         return new JdbcPersistedOrders(dataSource);
     }
 
-    public JdbcPersistedWorkshopBookings workshopBookings() {
-        return new JdbcPersistedWorkshopBookings(dataSource);
+    public JdbcPersistedEventBookings eventBookings() {
+        return new JdbcPersistedEventBookings(dataSource);
     }
 
-    public JdbcPersistedWorkshopWaitlistEntries workshopWaitlistEntries() {
-        return new JdbcPersistedWorkshopWaitlistEntries(dataSource);
+    public JdbcPersistedEventWaitlistEntries eventWaitlistEntries() {
+        return new JdbcPersistedEventWaitlistEntries(dataSource);
     }
 
 }

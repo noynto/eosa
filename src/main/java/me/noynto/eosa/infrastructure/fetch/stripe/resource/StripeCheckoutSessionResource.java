@@ -147,11 +147,11 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
      * la réservation en métadonnée {@code workshop_booking_id}, et surtout pas de {@code client_reference_id} (le
      * rattrapage des commandes ne prend que les sessions d'un panier).
      */
-    public CheckoutSession postWorkshopBooking(List<LineItem> lineItems, String workshopBookingId, String customerEmail,
+    public CheckoutSession postEventBooking(List<LineItem> lineItems, String eventBookingId, String customerEmail,
                                                long expiresAt, String successUrl, String cancelUrl,
                                                GiftCardDiscount giftCardDiscount)
             throws IOException, InterruptedException {
-        List<String> params = buildWorkshopBookingParams(lineItems, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
+        List<String> params = buildEventBookingParams(lineItems, eventBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
         if (giftCardDiscount != null) {
             // Une carte cadeau paie une part : un coupon à son montant, comme pour le panier.
             String couponId = createCoupon(giftCardDiscount.amount(), "Carte cadeau");
@@ -162,7 +162,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
         return http.post("/v1/checkout/sessions", String.join("&", params), CheckoutSession.class);
     }
 
-    List<String> buildWorkshopBookingParams(List<LineItem> lineItems, String workshopBookingId, String customerEmail,
+    List<String> buildEventBookingParams(List<LineItem> lineItems, String eventBookingId, String customerEmail,
                                             long expiresAt, String successUrl, String cancelUrl) {
         List<String> params = new ArrayList<>();
         params.add("mode=payment");
@@ -180,7 +180,7 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
             params.add("customer_email=" + StripeHttpClient.encode(customerEmail));
         }
         params.add("expires_at=" + expiresAt);
-        params.add("metadata[workshop_booking_id]=" + StripeHttpClient.encode(workshopBookingId));
+        params.add("metadata[workshop_booking_id]=" + StripeHttpClient.encode(eventBookingId));
         return params;
     }
 

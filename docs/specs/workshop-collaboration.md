@@ -25,7 +25,7 @@ Il n'y a **qu'un modèle** : la session d'atelier est l'évènement. Sans activi
 ## Ce qui est livré
 
 - **Données** (migration V31) : activité (nom, description, montant par place) et délai d'annulation sur la session, montant d'activité sur la réservation ; la nature du montant (acompte ou supplément) disparaît. Sans acompte, la réservation reste gratuite (et sans activité possible).
-- **Public** : page de l'évènement et formulaire en trois étapes (places, coordonnées, vérification et paiement), page de la réservation. Toutes les sessions utilisent cette page et restent listées sur `/workshops`.
+- **Public** : page de l'évènement et formulaire en trois étapes (places, coordonnées, vérification et paiement), page de la réservation. Toutes les sessions utilisent cette page et restent listées sur `/events`.
 - **E-mails** : les huit e-mails d'atelier au même style.
 - **Administration** : acompte, activité facultative et délai sur la session ; export CSV mensuel des montants d'activité à reverser.
 - Ne change plus après la première place réservée : la présence d'une activité et le délai d'annulation.
@@ -37,7 +37,7 @@ Paiement et transfert séparés : EOSA encaisse tout, puis transfère la part de
 - **Compte** : l'identifiant `acct_…` se saisit sur la page du lieu (« Reversement »), qui indique si Stripe accepte de le payer. La plateforme Connect doit être activée sur le compte Stripe d'EOSA.
 - **Quand** : bouton « Verser sa part » sur la page de l'évènement, une fois celui-ci terminé. Jamais pour un évènement annulé, et une seule fois.
 - **Combien** : les montants d'activité encaissés (carte bancaire et carte cadeau), moins les remboursements demandés ou faits. Une absente ou une annulation tardive laisse sa part entière. Aucuns frais retenus : EOSA les prend à sa charge. L'acompte bijou reste à EOSA.
-- **Sûreté** : le transfert porte le groupe `workshop-<id de l'évènement>` ; un transfert déjà présent chez Stripe est repris au lieu d'en créer un second, et une clé d'idempotence couvre le double clic.
+- **Sûreté** : le transfert porte le groupe `event-<id de l'évènement>` ; un transfert déjà présent chez Stripe est repris au lieu d'en créer un second, et une clé d'idempotence couvre le double clic.
 - **Solde** : Stripe refuse le transfert si le solde disponible d'EOSA ne suffit pas (virements automatiques vers la banque, paiements pas encore disponibles). Il se refait plus tard avec le même bouton.
 - **Après le versement**, un remboursement ne reprend rien au collaborateur : rembourser d'abord, verser ensuite.
 - L'export CSV des montants d'activité indique ce qui a déjà été versé par Stripe.

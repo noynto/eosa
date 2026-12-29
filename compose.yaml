@@ -10,11 +10,11 @@
 #   docker compose run --rm send-test-email
 #   docker compose run --rm settle-orders
 #   docker compose run --rm settle-gift-cards
-#   docker compose run --rm expire-pending-workshop-bookings
-#   docker compose run --rm announce-workshop-booking-openings
-#   docker compose run --rm send-workshop-reminders
-#   docker compose run --rm retry-workshop-emails
-#   docker compose run --rm purge-workshop-personal-data
+#   docker compose run --rm expire-pending-event-bookings
+#   docker compose run --rm announce-event-booking-openings
+#   docker compose run --rm send-event-reminders
+#   docker compose run --rm retry-event-emails
+#   docker compose run --rm purge-event-personal-data
 #
 # Works without any configuration. To override a value, set it in a .env file next to
 # this one (see .env.example); unset variables fall back to the defaults below.
@@ -150,13 +150,13 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # Equivalent of the expire-pending-workshop-bookings CronJob.
-  expire-pending-workshop-bookings:
+  # Equivalent of the expire-pending-event-bookings CronJob.
+  expire-pending-event-bookings:
     <<: *eosa-container
     profiles: [jobs]
     environment:
       <<: *eosa-environment
-      EOSA_EXPIRE_PENDING_WORKSHOP_BOOKINGS_TASK: "true"
+      EOSA_EXPIRE_PENDING_EVENT_BOOKINGS_TASK: "true"
     depends_on:
       postgres:
         condition: service_healthy
@@ -210,49 +210,49 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # Equivalent of the announce-workshop-booking-openings CronJob.
-  announce-workshop-booking-openings:
+  # Equivalent of the announce-event-booking-openings CronJob.
+  announce-event-booking-openings:
     <<: *eosa-container
     profiles: [jobs]
     environment:
       <<: *eosa-environment
-      EOSA_ANNOUNCE_WORKSHOP_BOOKING_OPENINGS_TASK: "true"
+      EOSA_ANNOUNCE_EVENT_BOOKING_OPENINGS_TASK: "true"
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
 
-  # Equivalent of the send-workshop-reminders CronJob.
-  send-workshop-reminders:
+  # Equivalent of the send-event-reminders CronJob.
+  send-event-reminders:
     <<: *eosa-container
     profiles: [jobs]
     environment:
       <<: *eosa-environment
-      EOSA_SEND_WORKSHOP_REMINDERS_TASK: "true"
+      EOSA_SEND_EVENT_REMINDERS_TASK: "true"
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
 
-  # Equivalent of the purge-workshop-personal-data CronJob.
-  purge-workshop-personal-data:
+  # Equivalent of the purge-event-personal-data CronJob.
+  purge-event-personal-data:
     <<: *eosa-container
     profiles: [jobs]
     environment:
       <<: *eosa-environment
-      EOSA_PURGE_WORKSHOP_PERSONAL_DATA_TASK: "true"
+      EOSA_PURGE_EVENT_PERSONAL_DATA_TASK: "true"
     depends_on:
       postgres:
         condition: service_healthy
     restart: "no"
 
-  # Equivalent of the retry-workshop-emails CronJob.
-  retry-workshop-emails:
+  # Equivalent of the retry-event-emails CronJob.
+  retry-event-emails:
     <<: *eosa-container
     profiles: [jobs]
     environment:
       <<: *eosa-environment
-      EOSA_RETRY_WORKSHOP_EMAILS_TASK: "true"
+      EOSA_RETRY_EVENT_EMAILS_TASK: "true"
     depends_on:
       postgres:
         condition: service_healthy

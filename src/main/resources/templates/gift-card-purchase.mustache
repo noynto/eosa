@@ -23,9 +23,9 @@
                     </div>
                     {{/presets}}
                 </div>
-                {{#hasWorkshopPresets}}
+                {{#hasEventPresets}}
                 <div class="grid grid-cols-2 gap-3">
-                    {{#workshopPresets}}
+                    {{#eventPresets}}
                     <div>
                         <input type="radio" id="preset-{{value}}" name="preset" value="{{value}}" class="peer sr-only" {{#checked}}checked{{/checked}}>
                         <label for="preset-{{value}}"
@@ -34,9 +34,9 @@
                             <span class="text-xs">{{label}}</span>
                         </label>
                     </div>
-                    {{/workshopPresets}}
+                    {{/eventPresets}}
                 </div>
-                {{/hasWorkshopPresets}}
+                {{/hasEventPresets}}
                 <div class="flex flex-col gap-1.5 mt-2">
                     <label for="amount" class="text-xs text-secondary">Ou un autre montant, de {{minimum}} à {{maximum}} €</label>
                     <input id="amount" name="amount" type="text" inputmode="numeric" placeholder="ex. 70" value="{{amount}}"
