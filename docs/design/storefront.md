@@ -1,6 +1,19 @@
 # Design system : la boutique
 
-La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. **Exception** : la page d'un évènement et celle d'une réservation suivent Material 3 Expressive (voir [collaborations](../specs/workshop-collaboration.md)). C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
+La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. La boutique passe **progressivement à Material 3 Expressive** (voir ci-dessous) ; les règles de cette page restent celles des pages qui n'y sont pas encore passées. C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
+
+## Passage à Material 3 Expressive
+
+| Étape | Pages | État |
+|---|---|---|
+| Socle | Navigation, panier en haut à droite, bannière de livraison, pied de page, couleurs et police | en place |
+| Évènements | Liste, page d'un évènement, réservation | page et réservation en place |
+| Achat | Panier, retour de paiement | panier en place |
+| Bijoux, accueil, autres pages | Fiche et grilles, accueil, carte cadeau, histoire, aide, légal | à faire |
+
+- **Socle** (`public/shell.css`, `public/shell.js`, `partials/shell-top` et `shell-bottom`) : commun à toutes les pages publiques. Cinq destinations (Boutique, Bijoux, Évènements, Cadeau, Histoire) : rail à gauche à partir de 600 px, barre en bas en dessous. Colliers et Bracelets sont dans le pied de page.
+- **Pages en Material 3** (`partials/m3-head`, `public/m3.css`) : sans Tailwind, thèmes clair et sombre.
+- **Pages en Tailwind** (`partials/header-main`) : nouvelles couleurs et police (`public/tailwind.boutique.js`), thème clair seulement (`data-theme="light"`) jusqu'à leur passage. L'administration ne change pas.
 
 ## Ce qu'on prend à Material, ce qu'on laisse
 

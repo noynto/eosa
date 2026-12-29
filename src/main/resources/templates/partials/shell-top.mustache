@@ -1,0 +1,16 @@
+<!-- Lien d'évitement : premier élément atteint au clavier, visible seulement quand il a le focus. -->
+<a class="skip" href="#main">Aller au contenu</a>
+<nav class="rail" aria-label="Navigation principale">
+<a class="logo" href="/">eosa.</a>
+{{> nav-items}}
+</nav>
+<!-- Fermé par partials/shell-bottom. -->
+<div class="shell">
+<header class="top">
+    <a class="logo" href="/">eosa.</a>
+    <div class="ship" hx-get="/shipping/banner" hx-trigger="load" hx-swap="outerHTML" aria-hidden="true"></div>
+    <a class="cartbtn" href="/cart" data-section="/cart">
+        <span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 3 7v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-4zM3 7h18M16 11a4 4 0 0 1-8 0"/></svg><span hx-get="/header/cart-count" hx-trigger="load" hx-swap="innerHTML"></span></span>
+        <span class="cartlabel">Panier</span>
+    </a>
+</header>

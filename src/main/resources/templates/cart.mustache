@@ -1,177 +1,114 @@
-{{> partials/header-main}}
+{{> partials/m3-head}}
 
-<section class="px-5 md:px-8 pt-10 pb-4">
-    <div class="flex items-baseline justify-between">
-        <h1 class="font-serif text-3xl font-normal">Votre panier</h1>
-        <span class="text-xs text-secondary">{{itemCountLabel}}</span>
+<main id="main" class="wide">
+    <div class="heading">
+        <h1 class="headline">Votre panier</h1>
+        {{#hasItems}}<p class="muted">{{itemCountLabel}}</p>{{/hasItems}}
     </div>
-</section>
 
-<section class="px-5 md:px-8 pb-12 grid md:grid-cols-[1.6fr_1fr] gap-6">
-
-    <div class="flex flex-col gap-3.5 {{^hasItems}}md:col-span-2{{/hasItems}}">
-        {{^hasItems}}
-            <div class="py-16 flex flex-col items-center gap-5 text-center">
-                <p class="text-secondary text-sm">Votre panier est vide.</p>
-                <a href="/jewels" class="inline-flex items-center justify-center min-h-11 bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">Voir la collection</a>
-            </div>
-        {{/hasItems}}
-        {{#items}}
-            <div class="bg-bg border border-bg-border rounded-3xl p-4 grid grid-cols-[80px_1fr_auto] md:grid-cols-[100px_1fr_auto] gap-4 md:gap-5 items-center">
-                <div class="bg-bg-soft aspect-square rounded-2xl overflow-hidden">
-                    {{#hasImage}}
-                        <img src="/images/{{imageId}}" class="w-full h-full object-cover" alt="{{name}}">
-                    {{/hasImage}}
-                </div>
-                <div>
-                    <div class="font-serif text-lg mb-1">{{name}}</div>
-                    {{#hasMetalColor}}
-                    <div class="flex items-center gap-1.5 text-xs text-secondary mb-2">
-                        {{#hasMetalColorImage}}<img src="/images/{{metalColorImageId}}" alt="" class="w-4 h-4 rounded-full object-cover">{{/hasMetalColorImage}}
-                        <span>{{metalColorName}}</span>
-                    </div>
-                    {{/hasMetalColor}}
-                    {{#hasCharms}}
-                    <div class="flex flex-col gap-1 mb-2">
-                        {{#charms}}
-                        <div class="flex items-center gap-1.5 text-xs text-secondary">
-                            {{#hasImage}}<img src="/images/{{imageId}}" alt="" class="w-4 h-4 rounded-full object-cover">{{/hasImage}}
-                            <span>+ {{name}} ({{price}} €)</span>
-                        </div>
-                        {{/charms}}
-                    </div>
-                    {{/hasCharms}}
-                    <div class="flex gap-3 items-center mt-3">
-                        <div class="flex items-center bg-bg-soft rounded-full">
-                            <button class="w-11 h-11 text-secondary text-sm" aria-label="Retirer une unité"
-                                    hx-patch="/cart/items/{{id}}"
-                                    hx-vals='{"quantity": "{{decrementedQuantity}}"}'
-                                    hx-target="body" hx-swap="outerHTML">−</button>
-                            <span class="px-3 text-primary text-sm">{{quantity}}</span>
-                            <button class="w-11 h-11 text-secondary text-sm" aria-label="Ajouter une unité"
-                                    hx-patch="/cart/items/{{id}}"
-                                    hx-vals='{"quantity": "{{incrementedQuantity}}"}'
-                                    hx-target="body" hx-swap="outerHTML">+</button>
-                        </div>
-                        <button class="min-h-11 text-xs text-muted hover:text-secondary transition-colors"
-                                hx-delete="/cart/items/{{id}}"
-                                hx-target="body" hx-swap="outerHTML">Retirer</button>
-                    </div>
-                </div>
-                <div class="font-serif text-lg self-start pt-1">{{lineTotal}} €</div>
-            </div>
-        {{/items}}
+    {{^hasItems}}
+    <div class="empty">
+        <span class="shape"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 3 7v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-4zM3 7h18M16 11a4 4 0 0 1-8 0"/></svg></span>
+        <h2 class="title">Votre panier est vide</h2>
+        <p>Choisissez un bijou, fait à la main à Nancy.</p>
+        <a class="btn filled" href="/jewels">Voir les bijoux</a>
     </div>
+    {{/hasItems}}
 
     {{#hasItems}}
-    <aside>
-        <div class="bg-bg-soft p-6 rounded-3xl md:sticky md:top-5">
-            <div class="font-serif text-xl mb-5">Récapitulatif</div>
-            <div class="flex flex-col gap-3 mb-4">
-                <div class="flex justify-between text-sm text-secondary">
-                    <span>Sous-total</span>
-                    <span class="text-primary">{{subtotal}} €</span>
-                </div>
-                {{#hasDiscount}}
-                <div class="flex justify-between text-sm text-secondary">
-                    <span>Code {{promoCode}}</span>
-                    <span class="text-success font-medium">−{{discount}} €</span>
-                </div>
-                {{/hasDiscount}}
-                {{#hasGiftCardDeduction}}
-                <div class="flex justify-between text-sm text-secondary">
-                    <span>Carte cadeau</span>
-                    <span class="text-success font-medium">−{{giftCardDeduction}} €</span>
-                </div>
-                {{/hasGiftCardDeduction}}
-                <div class="flex justify-between text-sm text-secondary">
-                    <span>Livraison</span>
-                    {{#isShippingPaid}}
-                        <span class="text-primary font-medium">{{shippingAmount}} €</span>
-                    {{/isShippingPaid}}
-                    {{^isShippingPaid}}
-                        <span class="text-success font-medium">Offerte</span>
-                    {{/isShippingPaid}}
-                </div>
+    <div class="basket">
+        <div class="stack">
+            <div class="err-sum" id="problem" role="alert" tabindex="-1" hidden><b>Le code n’a pas été appliqué</b><a href="#">Vérifiez le code saisi</a></div>
+            <div class="free">
+                {{#hasRemainingForFreeShipping}}<label for="freebar">Plus que {{remaining}} € pour la livraison offerte.</label>{{/hasRemainingForFreeShipping}}
+                {{^hasRemainingForFreeShipping}}<label for="freebar">La livraison est offerte.</label>{{/hasRemainingForFreeShipping}}
+                <progress id="freebar" max="{{progressMax}}" value="{{progressValue}}"></progress>
             </div>
+            <ul class="lines">
+                {{#items}}
+                <li class="line">
+                    <div class="thumb">{{#hasImage}}<img src="/images/{{imageId}}" alt="">{{/hasImage}}</div>
+                    <div class="what">
+                        <h2 class="name">{{name}}</h2>
+                        {{#hasMetalColor}}<p class="help">{{#hasMetalColorImage}}<img src="/images/{{metalColorImageId}}" alt="">{{/hasMetalColorImage}}{{metalColorName}}</p>{{/hasMetalColor}}
+                        {{#charms}}<p class="help">{{#hasImage}}<img src="/images/{{imageId}}" alt="">{{/hasImage}}+ {{name}} ({{price}} €)</p>{{/charms}}
+                    </div>
+                    <b class="amount">{{lineTotal}} €</b>
+                    <div class="qty">
+                        <div class="stepper" role="group" aria-label="Quantité de {{name}}">
+                            <button type="button" aria-label="Retirer une unité" hx-patch="/cart/items/{{id}}" hx-vals='{"quantity": "{{decrementedQuantity}}"}'><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                            <span>{{quantity}}</span>
+                            <button type="button" aria-label="Ajouter une unité" hx-patch="/cart/items/{{id}}" hx-vals='{"quantity": "{{incrementedQuantity}}"}'><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+                        </div>
+                        <button type="button" class="textbtn" hx-delete="/cart/items/{{id}}">Retirer<span class="sr"> {{name}}</span></button>
+                    </div>
+                </li>
+                {{/items}}
+            </ul>
+            <a class="textbtn" href="/jewels">Continuer mes achats</a>
+        </div>
 
+        <aside class="summary" aria-labelledby="summary-title">
+            <h2 class="title" id="summary-title">Récapitulatif</h2>
+            <div class="sums">
+                <div><span>Sous-total</span><b>{{subtotal}} €</b></div>
+                {{#hasDiscount}}<div><span>Code {{promoCode}}</span><b>−{{discount}} €</b></div>{{/hasDiscount}}
+                {{#hasGiftCardDeduction}}<div><span>Carte cadeau</span><b>−{{giftCardDeduction}} €</b></div>{{/hasGiftCardDeduction}}
+                <div><span>Livraison</span><b>{{#isShippingPaid}}{{shippingAmount}} €{{/isShippingPaid}}{{^isShippingPaid}}Offerte{{/isShippingPaid}}</b></div>
+            </div>
             {{#canEnterPromoCode}}
-            <form hx-post="/cart/promo-code" hx-target="#promo-error" hx-swap="innerHTML" class="mb-4">
-                <label for="promo-code" class="block text-xs text-secondary mb-2">Code de promotion</label>
-                <div class="flex gap-2">
-                    <input id="promo-code" name="code" type="text" required maxlength="30" autocomplete="off" autocapitalize="characters"
-                           class="min-w-0 flex-1 bg-bg border border-bg-border rounded-full px-4 min-h-11 text-sm uppercase focus:border-secondary">
-                    <button type="submit"
-                            class="min-h-11 px-5 rounded-full border border-bg-border text-sm text-primary hover:border-secondary transition-colors shrink-0">Appliquer</button>
-                </div>
-                <div id="promo-error" class="mt-2 text-xs" aria-live="polite"></div>
+            <form class="code" hx-post="/cart/promo-code" hx-target="#promo-code-error" hx-swap="innerHTML">
+                <div class="field"><label for="promo-code">Code de promotion <span class="opt">(facultatif)</span></label><input id="promo-code" name="code" type="text" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="promo-code-error"></div>
+                <button type="submit" class="btn outlined">Appliquer<span class="sr"> : code de promotion</span></button>
+                <div id="promo-code-error" class="code-error" data-input="promo-code" role="status"></div>
+                <p class="help">Un code de promotion ne se cumule pas avec une carte cadeau.</p>
             </form>
             {{/canEnterPromoCode}}
             {{#hasPromoCode}}
-            <div class="mb-4">
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="text-secondary">Code de promotion : <span class="text-primary font-medium">{{promoCode}}</span></span>
-                    <button class="min-h-11 text-xs text-muted hover:text-secondary transition-colors"
-                            hx-delete="/cart/promo-code">Retirer</button>
-                </div>
-                {{#hasPromoRefusal}}<div class="text-xs text-error" role="status">{{promoRefusal}}</div>{{/hasPromoRefusal}}
+            <div>
+                <div class="applied"><span>Code de promotion : <b>{{promoCode}}</b></span><button type="button" class="textbtn" hx-delete="/cart/promo-code">Retirer<span class="sr"> : code de promotion</span></button></div>
+                {{#hasPromoRefusal}}<p class="err-msg" role="status">{{promoRefusal}}</p>{{/hasPromoRefusal}}
             </div>
             {{/hasPromoCode}}
             {{#canEnterGiftCard}}
-            <form hx-post="/cart/gift-card" hx-target="#gift-card-error" hx-swap="innerHTML" class="mb-4">
-                <label for="gift-card-code" class="block text-xs text-secondary mb-2">Carte cadeau</label>
-                <div class="flex gap-2">
-                    <input id="gift-card-code" name="code" type="text" required maxlength="30" autocomplete="off" autocapitalize="characters"
-                           class="min-w-0 flex-1 bg-bg border border-bg-border rounded-full px-4 min-h-11 text-sm uppercase focus:border-secondary">
-                    <button type="submit"
-                            class="min-h-11 px-5 rounded-full border border-bg-border text-sm text-primary hover:border-secondary transition-colors shrink-0">Appliquer</button>
-                </div>
-                <div id="gift-card-error" class="mt-2 text-xs" aria-live="polite"></div>
-                <p class="mt-2 text-xs text-muted">Une carte cadeau ne se cumule pas avec un code de promotion. Elle paie les bijoux, pas la livraison.</p>
+            <form class="code" hx-post="/cart/gift-card" hx-target="#gift-card-code-error" hx-swap="innerHTML">
+                <div class="field"><label for="gift-card-code">Carte cadeau <span class="opt">(facultatif)</span></label><input id="gift-card-code" name="code" type="text" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="gift-card-code-error"></div>
+                <button type="submit" class="btn outlined">Appliquer<span class="sr"> : carte cadeau</span></button>
+                <div id="gift-card-code-error" class="code-error" data-input="gift-card-code" role="status"></div>
+                <p class="help">Elle paie les bijoux, pas la livraison.</p>
             </form>
             {{/canEnterGiftCard}}
             {{#hasGiftCard}}
-            <div class="mb-4">
-                <div class="flex items-center justify-between gap-3 text-sm">
-                    <span class="text-secondary">Carte cadeau : <span class="text-primary font-medium">{{giftCardCode}}</span></span>
-                    <button class="min-h-11 text-xs text-muted hover:text-secondary transition-colors"
-                            hx-delete="/cart/gift-card">Retirer</button>
-                </div>
-                {{#hasGiftCardRefusal}}<div class="text-xs text-error" role="status">{{giftCardRefusal}}</div>{{/hasGiftCardRefusal}}
-                {{#hasGiftCardRemaining}}<div class="text-xs text-muted">Solde restant sur la carte après cette commande : {{giftCardRemaining}} €</div>{{/hasGiftCardRemaining}}
+            <div>
+                <div class="applied"><span>Carte cadeau : <b>{{giftCardCode}}</b></span><button type="button" class="textbtn" hx-delete="/cart/gift-card">Retirer<span class="sr"> : carte cadeau</span></button></div>
+                {{#hasGiftCardRefusal}}<p class="err-msg" role="status">{{giftCardRefusal}}</p>{{/hasGiftCardRefusal}}
+                {{#hasGiftCardRemaining}}<p class="help">Solde restant sur la carte après cette commande : {{giftCardRemaining}} €</p>{{/hasGiftCardRemaining}}
             </div>
             {{/hasGiftCard}}
-
-            <div class="flex justify-between items-baseline py-4 border-t border-bg-border mb-4">
-                <span class="text-sm">Total</span>
-                <span class="font-serif text-3xl">{{total}} €</span>
-            </div>
+            <div class="total"><span class="title">Total</span><b>{{total}} €</b></div>
             <form method="post" action="/checkout">
-                <button type="submit" class="w-full bg-primary text-accent py-4 rounded-full text-sm font-medium hover:bg-primary-dark transition-colors">Passer au paiement →</button>
+                <button type="submit" class="btn filled">{{#isFree}}Valider la commande{{/isFree}}{{^isFree}}Payer {{total}} €{{/isFree}}</button>
             </form>
-            <div class="mt-4 flex flex-col gap-2 text-xs text-secondary">
-                {{#hasRemainingForFreeShipping}}
-                    <div>★ Plus que {{remaining}} € pour la livraison gratuite</div>
-                {{/hasRemainingForFreeShipping}}
-                {{^hasRemainingForFreeShipping}}
-                    <div class="text-success">★ Livraison gratuite !</div>
-                {{/hasRemainingForFreeShipping}}
-                <div>♡ Emballage cadeau offert</div>
-            </div>
-        </div>
-    </aside>
+            <p class="help">Paiement sécurisé par Stripe. Vous saisissez votre adresse à l’étape suivante.</p>
+            <p class="help">Emballage cadeau offert.</p>
+        </aside>
+    </div>
+
+    <script>
+        // Un code refusé s'affiche sous le champ (inline-error) ; on le signale aussi en tête de page.
+        document.body.addEventListener('htmx:afterSwap', function (event) {
+            var zone = event.detail.target;
+            if (!zone.classList.contains('code-error')) return;
+            var input = document.getElementById(zone.dataset.input);
+            input.parentElement.classList.add('err');
+            input.setAttribute('aria-invalid', 'true');
+            var problem = document.getElementById('problem');
+            problem.querySelector('a').href = '#' + input.id;
+            problem.hidden = false;
+            problem.focus();
+        });
+    </script>
     {{/hasItems}}
+</main>
 
-</section>
-
-<script>
-    // Un code refusé (422) s'affiche sous le champ : htmx ne remplace rien sur une erreur sans cette règle.
-    htmx.config.responseHandling = [
-        {code: "204", swap: false},
-        {code: "[23]..", swap: true},
-        {code: "422", swap: true},
-        {code: "[45]..", swap: false, error: true},
-    ];
-</script>
-
-{{> partials/footer-main}}
+{{> partials/m3-foot}}

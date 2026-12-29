@@ -960,6 +960,12 @@ public class Bootstrap {
                 new GetShippingInfoHandler(shippingRuleProvider)
             );
 
+            // Hors de « /cart* » : compter les articles ne doit pas créer de panier à chaque visiteur.
+            javalinConfig.routes.get(
+                "/header/cart-count",
+                new GetCartCountHandler(readCart)
+            );
+
             // CART PART
             javalinConfig.routes.before("/cart*", ensureCartHandler);
             javalinConfig.routes.get(

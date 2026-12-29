@@ -90,9 +90,13 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
 - Les styles sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque).
 
-## Page d'un évènement
+## Socle des pages publiques
 
-`/events/{id}` la page d'une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/event-head`), leur style (`public/event.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/event.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
+Toutes les pages publiques partagent la navigation, le panier, la bannière de livraison et le pied de page (`partials/shell-top` et `shell-bottom`, styles et jetons dans `public/shell.css`). La rubrique courante est marquée par `public/shell.js`. La pastille du panier est chargée par htmx (`GET /header/cart-count`), une route hors de `/cart*` qui ne crée jamais de panier.
+
+## Pages en Material 3 (évènements, panier)
+
+`/cart`, `/events/{id}`, la page d’une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/m3-head`), leur style (`public/m3.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/m3.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
 
 ## htmx
 

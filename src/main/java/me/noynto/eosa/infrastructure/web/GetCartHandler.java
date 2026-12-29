@@ -73,7 +73,8 @@ public record GetCartHandler(ReadCart readCart, String baseUrl) implements Handl
         model.put("description", "Votre panier Eosa — bijoux faits main à Nancy.");
         model.put("ogImageUrl", baseUrl + "/hero.webp");
         model.put("canonicalUrl", baseUrl + ctx.path());
-        model.put("itemCountLabel", cart.getItems().size() + " article" + (cart.getItems().size() > 1 ? "s" : ""));
+        int units = cart.getItems().stream().mapToInt(item -> item.quantity()).sum();
+        model.put("itemCountLabel", units + " article" + (units > 1 ? "s" : ""));
         model.put("hasItems", hasItems);
         model.put("items", items);
         model.put("subtotal", price(subtotal));
@@ -106,6 +107,10 @@ public record GetCartHandler(ReadCart readCart, String baseUrl) implements Handl
         model.put("total", price(total));
         model.put("hasRemainingForFreeShipping", hasRemainingForFreeShipping);
         model.put("remaining", hasRemainingForFreeShipping ? price(remaining) : "");
+        BigDecimal freeThreshold = shipping != null ? shipping.getRule().getFreeThreshold() : BigDecimal.ONE;
+        model.put("progressMax", freeThreshold.toPlainString());
+        model.put("progressValue", subtotal.min(freeThreshold).toPlainString());
+        model.put("isFree", total.signum() <= 0);
         ctx.render("cart.mustache", model);
     }
 

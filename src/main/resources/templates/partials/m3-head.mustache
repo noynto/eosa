@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    {{#noindex}}<meta name="robots" content="noindex, nofollow">{{/noindex}}
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Eosa">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <meta property="og:image" content="{{ogImageUrl}}">
+    <meta property="og:url" content="{{canonicalUrl}}">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="{{canonicalUrl}}">
+    {{#jsonLd}}<script type="application/ld+json">{{{jsonLd}}}</script>{{/jsonLd}}
+    <link rel="icon" type="image/jpeg" href="/favicon.jpg">
+    <meta name="theme-color" content="#601414">
+    <link rel="stylesheet" href="/fonts.css">
+    <link rel="stylesheet" href="/shell.css">
+    <link rel="stylesheet" href="/m3.css">
+    <script src="/htmx.min.js"></script>
+    <script src="/m3.js" defer></script>
+</head>
+<body>
+{{> shell-top}}
