@@ -7,7 +7,7 @@ La boutique applique les [fondations](foundations.md) avec un niveau d'expressio
 | Étape | Pages | État |
 |---|---|---|
 | Socle | Navigation, panier en haut à droite, bannière de livraison, pied de page, couleurs et police | en place |
-| Évènements | Liste, page d'un évènement, réservation | page et réservation en place |
+| Évènements | Liste, cartes (liste et accueil), page d'un évènement, réservation | en place |
 | Achat | Panier, retour de paiement | panier en place |
 | Bijoux, accueil, autres pages | Fiche et grilles, accueil, carte cadeau, histoire, aide, légal | à faire |
 

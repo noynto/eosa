@@ -4,6 +4,7 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadEvent;
 import me.noynto.eosa.shared.EventId;
+import me.noynto.eosa.event.Event;
 import me.noynto.eosa.event.EventDates;
 import me.noynto.eosa.event.EventJewelPrices;
 import me.noynto.eosa.event.EventState;
@@ -11,7 +12,9 @@ import me.noynto.eosa.event.EventState;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.format.TextStyle;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -55,6 +58,9 @@ public record GetEventCardHandler(
         model.put("collaboratorCity", collaborator.getCity());
         model.put("hasCollaboratorImage", hasCollaboratorImage);
         model.put("collaboratorImageId", hasCollaboratorImage ? collaborator.getImageId().value() : "");
+        var start = event.getStartsAt().atZone(Event.ZONE);
+        model.put("day", start.getDayOfMonth());
+        model.put("month", start.getMonth().getDisplayName(TextStyle.SHORT, Locale.FRENCH));
         model.put("date", EventDates.date(event.getStartsAt()));
         model.put("timeRange", EventDates.timeRange(event));
         model.put("bookedElsewhere", bookedElsewhere);
@@ -70,8 +76,9 @@ public record GetEventCardHandler(
         model.put("amountLine", hasAmount
                 ? EventJewelPrices.euros(event.onlinePerPlaceCents()) + " en ligne par place, le reste le jour de l'évènement"
                 : "");
-        model.put("lastPlace", open && remainingPlaces == 1);
-        model.put("remainingPlaces", remainingPlaces + " places restantes");
+        model.put("placesLabel", remainingPlaces == 1 ? "Dernière place" : remainingPlaces + " places libres");
+        model.put("capacity", event.getCapacity());
+        model.put("gauge", open ? String.format(Locale.ROOT, "%.2f", 1 - (double) remainingPlaces / event.getCapacity()) : "0");
         ctx.render("partials/event-card.mustache", model);
     }
 

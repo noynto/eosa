@@ -1,167 +1,82 @@
-{{> partials/header-main}}
+{{> partials/m3-head}}
+<link rel="stylesheet" href="/event-cards.css">
+<script src="/videos.js" defer></script>
 
-<!-- Intro -->
-<!-- Même hero que l'accueil : plein écran, vidéo ou photo en fond, voile sombre sous le texte pour le contraste. -->
-<section{{#hasVideo}} data-video-box{{/hasVideo}} class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
-    {{#hasVideo}}
-    <!-- La photo de la page sert d'affiche. -->
-    <video muted loop playsinline preload="none" poster="/workshops.webp" aria-label="Un évènement EOSA en vidéo"
-           class="absolute inset-0 w-full h-full object-cover -z-20">
-        <source src="/videos/{{videoId}}" type="video/mp4">
-    </video>
-    {{/hasVideo}}
-    {{^hasVideo}}
-    <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'évènement" class="absolute inset-0 w-full h-full object-cover -z-20"/>
-    {{/hasVideo}}
-
-    <!-- Le voile suit le bloc de texte, quelle que soit sa hauteur : un fondu au-dessus, un fond uni derrière. -->
-    <div class="w-full">
-        <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
-        <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
-            <p class="text-xs text-bg tracking-widest mb-4">ÉVÈNEMENTS COLLABORATIFS</p>
-            <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
-                Créez votre<br/>propre bijou.
-            </h1>
-            <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
-                Lors de nos évènements collaboratifs, chaque participante choisit ses pierres naturelles, sa breloque et crée
-                son propre collier ou bracelet fait main, dans une ambiance chaleureuse et conviviale.
-            </p>
-            <div class="flex gap-3 flex-wrap">
-                <a href="#prochains-ateliers" class="bg-bg text-primary focus-visible:outline-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-bg-soft transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Voir les prochaines dates</a>
-                <a href="#tarifs" class="border border-bg text-bg focus-visible:outline-bg px-6 py-3 rounded-full text-sm hover:bg-bg/10 transition-colors">Voir les tarifs</a>
+<main id="main" class="wide events">
+    <section class="hero tall"{{#hasVideo}} data-video-box{{/hasVideo}}>
+        {{#hasVideo}}
+        <!-- La photo de la page sert d'affiche. -->
+        <video muted loop playsinline preload="none" poster="/workshops.webp" aria-label="Un évènement EOSA en vidéo">
+            <source src="/videos/{{videoId}}" type="video/mp4">
+        </video>
+        {{/hasVideo}}
+        {{^hasVideo}}
+        <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'évènement">
+        {{/hasVideo}}
+        <div>
+            <p class="label">Évènements collaboratifs</p>
+            <h1 class="display">Créez votre propre bijou.</h1>
+            <p>Lors de nos évènements collaboratifs, chaque participante choisit ses pierres naturelles, sa breloque et crée son propre collier ou bracelet fait main, dans une ambiance chaleureuse et conviviale.</p>
+            <div class="row">
+                <a class="btn filled" href="#prochains-ateliers">Voir les prochaines dates</a>
+                <a class="textbtn" href="#tarifs">Voir les tarifs</a>
             </div>
         </div>
-    </div>
+        {{#hasVideo}}
+        <button type="button" class="play" data-video-toggle data-name="des évènements" aria-label="Lire la vidéo des évènements">
+            {{> partials/video-toggle-icons}}
+        </button>
+        {{/hasVideo}}
+    </section>
 
-    {{#hasVideo}}
-    <button type="button" data-video-toggle data-name="des évènements" aria-label="Lire la vidéo des évènements"
-            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
-        {{> partials/video-toggle-icons}}
-    </button>
-    {{/hasVideo}}
-</section>
-
-<!-- Prochains ateliers -->
-<section id="prochains-ateliers" class="px-5 md:px-8 py-12 md:py-16 border-b border-bg-border scroll-mt-8">
-    <div class="max-w-5xl mx-auto">
-        <div class="flex items-baseline gap-3 mb-6">
-            <span class="font-serif text-xs text-muted">01</span>
-            <h2 class="font-serif text-2xl font-normal">Prochains évènements</h2>
-        </div>
+    <section id="prochains-ateliers" class="stack section">
+        <h2 class="headline">Prochains évènements</h2>
         {{#hasUpcomingSessions}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="ev-grid">
             {{#upcomingEvents}}
-            <div hx-get="/events/{{id}}/card" hx-trigger="load" hx-swap="outerHTML">
-                <div class="border border-bg-border rounded-2xl overflow-hidden animate-pulse">
-                    <div class="aspect-[4/3] bg-bg-soft"></div>
-                    <div class="p-5 flex flex-col gap-2">
-                        <div class="h-2 bg-bg-border rounded w-24"></div>
-                        <div class="h-5 bg-bg-border rounded w-40"></div>
-                        <div class="h-3 bg-bg-border rounded w-32 mt-2"></div>
-                        <div class="h-3 bg-bg-border rounded w-24"></div>
-                    </div>
-                </div>
-            </div>
+            {{> partials/event-card-placeholder}}
             {{/upcomingEvents}}
         </div>
         {{/hasUpcomingSessions}}
         {{^hasUpcomingSessions}}
-        <div class="border border-bg-border rounded-2xl p-6 md:p-8 text-center">
-            <p class="font-serif text-xl mb-2">Pas de date prévue pour le moment</p>
-            <p class="text-sm text-secondary leading-relaxed max-w-md mx-auto mb-5">
-                Suivez-nous sur Instagram ou TikTok (<span class="text-primary">@eosa.bijoux</span>) pour être prévenue des prochains évènements.
-            </p>
-            <div class="flex gap-3 flex-wrap justify-center">
-                <a href="https://www.instagram.com/eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-5 py-2.5 rounded-full text-sm text-secondary hover:border-secondary transition-colors">Instagram</a>
-                <a href="https://www.tiktok.com/@eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-5 py-2.5 rounded-full text-sm text-secondary hover:border-secondary transition-colors">TikTok</a>
+        <div class="empty">
+            <h3 class="title">Pas de date prévue pour le moment</h3>
+            <p>Suivez @eosa.bijoux pour être prévenue des prochains évènements.</p>
+            <div class="row">
+                <a class="btn tonal" href="https://www.instagram.com/eosa.bijoux" target="_blank" rel="noopener">Instagram</a>
+                <a class="btn outlined" href="https://www.tiktok.com/@eosa.bijoux" target="_blank" rel="noopener">TikTok</a>
             </div>
         </div>
         {{/hasUpcomingSessions}}
-    </div>
-</section>
+    </section>
 
-<!-- Déroulé -->
-<section class="px-5 md:px-8 py-12 md:py-16">
-    <div class="max-w-5xl mx-auto">
-        <div class="flex items-baseline gap-3 mb-6">
-            <span class="font-serif text-xs text-muted">02</span>
-            <h2 class="font-serif text-2xl font-normal">Comment ça se passe</h2>
+    <section class="stack section">
+        <h2 class="headline">Comment ça se passe</h2>
+        <p class="muted">Pas besoin d'expérience : je vous accompagne à chaque étape et je fixe le fermoir. Vous repartez avec une pièce unique, créée de vos propres mains. 🤍</p>
+        <div class="steps">
+            <div class="step"><span class="shape" data-shape="cookie4" aria-hidden="true">1</span><h3 class="title">Vous choisissez</h3><p class="muted">Vos pierres et votre breloque, parmi notre sélection.</p></div>
+            <div class="step"><span class="shape" data-shape="pentagon" aria-hidden="true">2</span><h3 class="title">Vous créez</h3><p class="muted">Vous enfilez les perles, je m'occupe de la finition.</p></div>
+            <div class="step"><span class="shape" data-shape="sunny" aria-hidden="true">3</span><h3 class="title">En petit groupe</h3><p class="muted">8 personnes au maximum, pour une ambiance intime.</p></div>
+            <div class="step"><span class="shape" data-shape="flower" aria-hidden="true">4</span><h3 class="title">Vous repartez</h3><p class="muted">Avec votre création, dans une pochette cadeau EOSA.</p></div>
         </div>
-        <p class="text-sm text-secondary leading-relaxed max-w-xl mb-6">
-            Pas besoin d'expérience : je vous accompagne à chaque étape et je fixe le fermoir.
-            Vous repartez avec une pièce unique, créée de vos propres mains. 🤍
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="border border-bg-border rounded-2xl p-5">
-                <div class="font-serif text-xs text-muted mb-3">Étape 1</div>
-                <div class="font-serif text-xl leading-tight mb-2">Vous choisissez</div>
-                <p class="text-xs text-secondary leading-relaxed">Vos pierres et votre breloque, parmi notre sélection.</p>
-            </div>
-            <div class="border border-bg-border rounded-2xl p-5">
-                <div class="font-serif text-xs text-muted mb-3">Étape 2</div>
-                <div class="font-serif text-xl leading-tight mb-2">Vous créez</div>
-                <p class="text-xs text-secondary leading-relaxed">Vous enfilez les perles, je m'occupe de la finition.</p>
-            </div>
-            <div class="border border-bg-border rounded-2xl p-5">
-                <div class="font-serif text-xs text-muted mb-3">Ambiance</div>
-                <div class="font-serif text-xl leading-tight mb-2">8 personnes max.</div>
-                <p class="text-xs text-secondary leading-relaxed">Un petit groupe, pour une ambiance intime.</p>
-            </div>
-            <div class="border border-bg-border rounded-2xl p-5">
-                <div class="font-serif text-xs text-muted mb-3">À la fin</div>
-                <div class="font-serif text-xl leading-tight mb-2">Vous repartez avec</div>
-                <p class="text-xs text-secondary leading-relaxed">Votre création, dans une pochette cadeau EOSA.</p>
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
 
-<!-- Citation -->
-<section class="bg-bg-soft border-y border-bg-border px-5 md:px-8 py-14 md:py-20">
-    <figure class="max-w-2xl mx-auto text-center">
-        <blockquote class="font-serif text-3xl md:text-4xl font-normal leading-snug">
-            « Un moment à partager, de nouvelles rencontres, et un bijou qui vous ressemble. »
-        </blockquote>
-    </figure>
-</section>
+    <figure class="quote"><blockquote class="title">« Un moment à partager, de nouvelles rencontres, et un bijou qui vous ressemble. »</blockquote></figure>
 
-<!-- Tarifs -->
-<section id="tarifs" class="px-5 md:px-8 py-12 md:py-16 scroll-mt-8">
-    <div class="max-w-3xl mx-auto">
-        <div class="flex items-baseline gap-3 mb-6">
-            <span class="font-serif text-xs text-muted">03</span>
-            <h2 class="font-serif text-2xl font-normal">Tarifs</h2>
-            <span class="text-xs text-secondary ml-1">par participante</span>
+    <section id="tarifs" class="stack section">
+        <h2 class="headline">Tarifs</h2>
+        <p class="muted">Par participante, pour un bijou personnalisé.</p>
+        <div class="duo">
+            <div class="step"><h3 class="title">Collier</h3><p class="price">33 €</p></div>
+            <div class="step"><h3 class="title">Bracelet</h3><p class="price">23 €</p></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="border border-bg-border rounded-2xl p-6 flex items-baseline justify-between gap-4">
-                <div>
-                    <div class="font-serif text-2xl leading-tight">Collier</div>
-                    <div class="text-xs text-secondary mt-1">personnalisé</div>
-                </div>
-                <div class="font-serif text-4xl">33 €</div>
-            </div>
-            <div class="border border-bg-border rounded-2xl p-6 flex items-baseline justify-between gap-4">
-                <div>
-                    <div class="font-serif text-2xl leading-tight">Bracelet</div>
-                    <div class="text-xs text-secondary mt-1">personnalisé</div>
-                </div>
-                <div class="font-serif text-4xl">23 €</div>
-            </div>
+        <p>Réservez votre place en ligne parmi les <a href="#prochains-ateliers">prochaines dates</a> : vous versez un montant par place à la réservation (acompte déduit du bijou, et réservation de l'activité s'il y en a une), le bijou se règle sur place à la fin. Le délai d'annulation avec remboursement intégral est indiqué sur chaque date.</p>
+        <p>Pour organiser un évènement privé entre amies, envoyez-nous un message sur Instagram ou TikTok (@eosa.bijoux).</p>
+        <div class="row">
+            <a class="btn outlined" href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="6"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg>Évènement privé sur Instagram</a>
+            <a class="btn outlined" href="https://www.tiktok.com/@eosa.bijoux" target="_blank" rel="noopener">Sur TikTok</a>
         </div>
+    </section>
+</main>
 
-        <div class="mt-10 text-center flex flex-col items-center">
-            <p class="text-sm text-secondary leading-relaxed mb-6 max-w-md">
-                Réservez votre place en ligne parmi les <a href="#prochains-ateliers" class="text-primary underline underline-offset-4">prochaines dates</a> : vous versez un montant par place à la réservation (acompte déduit du bijou, et réservation de l'activité s'il y en a une), le bijou se règle sur place à la fin. Le délai d'annulation avec remboursement intégral est indiqué sur chaque date.
-                Pour organiser un évènement privé entre amies, envoyez-nous un message sur
-                Instagram ou TikTok (<span class="text-primary">@eosa.bijoux</span>).
-            </p>
-            <div class="flex gap-3 flex-wrap justify-center">
-                <a href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Évènement privé sur Instagram</a>
-                <a href="https://www.tiktok.com/@eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>Sur TikTok</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-{{> partials/footer-main}}
+{{> partials/m3-foot}}
