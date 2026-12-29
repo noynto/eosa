@@ -41,7 +41,7 @@ public record StripeHttpClient(
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() >= 400) {
-            throw new IOException("Stripe a refusé la lecture (" + response.statusCode() + ") : " + response.body());
+            throw new StripeRefusedException(response.statusCode(), "Stripe a refusé la lecture (" + response.statusCode() + ") : " + response.body());
         }
         return GSON.fromJson(response.body(), type);
     }
@@ -72,7 +72,7 @@ public record StripeHttpClient(
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() >= 400) {
-            throw new IOException("Stripe a refusé la demande (" + response.statusCode() + ") : " + response.body());
+            throw new StripeRefusedException(response.statusCode(), "Stripe a refusé la demande (" + response.statusCode() + ") : " + response.body());
         }
         return GSON.fromJson(response.body(), type);
     }

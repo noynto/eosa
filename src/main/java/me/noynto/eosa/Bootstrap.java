@@ -32,6 +32,9 @@ import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayShi
 import me.noynto.eosa.infrastructure.fetch.mondialrelay.resource.MondialRelayTrackingResource;
 import me.noynto.eosa.shipping.ShippingLabelProvider;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedCheckouts;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedConnectedAccounts;
+import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedTransfers;
+import me.noynto.eosa.infrastructure.fetch.stripe.resource.StripeConnectResource;
 import me.noynto.eosa.infrastructure.fetch.stripe.adapter.StripeFetchedRefunds;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeConfiguration;
 import me.noynto.eosa.infrastructure.fetch.stripe.config.StripeHttpClient;
@@ -116,6 +119,10 @@ public class Bootstrap {
         StripeFetchedCheckouts stripeFetchedCheckouts =
             new StripeFetchedCheckouts(stripeCheckoutSessionResource, baseUrl);
         StripeFetchedRefunds stripeFetchedRefunds = new StripeFetchedRefunds(stripeCheckoutSessionResource);
+        StripeConnectResource stripeConnectResource = new StripeConnectResource(stripeHttpClient);
+        StripeFetchedConnectedAccounts stripeFetchedConnectedAccounts =
+            new StripeFetchedConnectedAccounts(stripeConnectResource);
+        StripeFetchedTransfers stripeFetchedTransfers = new StripeFetchedTransfers(stripeConnectResource);
 
         // UTILS
         CryptProvider cryptProvider = new SecuredCrypts();
@@ -333,6 +340,10 @@ public class Bootstrap {
         UpdateWorkshopVenue updateWorkshopVenue = new UpdateWorkshopVenue(workshopVenueProvider);
         UpdateDefaultsOfWorkshopVenue updateDefaultsOfWorkshopVenue =
             new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider);
+        UpdateStripeAccountOfWorkshopVenue updateStripeAccountOfWorkshopVenue =
+            new UpdateStripeAccountOfWorkshopVenue(workshopVenueProvider);
+        ReadStripeAccountOfWorkshopVenue readStripeAccountOfWorkshopVenue =
+            new ReadStripeAccountOfWorkshopVenue(workshopVenueProvider, stripeFetchedConnectedAccounts);
         AddImageToWorkshopVenue addImageToWorkshopVenue = new AddImageToWorkshopVenue(
             workshopVenueProvider,
             imageProvider
@@ -432,6 +443,20 @@ public class Bootstrap {
             workshopVenueProvider,
             workshopBookingProvider,
             workshopWaitlistEntryProvider,
+            clock
+        );
+        ReadWorkshopPayout readWorkshopPayout = new ReadWorkshopPayout(
+            workshopSessionProvider,
+            workshopVenueProvider,
+            workshopBookingProvider,
+            stripeFetchedConnectedAccounts,
+            clock
+        );
+        PayWorkshopCollaborator payWorkshopCollaborator = new PayWorkshopCollaborator(
+            workshopSessionProvider,
+            workshopVenueProvider,
+            workshopBookingProvider,
+            stripeFetchedTransfers,
             clock
         );
         QuoteWorkshopBooking quoteWorkshopBooking = new QuoteWorkshopBooking(
@@ -1230,6 +1255,14 @@ public class Bootstrap {
                 "/workshop-venues/{id}/defaults",
                 new UpdateDefaultsOfWorkshopVenueHandler(updateDefaultsOfWorkshopVenue)
             );
+            javalinConfig.routes.get(
+                "/workshop-venues/{id}/stripe-account",
+                new GetAdminStripeAccountOfWorkshopVenueHandler(readStripeAccountOfWorkshopVenue)
+            );
+            javalinConfig.routes.patch(
+                "/workshop-venues/{id}/stripe-account",
+                new UpdateStripeAccountOfWorkshopVenueHandler(updateStripeAccountOfWorkshopVenue)
+            );
             javalinConfig.routes.post(
                 "/workshop-venues/{id}/image",
                 new AddImageToWorkshopVenueHandler(addImageToWorkshopVenue)
@@ -1277,6 +1310,14 @@ public class Bootstrap {
             javalinConfig.routes.post(
                 "/workshops/{id}/cancel",
                 new CancelWorkshopSessionHandler(cancelWorkshopSession)
+            );
+            javalinConfig.routes.get(
+                "/workshops/{id}/payout",
+                new GetAdminWorkshopPayoutHandler(readWorkshopPayout)
+            );
+            javalinConfig.routes.post(
+                "/workshops/{id}/payout",
+                new PayWorkshopCollaboratorHandler(payWorkshopCollaborator)
             );
             javalinConfig.routes.post(
                 "/workshops/{id}/bookings/{bookingId}/cancel",

@@ -175,6 +175,20 @@ public class WorkshopBooking {
     public static final String ANONYMIZED_EMAIL_DOMAIN = "anonyme.invalid";
 
     /**
+     * Ce que cette réservation laisse au collaborateur : le montant d'activité versé en ligne, sauf si un
+     * remboursement est demandé, en échec ou fait (la personne y a droit). Une absente ou une annulation tardive
+     * laisse sa part entière.
+     */
+    public int keptActivityCents() {
+        boolean paid = state == WorkshopBookingState.CONFIRMED || state == WorkshopBookingState.ATTENDED
+                || state == WorkshopBookingState.NO_SHOW || state == WorkshopBookingState.CANCELLED;
+        if (!paid || !hasPaidOnline() || refundState != WorkshopRefundState.NONE) {
+            return 0;
+        }
+        return seats * unitActivityAmountCents;
+    }
+
+    /**
      * Une réservation qui a versé de l'argent est une pièce comptable : elle se garde avec ses montants et ses
      * identifiants Stripe, mais sans plus rien qui identifie la personne.
      */

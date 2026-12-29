@@ -18,7 +18,8 @@ import java.util.List;
 
 /**
  * Les montants des activités encaissés pour les évènements d'un mois, évènement par évènement, nets des
- * remboursements : c'est ce qu'EOSA reverse à chaque collaborateur. Le virement se fait hors du site.
+ * remboursements : c'est ce qu'EOSA reverse à chaque collaborateur, depuis la page de l'évènement ou hors du site.
+ * La colonne « versé » évite de payer deux fois.
  */
 public record ReadWorkshopActivityAmounts(
         WorkshopSessionProvider workshopSessionProvider,
@@ -62,7 +63,7 @@ public record ReadWorkshopActivityAmounts(
             }
             rows.add(new Row(venue.getName(), session.getActivityName(), session.getStartsAt().atZone(WorkshopSession.ZONE).toLocalDate().toString(),
                     session.getState() == WorkshopSessionState.CANCELLED, unitCents,
-                    seats, collectedCents, refundedCents));
+                    seats, collectedCents, refundedCents, session.isPaidOut() ? session.getPayoutCents() : 0));
         }
         return new Result(month, rows);
     }
@@ -76,6 +77,7 @@ public record ReadWorkshopActivityAmounts(
      * @param seats          places dont le montant est gardé
      * @param collectedCents montants d'activité versés en ligne (carte bancaire et carte cadeau)
      * @param refundedCents  montants remboursés ou en cours de remboursement
+     * @param paidOutCents   montant déjà versé par Stripe
      */
     public record Row(
             String venueName,
@@ -85,7 +87,8 @@ public record ReadWorkshopActivityAmounts(
             int unitCents,
             int seats,
             int collectedCents,
-            int refundedCents
+            int refundedCents,
+            int paidOutCents
     ) {
         public int netCents() {
             return collectedCents - refundedCents;

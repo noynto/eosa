@@ -131,6 +131,9 @@
     <!-- Liste d'attente : se charge à part, et n'apparaît que si quelqu'un attend. -->
     <div hx-get="/workshops/{{workshopSessionId}}/waitlist" hx-trigger="load" hx-swap="outerHTML"></div>
 
+    <!-- Part du collaborateur : se charge à part, et n'apparaît que pour un évènement avec activité. -->
+    <div hx-get="/workshops/{{workshopSessionId}}/payout" hx-trigger="load" hx-swap="outerHTML"></div>
+
     {{#editable}}
     <!-- Annulation -->
     <section class="bg-bg border border-bg-border rounded-xl p-5">

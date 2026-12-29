@@ -27,6 +27,7 @@ public record GetAdminWorkshopVenueHandler(ReadWorkshopVenue readWorkshopVenue) 
             model.put("defaultCapacity", workshopVenue.getDefaultCapacity());
             model.put("defaultDurationMinutes", workshopVenue.getDefaultDurationMinutes());
             model.put("defaultBookingAmount", WorkshopSessionFormat.centsInput(workshopVenue.getDefaultBookingAmountCents()));
+            model.put("stripeAccountId", workshopVenue.getStripeAccountId() != null ? workshopVenue.getStripeAccountId() : "");
             model.put("archived", workshopVenue.isArchived());
             model.put("hasImage", hasImage);
             model.put("imageId", hasImage ? workshopVenue.getImageId().value() : "");

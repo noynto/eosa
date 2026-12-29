@@ -24,20 +24,22 @@ public record GetWorkshopActivityAmountsCsvHandler(ReadWorkshopActivityAmounts r
             }
         }
         var result = readWorkshopActivityAmounts.handle(new ReadWorkshopActivityAmounts.Command(month));
-        StringBuilder csv = new StringBuilder("﻿Collaborateur;Activité;Date;Annulé;Montant par place (€);Places gardées;Encaissé (€);Remboursé (€);Net (€)\n");
+        StringBuilder csv = new StringBuilder("﻿Collaborateur;Activité;Date;Annulé;Montant par place (€);Places gardées;Encaissé (€);Remboursé (€);Net (€);Versé par Stripe (€)\n");
         int collected = 0;
         int refunded = 0;
+        int paidOut = 0;
         for (var row : result.rows()) {
             csv.append(escape(row.venueName())).append(';').append(escape(row.activityName())).append(';').append(row.date()).append(';')
                     .append(row.sessionCancelled() ? "oui" : "non").append(';')
                     .append(euros(row.unitCents())).append(';').append(row.seats()).append(';')
                     .append(euros(row.collectedCents())).append(';').append(euros(row.refundedCents())).append(';')
-                    .append(euros(row.netCents())).append('\n');
+                    .append(euros(row.netCents())).append(';').append(euros(row.paidOutCents())).append('\n');
+            paidOut += row.paidOutCents();
             collected += row.collectedCents();
             refunded += row.refundedCents();
         }
         csv.append("Total;;;;;;").append(euros(collected)).append(';').append(euros(refunded)).append(';')
-                .append(euros(collected - refunded)).append('\n');
+                .append(euros(collected - refunded)).append(';').append(euros(paidOut)).append('\n');
         ctx.contentType("text/csv; charset=utf-8");
         ctx.header("Content-Disposition", "attachment; filename=\"activites-" + result.month() + ".csv\"");
         ctx.result(csv.toString());

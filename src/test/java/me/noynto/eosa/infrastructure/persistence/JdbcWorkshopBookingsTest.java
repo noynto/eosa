@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -119,6 +120,28 @@ class JdbcWorkshopBookingsTest {
                 "l'ancien lien secret ne doit plus ouvrir la réservation");
         assertEquals(3, anonymized.getSeats());
         assertEquals(WorkshopRefundState.DUE, anonymized.getRefundState());
+    }
+
+    @Test
+    void write_persistsTheStripeAccountAndThePayout() {
+        var session = session(1000, 8);
+        session.changeActivity("Yoga", null, 1500);
+        session.setPayoutAttempts(1);
+        sessions.write(session);
+        assertFalse(sessions.read(session.getId()).orElseThrow().isPaidOut());
+
+        session.markPaidOut("tr_test", 4500, now);
+        sessions.write(session);
+        var reread = sessions.read(session.getId()).orElseThrow();
+        assertEquals("tr_test", reread.getPayoutTransferId());
+        assertEquals(4500, reread.getPayoutCents());
+        assertEquals(1, reread.getPayoutAttempts());
+        assertTrue(reread.isPaidOut());
+
+        var venue = venues.read(session.getVenueId()).orElseThrow();
+        venue.setStripeAccountId("acct_test");
+        venues.write(venue);
+        assertEquals("acct_test", venues.read(venue.getId()).orElseThrow().getStripeAccountId());
     }
 
     @Test

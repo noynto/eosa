@@ -150,6 +150,43 @@ public class WorkshopSession {
         }
     }
 
+    private String payoutTransferId;
+    private Integer payoutCents;
+    private Instant paidOutAt;
+    private int payoutAttempts;
+
+    public boolean isPaidOut() {
+        return paidOutAt != null;
+    }
+
+    /** La part de l'activité a été versée au collaborateur. */
+    public void markPaidOut(String transferId, int amountCents, Instant now) {
+        this.payoutTransferId = transferId;
+        this.payoutCents = amountCents;
+        this.paidOutAt = now;
+    }
+
+    public String getPayoutTransferId() {
+        return payoutTransferId;
+    }
+
+    public Integer getPayoutCents() {
+        return payoutCents;
+    }
+
+    public Instant getPaidOutAt() {
+        return paidOutAt;
+    }
+
+    /** Versements refusés par Stripe : chaque nouvel essai a sa propre clé d'idempotence. */
+    public int getPayoutAttempts() {
+        return payoutAttempts;
+    }
+
+    public void setPayoutAttempts(int payoutAttempts) {
+        this.payoutAttempts = payoutAttempts;
+    }
+
     public boolean hasActivity() {
         return activityName != null;
     }

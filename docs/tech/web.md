@@ -68,6 +68,8 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | POST | `/workshops/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
 | GET | `/workshops/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
 | POST | `/workshops/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
+| GET, PATCH | `/workshop-venues/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
+| GET, POST | `/workshops/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
 | GET | `/workshop-venues/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |
 | GET | `/images/{id}` | Images (miniatures) |
 

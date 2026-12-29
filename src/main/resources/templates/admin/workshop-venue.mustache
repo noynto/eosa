@@ -59,6 +59,29 @@
         </form>
     </section>
 
+    <!-- Reversement -->
+    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
+        <div class="flex items-center justify-between mb-1">
+            <h2 class="text-sm font-medium">Reversement</h2>
+            <span id="toast-stripe-account" class="text-xs"></span>
+        </div>
+        <p class="text-xs text-muted mb-3">Compte Stripe connecté à EOSA qui reçoit la part de l'activité du collaborateur.</p>
+        <form hx-patch="/workshop-venues/{{workshopVenueId}}/stripe-account"
+              hx-target="#toast-stripe-account" hx-swap="innerHTML"
+              class="flex flex-wrap items-end gap-3 mb-3">
+            <div class="flex flex-col gap-1.5 flex-1 min-w-48">
+                <label for="stripeAccountId" class="text-xs text-secondary">Identifiant du compte</label>
+                <input id="stripeAccountId" name="stripeAccountId" type="text" value="{{stripeAccountId}}" placeholder="acct_…" autocomplete="off" spellcheck="false"
+                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary w-full">
+            </div>
+            <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
+                Enregistrer
+            </button>
+        </form>
+        <div hx-get="/workshop-venues/{{workshopVenueId}}/stripe-account"
+             hx-trigger="load, stripe-account-changed from:body" hx-swap="innerHTML"></div>
+    </section>
+
     <!-- Valeurs par défaut -->
     <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
         <div class="flex items-center justify-between mb-1">

@@ -17,6 +17,8 @@ public class WorkshopVenue {
     private boolean archived;
     private Integer defaultBookingAmountCents;
 
+    private String stripeAccountId;
+
     public WorkshopVenue() {
     }
 
@@ -26,6 +28,15 @@ public class WorkshopVenue {
 
     public void setDefaultBookingAmountCents(Integer defaultBookingAmountCents) {
         this.defaultBookingAmountCents = defaultBookingAmountCents;
+    }
+
+    /** Compte Stripe Connect qui reçoit la part de l'activité ; null tant qu'il n'est pas saisi. */
+    public String getStripeAccountId() {
+        return stripeAccountId;
+    }
+
+    public void setStripeAccountId(String stripeAccountId) {
+        this.stripeAccountId = stripeAccountId;
     }
 
     public WorkshopVenueId getId() {
