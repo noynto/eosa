@@ -2,22 +2,19 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.mail.Mail;
 import me.noynto.eosa.mail.MailProvider;
+import me.noynto.eosa.service.WorkshopMails;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
-import me.noynto.eosa.workshop.WorkshopJewelPrices;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
-import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
 import me.noynto.eosa.workshop.WorkshopVenueProvider;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -37,7 +34,8 @@ public record SendWorkshopReminders(
         WorkshopSessionProvider workshopSessionProvider,
         WorkshopVenueProvider workshopVenueProvider,
         MailProvider mailProvider,
-        Clock clock
+        Clock clock,
+        URI publicBaseUrl
 ) {
 
     public static final Duration REMINDER_BEFORE_START = Duration.ofHours(24);
@@ -66,30 +64,20 @@ public record SendWorkshopReminders(
             }
 
             WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
-            String venueAddress = workshopVenue.getAddress() + ", " + workshopVenue.getPostalCode() + " " + workshopVenue.getCity();
-            Map<String, Object> model = new HashMap<>();
+            Map<String, Object> model = WorkshopMails.eventModel(workshopSession, workshopVenue);
             model.put("preheader", "Rendez-vous demain à " + WorkshopDates.time(workshopSession.getStartsAt())
                     + " chez " + workshopVenue.getName() + ".");
             model.put("firstName", workshopBooking.getFirstName());
-            model.put("venueName", workshopVenue.getName());
-            model.put("venueAddress", venueAddress);
-            model.put("mapUrl", "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(venueAddress, StandardCharsets.UTF_8));
-            model.put("date", WorkshopDates.date(workshopSession.getStartsAt()));
-            model.put("timeRange", WorkshopDates.timeRange(workshopSession));
-            // Le complément à régler sur place, par bijou, selon l'acompte ou le supplément déjà versé.
-            boolean paid = workshopBooking.getUnitBookingAmountCents() > 0;
-            model.put("paid", paid);
-            model.put("seatsLabel", workshopBooking.getSeats() + (workshopBooking.getSeats() > 1 ? " places" : " place"));
-            model.put("manySeats", workshopBooking.getSeats() > 1);
-            model.put("isDeposit", workshopBooking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT);
-            model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
-                    workshopBooking.getBookingAmountKind(), WorkshopJewelPrices.NECKLACE_CENTS, workshopBooking.getUnitBookingAmountCents())));
-            model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
-                    workshopBooking.getBookingAmountKind(), WorkshopJewelPrices.BRACELET_CENTS, workshopBooking.getUnitBookingAmountCents())));
+            WorkshopMails.putAmounts(model, workshopBooking);
+            // Un délai court (moins de 24 h) laisse l'annulation ouverte au moment du rappel.
+            Instant deadline = workshopSession.getCancellationDeadline();
+            model.put("canStillCancel", now.isBefore(deadline));
+            model.put("cancellationDeadline", WorkshopDates.dateInSentence(deadline) + " à " + WorkshopDates.time(deadline));
+            model.put("cancelUrl", publicBaseUrl + "/workshops/bookings/" + workshopBooking.getToken() + "/cancel");
             try {
                 mailProvider.send(new Mail(
                         workshopBooking.getEmail(),
-                        "C'est demain ! — Atelier EOSA chez " + workshopVenue.getName(),
+                        "C'est demain ! — " + WorkshopMails.subjectName(workshopSession, workshopVenue),
                         "workshop-booking-reminder",
                         model
                 ));

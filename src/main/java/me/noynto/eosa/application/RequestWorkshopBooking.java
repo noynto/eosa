@@ -15,7 +15,6 @@ import me.noynto.eosa.service.WorkshopPlaces;
 import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
@@ -32,6 +31,7 @@ import java.security.SecureRandom;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.List;
@@ -69,7 +69,7 @@ public record RequestWorkshopBooking(
     public Result handle(Command command) {
         // 1. Vérification de la saisie.
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("La session est requise.");
+            throw new RuntimeException("L'évènement est requis.");
         }
         String firstName = strip(command.firstName());
         String lastName = strip(command.lastName());
@@ -97,19 +97,19 @@ public record RequestWorkshopBooking(
 
         // 2. La session doit être ouverte à la réservation, et avoir un montant.
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("Cette session n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Cet évènement n'existe pas."));
         Instant now = clock.instant();
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
-            throw new RuntimeException("Cette session a été annulée.");
+            throw new RuntimeException("Cet évènement a été annulé.");
         }
         if (workshopSession.isBookedElsewhere()) {
-            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+            throw new RuntimeException("Les inscriptions à cet évènement se font sur le site du lieu.");
         }
         if (now.isBefore(workshopSession.getBookingOpensAt())) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes.");
         }
         if (!now.isBefore(workshopSession.getStartsAt())) {
-            throw new RuntimeException("Cet atelier a déjà commencé.");
+            throw new RuntimeException("Cet évènement a déjà commencé.");
         }
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
         // Une réservation gratuite ne coûte rien à celui qui la fait : peu de places par adresse.
@@ -158,7 +158,7 @@ public record RequestWorkshopBooking(
                         : "Un paiement est déjà en cours pour cette adresse : "
                                 + "terminez-le, ou attendez quelques minutes pour recommencer.");
             } else {
-                throw new RuntimeException("Vous avez déjà une réservation pour cette session.");
+                throw new RuntimeException("Vous avez déjà une réservation pour cet évènement.");
             }
         }
 
@@ -173,7 +173,8 @@ public record RequestWorkshopBooking(
         GiftCard giftCard = code.isEmpty() ? null : giftCardProvider.readIds(code, null).findFirst()
                 .flatMap(giftCardProvider::read)
                 .orElse(null);
-        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountKind(), unitCents,
+        int activityCents = freeSession || workshopSession.getActivityAmountCents() == null ? 0 : workshopSession.getActivityAmountCents();
+        var quote = WorkshopPricing.quote(unitCents, activityCents,
                 seats, giftCard, !code.isEmpty(), now);
         if (quote.giftCardRefusal() != null) {
             throw new RuntimeException(quote.giftCardRefusal());
@@ -187,8 +188,8 @@ public record RequestWorkshopBooking(
         workshopBooking.setEmail(email);
         workshopBooking.setPhone(phone);
         workshopBooking.setSeats(seats);
-        workshopBooking.setBookingAmountKind(workshopSession.getBookingAmountKind());
         workshopBooking.setUnitBookingAmountCents(unitCents);
+        workshopBooking.setUnitActivityAmountCents(activityCents);
         workshopBooking.setState(WorkshopBookingState.PENDING_PAYMENT);
         workshopBooking.setToken(newToken());
         workshopBooking.setCreatedAt(now);
@@ -214,8 +215,8 @@ public record RequestWorkshopBooking(
             workshopBookingProvider.write(workshopBooking);
             int free = Math.max(0, workshopSession.getCapacity() - (seatsUpToMine - seats));
             throw new RuntimeException(free == 0
-                    ? "Désolée, cette session est complète."
-                    : "Désolée, il ne reste que " + free + " place" + (free > 1 ? "s" : "") + " sur cette session.");
+                    ? "Désolée, cet évènement est complet."
+                    : "Désolée, il ne reste que " + free + " place" + (free > 1 ? "s" : "") + " sur cet évènement.");
         }
 
         // 8. Carte cadeau : le solde est réservé avant d'ouvrir le paiement, pour que deux réservations en même temps
@@ -292,14 +293,14 @@ public record RequestWorkshopBooking(
 
         // 10. Session de paiement. Sans elle, la réservation ne pourrait jamais être payée : elle expire et le solde
         //     mis de côté est rendu.
-        CheckoutItem item = new CheckoutItem();
-        item.setName((workshopBooking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT
-                ? "Acompte" : "Supplément")
-                + " — atelier EOSA chez " + workshopVenue.getName() + ", " + WorkshopDates.dateInSentence(workshopSession.getStartsAt()));
-        item.setUnitPrice(BigDecimal.valueOf(workshopBooking.getUnitBookingAmountCents(), 2));
-        item.setQuantity(seats);
+        String where = " chez " + workshopVenue.getName() + ", " + WorkshopDates.dateInSentence(workshopSession.getStartsAt());
+        List<CheckoutItem> items = new ArrayList<>();
+        items.add(item("Acompte — création de bijoux EOSA" + where, workshopBooking.getUnitBookingAmountCents(), seats));
+        if (activityCents > 0) {
+            items.add(item("Réservation — " + workshopSession.getActivityName() + where, activityCents, seats));
+        }
         Checkout checkout = new Checkout();
-        checkout.setItems(List.of(item));
+        checkout.setItems(items);
         checkout.setWorkshopBookingId(workshopBooking.getId());
         checkout.setWorkshopBookingToken(workshopBooking.getToken());
         checkout.setCustomerEmail(email);
@@ -328,6 +329,14 @@ public record RequestWorkshopBooking(
             giftCardProvider.write(giftCard);
         }
         return new Result(workshopBooking, checkout.getSession().getUri());
+    }
+
+    private static CheckoutItem item(String name, int unitCents, int quantity) {
+        CheckoutItem item = new CheckoutItem();
+        item.setName(name);
+        item.setUnitPrice(BigDecimal.valueOf(unitCents, 2));
+        item.setQuantity(quantity);
+        return item;
     }
 
     /** Même effet que {@link ConfirmWorkshopBookingPayment} : retirée de la liste d'attente, reçu envoyé. */

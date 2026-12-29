@@ -7,7 +7,6 @@ import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingState;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -39,26 +38,27 @@ public record UpdateWorkshopSession(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         if (command.workshopVenueId == null || command.workshopVenueId.value() == null) {
-            throw new RuntimeException("Le lieu de la session est requis.");
+            throw new RuntimeException("Le lieu de l'évènement est requis.");
         }
         if (command.startsAt == null) {
             throw new RuntimeException("La date et l'heure de début sont requises.");
         }
         WorkshopSession.checkCapacity(command.capacity());
         WorkshopSession.checkDuration(command.durationMinutes());
-        WorkshopSession.checkBookingAmount(command.bookingAmountKind(), command.bookingAmountCents());
+        WorkshopSession.checkBookingAmount(command.bookingAmountCents());
+        WorkshopSession.checkCancellationHours(command.cancellationHours());
 
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("La session " + command.workshopSessionId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("L'évènement " + command.workshopSessionId.value() + " n'existe pas."));
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
-            throw new RuntimeException("Une session annulée ne peut plus être modifiée.");
+            throw new RuntimeException("Un évènement annulé ne peut plus être modifié.");
         }
         Instant now = clock.instant();
         if (!workshopSession.getStartsAt().isAfter(now)) {
-            throw new RuntimeException("Une session commencée ne peut plus être modifiée.");
+            throw new RuntimeException("Un évènement commencé ne peut plus être modifié.");
         }
 
         boolean venueChanged = !workshopSession.getVenueId().equals(command.workshopVenueId());
@@ -72,7 +72,7 @@ public record UpdateWorkshopSession(
         Instant startsAt = command.startsAt().atZone(WorkshopSession.ZONE).toInstant();
         boolean startChanged = !workshopSession.getStartsAt().equals(startsAt);
         if (startChanged && !startsAt.isAfter(now)) {
-            throw new RuntimeException("La session doit commencer dans le futur.");
+            throw new RuntimeException("L'évènement doit commencer dans le futur.");
         }
 
         var bookings = workshopBookingProvider
@@ -82,15 +82,21 @@ public record UpdateWorkshopSession(
         int occupiedPlaces = WorkshopPlaces.occupied(bookings, now);
         if (occupiedPlaces > 0 && venueChanged) {
             throw new RuntimeException("Le lieu ne peut plus changer : " + occupiedPlaces
-                    + " place(s) déjà réservée(s). Annulez la session et créez-en une nouvelle.");
+                    + " place(s) déjà réservée(s). Annulez l'évènement et créez-en un nouveau.");
         }
         String externalBookingUrl = WorkshopSession.normalizeExternalBookingUrl(command.externalBookingUrl());
         if (externalBookingUrl != null && occupiedPlaces > 0) {
             throw new RuntimeException("Les inscriptions ne peuvent plus se faire sur le site du lieu : " + occupiedPlaces
-                    + " place(s) déjà réservée(s) ici. Annulez la session et créez-en une nouvelle.");
+                    + " place(s) déjà réservée(s) ici. Annulez l'évènement et créez-en un nouveau.");
         }
-        if (command.bookingAmountKind() != workshopSession.getBookingAmountKind() && occupiedPlaces > 0) {
-            throw new RuntimeException("La nature du montant de réservation ne peut plus changer : " + occupiedPlaces
+        boolean activityPresenceChanged = workshopSession.hasActivity()
+                != (command.activityName() != null && !command.activityName().isBlank());
+        if (activityPresenceChanged && occupiedPlaces > 0) {
+            throw new RuntimeException("L'activité ne peut plus être ajoutée ni retirée : " + occupiedPlaces
+                    + " place(s) déjà réservée(s).");
+        }
+        if (command.cancellationHours() != workshopSession.getCancellationHours() && occupiedPlaces > 0) {
+            throw new RuntimeException("Le délai d'annulation ne peut plus changer : " + occupiedPlaces
                     + " place(s) déjà réservée(s).");
         }
         if (command.capacity() < occupiedPlaces) {
@@ -106,8 +112,9 @@ public record UpdateWorkshopSession(
         workshopSession.setDurationMinutes(command.durationMinutes());
         workshopSession.setCapacity(command.capacity());
         workshopSession.setExternalBookingUrl(externalBookingUrl);
-        workshopSession.setBookingAmountKind(command.bookingAmountKind());
         workshopSession.setBookingAmountCents(command.bookingAmountCents());
+        workshopSession.setCancellationHours(command.cancellationHours());
+        workshopSession.changeActivity(command.activityName(), command.activityDescription(), command.activityAmountCents());
         workshopSessionProvider.write(workshopSession);
 
         // L'horaire a changé : chaque inscrite active en est prévenue. Un e-mail qui ne part pas ne bloque pas les autres.
@@ -193,8 +200,11 @@ public record UpdateWorkshopSession(
             Integer durationMinutes,
             Integer capacity,
             String externalBookingUrl,
-            WorkshopBookingAmountKind bookingAmountKind,
-            Integer bookingAmountCents
+            Integer bookingAmountCents,
+            String activityName,
+            String activityDescription,
+            Integer activityAmountCents,
+            int cancellationHours
     ) {
     }
 

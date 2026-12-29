@@ -15,7 +15,7 @@ public record ReadWorkshopWaitlist(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         return new Result(workshopWaitlistEntryProvider.readIds(command.workshopSessionId(), null, null, true)
                 .map(id -> workshopWaitlistEntryProvider.read(id).orElseThrow())

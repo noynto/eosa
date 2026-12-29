@@ -36,7 +36,7 @@ public record GiftCardPurchasePage(
 
         Map<String, Object> model = new HashMap<>();
         model.put("title", "Eosa — Carte cadeau");
-        model.put("description", "Offrez une carte cadeau EOSA : un montant à dépenser dans la boutique ou aux ateliers, reçu par e-mail.");
+        model.put("description", "Offrez une carte cadeau EOSA : un montant à dépenser dans la boutique ou aux évènements, reçu par e-mail.");
         model.put("ogImageUrl", baseUrl + "/hero.webp");
         model.put("canonicalUrl", baseUrl + "/gift-cards");
         model.put("presets", presets);

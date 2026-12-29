@@ -5,9 +5,9 @@ import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopBooking;
 import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.net.URLEncoder;
@@ -48,13 +48,16 @@ public record GetWorkshopBookingHandler(
         boolean expired = !awaiting && !confirmed && !cancelled;
         String venueAddress = venue.getAddress() + ", " + venue.getPostalCode() + " " + venue.getCity();
         boolean hasVenueImage = venue.getImageId() != null;
-        Instant cancellationDeadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
+        Instant cancellationDeadline = session.getCancellationDeadline();
         boolean hasAmount = booking.getUnitBookingAmountCents() > 0;
-        boolean deposit = booking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT;
 
         Map<String, Object> model = new HashMap<>();
+        var start = session.getStartsAt().atZone(WorkshopSession.ZONE);
+        model.put("eventName", session.getEventName());
+        model.put("day", start.getDayOfMonth());
+        model.put("month", start.getMonth().getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.FRENCH));
         model.put("title", confirmed ? "Eosa — Réservation confirmée" : "Eosa — Votre réservation");
-        model.put("description", "Votre réservation à l'atelier EOSA chez " + venue.getName() + ".");
+        model.put("description", "Votre réservation à l'évènement EOSA chez " + venue.getName() + ".");
         model.put("ogImageUrl", baseUrl + "/workshops.webp");
         model.put("canonicalUrl", baseUrl + "/workshops");
         model.put("noindex", true);
@@ -80,10 +83,9 @@ public record GetWorkshopBookingHandler(
         model.put("cancellationDeadline", WorkshopDates.dateInSentence(cancellationDeadline) + " à " + WorkshopDates.time(cancellationDeadline));
         model.put("hasAmount", hasAmount);
         model.put("seatsLabel", booking.getSeats() + (booking.getSeats() > 1 ? " places" : " place"));
-        model.put("isDeposit", deposit);
-        model.put("amountLabel", deposit ? "Acompte" : "Supplément");
-        model.put("unit", WorkshopJewelPrices.euros(booking.getUnitBookingAmountCents()));
-        model.put("total", WorkshopJewelPrices.euros(booking.getSeats() * booking.getUnitBookingAmountCents()));
+        model.put("heldSentence", booking.getSeats() > 1
+                ? "vos " + booking.getSeats() + " places sont retenues" : "votre place est retenue");
+        model.put("total", WorkshopJewelPrices.euros(booking.totalCents()));
         model.put("hasGiftCard", booking.getGiftCardCents() > 0);
         model.put("giftCardAmount", WorkshopJewelPrices.euros(booking.getGiftCardCents()));
         model.put("hasCardAmount", booking.cardPaidCents() > 0);
@@ -91,9 +93,9 @@ public record GetWorkshopBookingHandler(
         model.put("necklacePrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.NECKLACE_CENTS));
         model.put("braceletPrice", WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS));
         model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
-                booking.getBookingAmountKind(), WorkshopJewelPrices.NECKLACE_CENTS, booking.getUnitBookingAmountCents())));
+                WorkshopJewelPrices.NECKLACE_CENTS, booking.getUnitBookingAmountCents())));
         model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(
-                booking.getBookingAmountKind(), WorkshopJewelPrices.BRACELET_CENTS, booking.getUnitBookingAmountCents())));
+                WorkshopJewelPrices.BRACELET_CENTS, booking.getUnitBookingAmountCents())));
         ctx.render("workshop-booking.mustache", model);
     }
 

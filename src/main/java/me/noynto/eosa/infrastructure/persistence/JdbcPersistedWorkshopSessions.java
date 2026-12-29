@@ -2,7 +2,6 @@ package me.noynto.eosa.infrastructure.persistence;
 
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -51,7 +50,8 @@ public record JdbcPersistedWorkshopSessions(
         }
         String sql = """
                 SELECT id, venue_id, starts_at, duration_minutes, capacity, state, cancelled_at, opening_announced_at,
-                       external_booking_url, booking_amount_kind, booking_amount_cents
+                       external_booking_url, booking_amount_cents, activity_name, activity_description,
+                       activity_amount_cents, cancellation_hours
                 FROM workshop_sessions WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -75,16 +75,19 @@ public record JdbcPersistedWorkshopSessions(
         }
         String sql = """
                 INSERT INTO workshop_sessions (id, venue_id, starts_at, duration_minutes, capacity, state, cancelled_at,
-                                               opening_announced_at, external_booking_url, booking_amount_kind,
-                                               booking_amount_cents)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                               opening_announced_at, external_booking_url, booking_amount_cents,
+                                               activity_name, activity_description, activity_amount_cents,
+                                               cancellation_hours)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET venue_id = EXCLUDED.venue_id, starts_at = EXCLUDED.starts_at,
                     duration_minutes = EXCLUDED.duration_minutes, capacity = EXCLUDED.capacity,
                     state = EXCLUDED.state, cancelled_at = EXCLUDED.cancelled_at,
                     opening_announced_at = EXCLUDED.opening_announced_at,
                     external_booking_url = EXCLUDED.external_booking_url,
-                    booking_amount_kind = EXCLUDED.booking_amount_kind,
-                    booking_amount_cents = EXCLUDED.booking_amount_cents
+                    booking_amount_cents = EXCLUDED.booking_amount_cents,
+                    activity_name = EXCLUDED.activity_name, activity_description = EXCLUDED.activity_description,
+                    activity_amount_cents = EXCLUDED.activity_amount_cents,
+                    cancellation_hours = EXCLUDED.cancellation_hours
                 """;
         try (Connection connection = dataSource.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -97,8 +100,11 @@ public record JdbcPersistedWorkshopSessions(
             statement.setObject(7, toOffsetDateTime(workshopSession.getCancelledAt()));
             statement.setObject(8, toOffsetDateTime(workshopSession.getOpeningAnnouncedAt()));
             statement.setString(9, workshopSession.getExternalBookingUrl());
-            statement.setString(10, workshopSession.getBookingAmountKind().name());
-            statement.setObject(11, workshopSession.getBookingAmountCents());
+            statement.setObject(10, workshopSession.getBookingAmountCents());
+            statement.setString(11, workshopSession.getActivityName());
+            statement.setString(12, workshopSession.getActivityDescription());
+            statement.setObject(13, workshopSession.getActivityAmountCents());
+            statement.setInt(14, workshopSession.getCancellationHours());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire la session d'atelier " + workshopSession.getId().value() + ".", e);
@@ -119,8 +125,11 @@ public record JdbcPersistedWorkshopSessions(
         OffsetDateTime openingAnnouncedAt = resultSet.getObject("opening_announced_at", OffsetDateTime.class);
         if (openingAnnouncedAt != null) workshopSession.setOpeningAnnouncedAt(openingAnnouncedAt.toInstant());
         workshopSession.setExternalBookingUrl(resultSet.getString("external_booking_url"));
-        workshopSession.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
         workshopSession.setBookingAmountCents(resultSet.getObject("booking_amount_cents", Integer.class));
+        workshopSession.setActivityName(resultSet.getString("activity_name"));
+        workshopSession.setActivityDescription(resultSet.getString("activity_description"));
+        workshopSession.setActivityAmountCents(resultSet.getObject("activity_amount_cents", Integer.class));
+        workshopSession.setCancellationHours(resultSet.getInt("cancellation_hours"));
         return workshopSession;
     }
 

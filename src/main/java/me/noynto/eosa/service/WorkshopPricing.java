@@ -1,7 +1,6 @@
 package me.noynto.eosa.service;
 
 import me.noynto.eosa.giftcard.GiftCard;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.math.BigDecimal;
@@ -23,15 +22,15 @@ public final class WorkshopPricing {
     }
 
     /**
-     * @param kind          nature du montant de réservation de la session
-     * @param unitCents     montant par place
+     * @param depositCents  acompte par place
+     * @param activityCents montant de l'activité du collaborateur par place, zéro sans activité
      * @param seats         nombre de places demandées
      * @param giftCard      la carte saisie, null si le code n'existe pas
      * @param giftCardEntered vrai si un code a été saisi (même inconnu), pour refuser un code invalide
      */
-    public static Quote quote(WorkshopBookingAmountKind kind, int unitCents, int seats, GiftCard giftCard,
+    public static Quote quote(int depositCents, int activityCents, int seats, GiftCard giftCard,
                               boolean giftCardEntered, Instant now) {
-        int total = seats * unitCents;
+        int total = seats * (depositCents + activityCents);
         int giftCardCents = 0;
         Integer balanceLeft = null;
         String refusal = null;
@@ -54,20 +53,18 @@ public final class WorkshopPricing {
                 }
             }
         }
-        return new Quote(kind, unitCents, seats, total, giftCardCents, total - giftCardCents, balanceLeft, refusal,
-                onSite(kind, WorkshopJewelPrices.NECKLACE_CENTS, unitCents),
-                onSite(kind, WorkshopJewelPrices.BRACELET_CENTS, unitCents));
+        return new Quote(depositCents, activityCents, seats, total, giftCardCents, total - giftCardCents, balanceLeft, refusal,
+                onSite(WorkshopJewelPrices.NECKLACE_CENTS, depositCents),
+                onSite(WorkshopJewelPrices.BRACELET_CENTS, depositCents));
+    }
+
+    /** Ce qui se règle sur place pour une place : le prix du bijou moins l'acompte. */
+    public static int onSite(int jewelCents, int depositCents) {
+        return Math.max(0, jewelCents - depositCents);
     }
 
     /**
-     * Ce qui se règle sur place pour une place : le prix du bijou moins l'acompte, ou le prix entier avec un supplément.
-     */
-    public static int onSite(WorkshopBookingAmountKind kind, int jewelCents, int unitCents) {
-        return kind == WorkshopBookingAmountKind.DEPOSIT ? Math.max(0, jewelCents - unitCents) : jewelCents;
-    }
-
-    /**
-     * @param totalCents       montant en ligne : places × montant par place
+     * @param totalCents       montant en ligne : places × (acompte + activité)
      * @param giftCardCents    part payée par la carte, zéro sans carte ou carte refusée
      * @param payNowCents      reste à payer chez Stripe : zéro, ou au moins 50 centimes
      * @param giftCardBalanceLeftCents solde restant de la carte après la réservation ; null sans carte appliquée
@@ -76,8 +73,8 @@ public final class WorkshopPricing {
      * @param braceletOnSiteCents prix à régler sur place, par place, pour un bracelet
      */
     public record Quote(
-            WorkshopBookingAmountKind kind,
-            int unitCents,
+            int depositCents,
+            int activityCents,
             int seats,
             int totalCents,
             int giftCardCents,

@@ -19,7 +19,7 @@ public record CreateWorkshopSession(
 
     public Result handle(Command command) {
         if (command.workshopVenueId == null || command.workshopVenueId.value() == null) {
-            throw new RuntimeException("Le lieu de la session est requis.");
+            throw new RuntimeException("Le lieu de l'évènement est requis.");
         }
         if (command.startsAt == null) {
             throw new RuntimeException("La date et l'heure de début sont requises.");
@@ -33,17 +33,20 @@ public record CreateWorkshopSession(
 
         Instant startsAt = command.startsAt().atZone(WorkshopSession.ZONE).toInstant();
         if (!startsAt.isAfter(clock.instant())) {
-            throw new RuntimeException("La session doit commencer dans le futur.");
+            throw new RuntimeException("L'évènement doit commencer dans le futur.");
         }
         int capacity = command.capacity() != null ? command.capacity() : workshopVenue.getDefaultCapacity();
         int durationMinutes = command.durationMinutes() != null ? command.durationMinutes() : workshopVenue.getDefaultDurationMinutes();
         WorkshopSession.checkCapacity(capacity);
         WorkshopSession.checkDuration(durationMinutes);
         String externalBookingUrl = WorkshopSession.normalizeExternalBookingUrl(command.externalBookingUrl());
-        // La nature du montant vient du lieu ; le montant, saisi ou repris de son montant par défaut.
+        // L'acompte, saisi ou repris de la valeur par défaut du lieu.
         Integer bookingAmountCents = command.bookingAmountCents() != null
                 ? command.bookingAmountCents() : workshopVenue.getDefaultBookingAmountCents();
-        WorkshopSession.checkBookingAmount(workshopVenue.getBookingAmountKind(), bookingAmountCents);
+        WorkshopSession.checkBookingAmount(bookingAmountCents);
+        int cancellationHours = command.cancellationHours() != null
+                ? command.cancellationHours() : WorkshopSession.DEFAULT_CANCELLATION_HOURS;
+        WorkshopSession.checkCancellationHours(cancellationHours);
 
         WorkshopSession workshopSession = new WorkshopSession();
         workshopSession.setVenueId(workshopVenue.getId());
@@ -52,8 +55,9 @@ public record CreateWorkshopSession(
         workshopSession.setCapacity(capacity);
         workshopSession.setState(WorkshopSessionState.SCHEDULED);
         workshopSession.setExternalBookingUrl(externalBookingUrl);
-        workshopSession.setBookingAmountKind(workshopVenue.getBookingAmountKind());
         workshopSession.setBookingAmountCents(bookingAmountCents);
+        workshopSession.setCancellationHours(cancellationHours);
+        workshopSession.changeActivity(command.activityName(), command.activityDescription(), command.activityAmountCents());
         return new Result(workshopSessionProvider.write(workshopSession));
     }
 
@@ -67,7 +71,9 @@ public record CreateWorkshopSession(
      * @param durationMinutes durée ; celle par défaut du lieu si absente
      * @param capacity        nombre de places ; celui par défaut du lieu si absent
      * @param externalBookingUrl page d'inscription du lieu si les inscriptions se font sur son site, sinon vide
-     * @param bookingAmountCents montant de réservation par place, en centimes ; celui par défaut du lieu si absent
+     * @param bookingAmountCents acompte par place, en centimes ; celui par défaut du lieu si absent
+     * @param activityName       activité du collaborateur, vide s'il n'en propose pas
+     * @param cancellationHours  délai d'annulation en heures ; 72 si absent
      */
     public record Command(
             WorkshopVenueId workshopVenueId,
@@ -75,7 +81,11 @@ public record CreateWorkshopSession(
             Integer durationMinutes,
             Integer capacity,
             String externalBookingUrl,
-            Integer bookingAmountCents
+            Integer bookingAmountCents,
+            String activityName,
+            String activityDescription,
+            Integer activityAmountCents,
+            Integer cancellationHours
     ) {
     }
 

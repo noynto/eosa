@@ -1,69 +1,43 @@
-{{> partials/header.html.mustache}}
+{{> partials/event-header.html.mustache}}
                 <tr>
-                    <td style="padding:0 32px 8px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;letter-spacing:0.16em;text-transform:uppercase;color:#775546;">
-                        Atelier EOSA
-                    </td>
+                    <td class="pad" style="padding:0 32px 4px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#534342;">{{label}}</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 16px 32px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:30px;line-height:34px;font-weight:400;color:#601414;">
-                        Votre réservation est confirmée
-                    </td>
+                    <td class="pad" style="padding:0 32px 12px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:34px;line-height:38px;font-weight:800;color:#904A46;">Réservation confirmée</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 20px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        Merci {{firstName}}, c'est confirmé : on se retrouve pour créer votre bijou !
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#231919;">Merci {{firstName}} ! {{seatsSentence}} pour {{eventPhrase}}.</td>
+                </tr>
+{{> partials/event-date.html.mustache}}
+{{> partials/event-activities.html.mustache}}
+{{#paid}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 8px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:800;color:#231919;">Payé en ligne</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 24px 32px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" bgcolor="#F4EFE5" width="100%" style="border-radius:16px;border-collapse:separate;">
-                            <tr>
-                                <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
-                                    <span style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;color:#601414;">{{venueName}}</span><br>
-                                    {{date}} · {{timeRange}} ({{duration}})<br>
-                                    <a href="{{mapUrl}}" style="color:#775546;text-decoration:underline;">{{venueAddress}}</a>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td bgcolor="#FCEAE8" style="border-radius:24px 24px 6px 6px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Acompte bijoux · {{seats}} × {{unit}}</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{depositTotal}}</td></tr></table></td></tr>{{#hasActivity}}<tr><td height="3" style="font-size:1px;line-height:3px;">&nbsp;</td></tr><tr><td bgcolor="#FCEAE8" style="border-radius:6px 6px 6px 6px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Réservation {{activityName}} · {{seats}} × {{activityUnit}}</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{activityTotal}}</td></tr></table></td></tr>{{/hasActivity}}<tr><td height="3" style="font-size:1px;line-height:3px;">&nbsp;</td></tr><tr><td bgcolor="#FCEAE8" style="border-radius:6px 6px 24px 24px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;"><strong>Total</strong></td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{total}}</td></tr></table></td></tr></table></td>
                 </tr>
-                {{#paid}}
+{{#hasGiftCard}}
                 <tr>
-                    <td style="padding:0 32px 24px 32px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #E5DDD0;border-radius:16px;border-collapse:separate;">
-                            <tr>
-                                <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
-                                    <strong>Payé en ligne</strong><br>
-                                    {{seatsLabel}} × {{amountLabel}} {{unit}} = <strong>{{total}}</strong>
-                                    {{#hasGiftCard}}<br><span style="color:#775546;">dont {{giftCardAmount}} par carte cadeau{{#hasCardAmount}} et {{cardAmount}} par carte bancaire{{/hasCardAmount}}.</span>{{/hasGiftCard}}
-                                    <br><br>
-                                    <strong>À régler sur place, à la fin, par place</strong><br>
-                                    Collier ({{necklacePrice}}) : {{necklaceOnSite}}<br>
-                                    Bracelet ({{braceletPrice}}) : {{braceletOnSite}}<br>
-                                    {{#isDeposit}}<span style="color:#775546;">L'acompte est déjà déduit.</span>{{/isDeposit}}
-                                    {{^isDeposit}}<span style="color:#775546;">Le supplément n'est pas déduit du bijou.</span>{{/isDeposit}}
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
+                    <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#534342;">Dont {{giftCardAmount}} par carte cadeau{{#hasCardAmount}} et {{cardAmount}} par carte bancaire{{/hasCardAmount}}.</td>
                 </tr>
-                {{/paid}}
-                {{^paid}}
+{{/hasGiftCard}}
                 <tr>
-                    <td style="padding:0 32px 24px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
-                        <strong>Réservation gratuite</strong> : le bijou se règle sur place, à la fin (collier {{necklacePrice}}, bracelet {{braceletPrice}}).
-                    </td>
-                </tr>
-                {{/paid}}
-                <tr>
-                    <td style="padding:0 32px 20px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        Vous choisirez votre bijou, vos pierres et votre breloque le jour même. Vous avez une carte cadeau EOSA ? Apportez son code : elle règle aussi le complément.
-                    </td>
+                    <td class="pad" style="padding:0 32px 8px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:800;color:#231919;">Le jour même, par place</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#775546;">
-                        Un empêchement ? Vous pouvez <a href="{{cancelUrl}}" style="color:#601414;text-decoration:underline;">annuler votre réservation</a>
-                        jusqu'au {{cancellationDeadline}}. Au-delà, écrivez-nous sur Instagram.
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td bgcolor="#FCEAE8" style="border-radius:24px 24px 6px 6px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Collier ({{necklacePrice}})</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{necklaceOnSite}}</td></tr></table></td></tr><tr><td height="3" style="font-size:1px;line-height:3px;">&nbsp;</td></tr><tr><td bgcolor="#FCEAE8" style="border-radius:6px 6px 24px 24px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Bracelet ({{braceletPrice}})</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{braceletOnSite}}</td></tr></table></td></tr></table></td>
                 </tr>
-{{> partials/footer.html.mustache}}
+{{/paid}}
+{{^paid}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#231919;"><strong>Rien à payer en ligne</strong> : le bijou se règle sur place, à la fin (collier {{necklacePrice}}, bracelet {{braceletPrice}}).</td>
+                </tr>
+{{/paid}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td align="center" bgcolor="#904A46" style="border-radius:999px;padding:18px 24px;"><a href="{{mapUrl}}" style="display:block;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;">Voir l’itinéraire</a></td></tr></table></td>
+                </tr>
+                <tr>
+                    <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#534342;">{{#refundable}}Un empêchement ? <a href="{{cancelUrl}}" style="color:#904A46;font-weight:700;text-decoration:underline;">Annuler ma réservation</a> jusqu’au {{cancellationDeadline}}.{{#paid}} Au-delà, le montant versé reste acquis.{{/paid}} Vous avez une carte cadeau EOSA ? Elle règle aussi le montant sur place.{{/refundable}}{{^refundable}}Le délai d’annulation était déjà passé à la réservation. Un empêchement ? Prévenez-nous sur <a href="https://ig.me/m/eosa.bijoux" style="color:#904A46;font-weight:700;text-decoration:underline;">Instagram</a>.{{/refundable}}</td>
+                </tr>
+{{> partials/event-footer.html.mustache}}

@@ -1,83 +1,46 @@
-{{> partials/header-main}}
-
-<section class="px-5 md:px-8 py-16 md:py-20 flex flex-col items-center text-center">
-
+{{> partials/event-head}}
+<main id="main">
+    <p class="label muted">{{eventName}}</p>
     {{#cancellable}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Annuler ma réservation</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        {{firstName}}, vous pouvez annuler votre place jusqu'au {{cancellationDeadline}}. Elle sera proposée à une autre participante.
-    </p>
+    <h1 class="headline">Annuler ma réservation</h1>
+    <p>{{firstName}}, vous pouvez annuler jusqu’au {{cancellationDeadline}}. Vos places seront proposées à la liste d’attente.</p>
     {{/cancellable}}
-
     {{#cancelled}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Réservation annulée</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        C'est noté, {{firstName}} : votre réservation est annulée. Un e-mail de confirmation vous a été envoyé.
-    </p>
+    <h1 class="headline">Réservation annulée</h1>
+    <p>C’est noté, {{firstName}} : votre réservation est annulée. Un e-mail de confirmation vous a été envoyé.</p>
     {{/cancelled}}
-
     {{#tooLate}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Il est trop tard pour annuler en ligne</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        L'annulation en ligne était possible jusqu'au {{cancellationDeadline}}. En cas d'imprévu,
-        écrivez-nous sur Instagram en nous expliquant la situation : nous verrons ensemble ce qui est possible.
-    </p>
+    <h1 class="headline">Il est trop tard pour annuler en ligne</h1>
+    <p>L’annulation en ligne était possible jusqu’au {{cancellationDeadline}}. En cas d’imprévu, écrivez-nous sur Instagram en nous expliquant la situation : nous verrons ensemble ce qui est possible.</p>
     {{/tooLate}}
-
     {{#notActive}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Rien à annuler</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        Cette réservation n'est plus active : elle n'a pas été confirmée à temps, ou l'atelier a déjà eu lieu.
-    </p>
+    <h1 class="headline">Rien à annuler</h1>
+    <p>Cette réservation n’est plus active : elle n’a pas été confirmée à temps, ou l’évènement a déjà eu lieu.</p>
     {{/notActive}}
 
-    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 flex flex-col gap-1">
-        <span class="font-serif text-2xl leading-tight">{{venueName}}</span>
-        <span class="text-sm">{{date}}</span>
-        <span class="text-sm text-secondary">{{timeRange}}</span>
-    </div>
+    {{> partials/event-date}}
 
     {{#hasRefund}}
-    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
-        <p class="text-xs text-secondary tracking-widest uppercase mb-3">{{#cancellable}}Ce qui vous sera rendu{{/cancellable}}{{^cancellable}}Ce qui vous a été rendu{{/cancellable}}</p>
-        {{#hasCardRefund}}<p class="flex justify-between gap-3"><span>Sur votre carte bancaire</span><span class="font-medium">{{cardRefund}}</span></p>
-        <p class="text-xs text-secondary mt-1 mb-3">Comptez 5 à 10 jours ouvrés selon votre banque.</p>{{/hasCardRefund}}
-        {{#hasGiftRefund}}<p class="flex justify-between gap-3"><span>Sur votre carte cadeau</span><span class="font-medium">{{giftRefund}}</span></p>
-        <p class="text-xs text-secondary mt-1">Utilisable tout de suite.</p>{{/hasGiftRefund}}
+    <h2 class="title">{{#cancellable}}Ce qui vous sera rendu{{/cancellable}}{{^cancellable}}Ce qui vous est rendu{{/cancellable}}</h2>
+    <div class="list">
+        {{#hasCardRefund}}<div><span>Sur votre carte bancaire</span><span>{{cardRefund}}</span></div>{{/hasCardRefund}}
+        {{#hasGiftRefund}}<div><span>Sur votre carte cadeau</span><span>{{giftRefund}}</span></div>{{/hasGiftRefund}}
     </div>
+    {{#hasCardRefund}}<p class="help">Sur la carte bancaire, comptez 5 à 10 jours ouvrés selon votre banque.</p>{{/hasCardRefund}}
+    {{#hasGiftRefund}}<p class="help">La carte cadeau est utilisable tout de suite.</p>{{/hasGiftRefund}}
     {{/hasRefund}}
     {{#keptAmount}}
-    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
-        <p class="text-xs text-secondary tracking-widest uppercase mb-3">Montant versé</p>
-        <p class="flex justify-between gap-3"><span>Payé en ligne</span><span class="font-medium">{{paidTotal}}</span></p>
-        <p class="text-xs text-secondary mt-2">Passé le délai d'annulation, ce montant reste acquis à EOSA.</p>
-    </div>
+    <h2 class="title">Montant versé</h2>
+    <div class="list"><div><span>Payé en ligne</span><span>{{paidTotal}}</span></div></div>
+    <p class="help">Passé le délai d’annulation, ce montant reste acquis à EOSA.</p>
     {{/keptAmount}}
 
     {{#cancellable}}
-    <form method="post" action="/workshops/bookings/{{token}}/cancel" class="w-full max-w-md mb-6">
-        <button type="submit" class="w-full border border-secondary text-secondary px-6 py-3.5 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">
-            Confirmer l'annulation
-        </button>
-    </form>
-    <a href="/workshops" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Je garde ma place</a>
+    <form method="post" action="/workshops/bookings/{{token}}/cancel"><button type="submit" class="btn filled">Confirmer l’annulation</button></form>
+    <a class="btn outlined" href="/workshops/bookings/{{token}}">Je garde ma place</a>
     {{/cancellable}}
-
-    {{#tooLate}}
-    <a href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors inline-flex items-center gap-2">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-        Nous écrire sur Instagram
-    </a>
-    {{/tooLate}}
-
-    {{#cancelled}}
-    <a href="/workshops" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">Voir les ateliers</a>
-    {{/cancelled}}
-
-    {{#notActive}}
-    <a href="/workshops" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">Voir les ateliers</a>
-    {{/notActive}}
-
-</section>
-
-{{> partials/footer-main}}
+    {{#tooLate}}<a class="btn filled" href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener">Nous écrire sur Instagram</a>{{/tooLate}}
+    {{#cancelled}}<a class="btn filled" href="/workshops">Voir les évènements</a>{{/cancelled}}
+    {{#notActive}}<a class="btn filled" href="/workshops">Voir les évènements</a>{{/notActive}}
+</main>
+{{> partials/event-foot}}

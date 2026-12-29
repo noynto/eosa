@@ -1,26 +1,29 @@
 Votre réservation est confirmée
 
-Merci {{{firstName}}}, c'est confirmé : on se retrouve pour créer votre bijou !
+Merci {{{firstName}}}, c'est confirmé pour {{{eventPhrase}}} !
 
 {{{venueName}}}
 {{{date}}} · {{{timeRange}}} ({{{duration}}})
 {{{venueAddress}}}
 Plan : {{{mapUrl}}}
 
-{{#paid}}
-Payé en ligne : {{{seatsLabel}}} × {{{amountLabel}}} {{{unit}}} = {{{total}}}
+{{#paid}}Payé en ligne :
+- Acompte bijoux ({{{seatsLabel}}} × {{{unit}}}) : {{{depositTotal}}}
+{{#hasActivity}}- Réservation {{{activityName}}} ({{{seatsLabel}}} × {{{activityUnit}}}) : {{{activityTotal}}}
+{{/hasActivity}}Total : {{{total}}}
 {{#hasGiftCard}}dont {{{giftCardAmount}}} par carte cadeau{{#hasCardAmount}} et {{{cardAmount}}} par carte bancaire{{/hasCardAmount}}.
 {{/hasGiftCard}}
 À régler sur place, à la fin, par place :
 - Collier ({{{necklacePrice}}}) : {{{necklaceOnSite}}}
 - Bracelet ({{{braceletPrice}}}) : {{{braceletOnSite}}}
-{{#isDeposit}}L'acompte est déjà déduit.{{/isDeposit}}{{^isDeposit}}Le supplément n'est pas déduit du bijou.{{/isDeposit}}
+L'acompte est déjà déduit.
 
 {{/paid}}{{^paid}}Réservation gratuite : le bijou se règle sur place, à la fin (collier {{{necklacePrice}}}, bracelet {{{braceletPrice}}}).
 
 {{/paid}}Vous choisirez votre bijou, vos pierres et votre breloque le jour même. Vous avez une carte cadeau EOSA ? Apportez son code : elle règle aussi le complément.
 
-Un empêchement ? Vous pouvez annuler votre réservation jusqu'au {{{cancellationDeadline}}} :
+{{#refundable}}Un empêchement ? Vous pouvez annuler votre réservation jusqu'au {{{cancellationDeadline}}} :
 {{{cancelUrl}}}
 Au-delà, écrivez-nous sur Instagram.
-{{> partials/footer.txt.mustache}}
+{{/refundable}}{{^refundable}}Le délai d'annulation était déjà passé à la réservation. Un empêchement ? Écrivez-nous sur Instagram.
+{{/refundable}}{{> partials/footer.txt.mustache}}

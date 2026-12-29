@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Fragment de l'administration : le contenu de la fenêtre « Nouvelle session », chargé à son ouverture avec les
+ * Fragment de l'administration : le contenu de la fenêtre « Nouvel évènement », chargé à son ouverture avec les
  * lieux actifs et leurs valeurs par défaut.
  */
 public record GetAdminWorkshopFormHandler(ReadWorkshopVenues readWorkshopVenues) implements Handler {
@@ -26,7 +26,6 @@ public record GetAdminWorkshopFormHandler(ReadWorkshopVenues readWorkshopVenues)
                     option.put("defaultCapacity", venue.getDefaultCapacity());
                     option.put("defaultDurationMinutes", venue.getDefaultDurationMinutes());
                     option.put("defaultBookingAmount", WorkshopSessionFormat.centsInput(venue.getDefaultBookingAmountCents()));
-                    option.put("bookingAmountKindLabel", WorkshopSessionFormat.kindLabel(venue.getBookingAmountKind()));
                     return option;
                 })
                 .toList();
@@ -38,7 +37,6 @@ public record GetAdminWorkshopFormHandler(ReadWorkshopVenues readWorkshopVenues)
         model.put("firstVenueCapacity", venues.isEmpty() ? "" : venues.getFirst().get("defaultCapacity"));
         model.put("firstVenueDuration", venues.isEmpty() ? "" : venues.getFirst().get("defaultDurationMinutes"));
         model.put("firstVenueBookingAmount", venues.isEmpty() ? "" : venues.getFirst().get("defaultBookingAmount"));
-        model.put("firstVenueBookingAmountLabel", venues.isEmpty() ? "" : venues.getFirst().get("bookingAmountKindLabel"));
         ctx.render("admin/partials/workshop-create-form.mustache", model);
     }
 

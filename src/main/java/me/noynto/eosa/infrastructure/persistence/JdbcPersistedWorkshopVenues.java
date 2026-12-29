@@ -2,7 +2,6 @@ package me.noynto.eosa.infrastructure.persistence;
 
 import me.noynto.eosa.shared.ImageId;
 import me.noynto.eosa.shared.WorkshopVenueId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopVenue;
 import me.noynto.eosa.workshop.WorkshopVenueProvider;
 
@@ -48,7 +47,7 @@ public record JdbcPersistedWorkshopVenues(
         String sql = """
                 SELECT id, name, description, address, postal_code, city, link_url, image_id,
                        default_capacity, default_duration_minutes, archived,
-                       booking_amount_kind, default_booking_amount_cents
+                       default_booking_amount_cents
                 FROM workshop_venues WHERE id = ?
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -73,14 +72,13 @@ public record JdbcPersistedWorkshopVenues(
         String sql = """
                 INSERT INTO workshop_venues (id, name, description, address, postal_code, city, link_url, image_id,
                                              default_capacity, default_duration_minutes, archived,
-                                             booking_amount_kind, default_booking_amount_cents)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                             default_booking_amount_cents)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description,
                     address = EXCLUDED.address, postal_code = EXCLUDED.postal_code, city = EXCLUDED.city,
                     link_url = EXCLUDED.link_url, image_id = EXCLUDED.image_id,
                     default_capacity = EXCLUDED.default_capacity,
                     default_duration_minutes = EXCLUDED.default_duration_minutes, archived = EXCLUDED.archived,
-                    booking_amount_kind = EXCLUDED.booking_amount_kind,
                     default_booking_amount_cents = EXCLUDED.default_booking_amount_cents
                 """;
         try (Connection connection = dataSource.getConnection();
@@ -96,8 +94,7 @@ public record JdbcPersistedWorkshopVenues(
             statement.setInt(9, workshopVenue.getDefaultCapacity());
             statement.setInt(10, workshopVenue.getDefaultDurationMinutes());
             statement.setBoolean(11, workshopVenue.isArchived());
-            statement.setString(12, workshopVenue.getBookingAmountKind().name());
-            statement.setObject(13, workshopVenue.getDefaultBookingAmountCents());
+            statement.setObject(12, workshopVenue.getDefaultBookingAmountCents());
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Impossible d'écrire le lieu d'atelier " + workshopVenue.getId().value() + ".", e);
@@ -119,7 +116,6 @@ public record JdbcPersistedWorkshopVenues(
         workshopVenue.setDefaultCapacity(resultSet.getInt("default_capacity"));
         workshopVenue.setDefaultDurationMinutes(resultSet.getInt("default_duration_minutes"));
         workshopVenue.setArchived(resultSet.getBoolean("archived"));
-        workshopVenue.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
         workshopVenue.setDefaultBookingAmountCents(resultSet.getObject("default_booking_amount_cents", Integer.class));
         return workshopVenue;
     }

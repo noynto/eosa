@@ -13,7 +13,6 @@ import me.noynto.eosa.mail.Mail;
 import me.noynto.eosa.mail.MailProvider;
 import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopRefundState;
 import me.noynto.eosa.workshop.WorkshopSession;
@@ -83,10 +82,18 @@ class JdbcWorkshopBookingsTest {
 
     @Test
     void write_persistsEveryFieldOfAPaidBookingAndTheAnonymizationRevokesTheLink() {
-        var session = session(1000, WorkshopBookingAmountKind.DEPOSIT, 8);
+        var session = session(1000, 8);
+        session.changeActivity("Yoga", "Séance douce", 1500);
+        session.setCancellationHours(48);
+        sessions.write(session);
+        var reread = sessions.read(session.getId()).orElseThrow();
+        assertEquals("Yoga", reread.getActivityName());
+        assertEquals("Séance douce", reread.getActivityDescription());
+        assertEquals(1500, reread.getActivityAmountCents());
+        assertEquals(48, reread.getCancellationHours());
         var booking = booking(session, "marie@example.com", 3);
+        booking.setUnitActivityAmountCents(1500);
         booking.setUnitBookingAmountCents(1000);
-        booking.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
         booking.setStripeCheckoutSessionId("cs_test_x");
         booking.setGiftCardCents(500);
         booking.setState(WorkshopBookingState.CANCELLED);
@@ -96,7 +103,7 @@ class JdbcWorkshopBookingsTest {
         var read = bookings.read(booking.getId()).orElseThrow();
         assertEquals(3, read.getSeats());
         assertEquals(1000, read.getUnitBookingAmountCents());
-        assertEquals(WorkshopBookingAmountKind.DEPOSIT, read.getBookingAmountKind());
+        assertEquals(1500, read.getUnitActivityAmountCents());
         assertEquals(500, read.getGiftCardCents());
         assertEquals("cs_test_x", read.getStripeCheckoutSessionId());
         assertEquals(WorkshopRefundState.DUE, read.getRefundState());
@@ -116,7 +123,7 @@ class JdbcWorkshopBookingsTest {
 
     @Test
     void aFreeBookingIsHeldUntilTheEmailLinkIsUsed() {
-        var session = session(null, WorkshopBookingAmountKind.DEPOSIT, 8);
+        var session = session(null, 8);
         var mails = mock(MailProvider.class);
         var request = new RequestWorkshopBooking(sessions, venues, bookings, waitlist, giftCards,
                 mock(CheckoutProvider.class), mails, clock, URI.create("https://eosa.me"));
@@ -143,7 +150,7 @@ class JdbcWorkshopBookingsTest {
 
     @Test
     void aGiftCardCoversTheBookingAndTheCancellationAsksForTheRefund() {
-        var session = session(1000, WorkshopBookingAmountKind.DEPOSIT, 8);
+        var session = session(1000, 8);
         var card = new GiftCard();
         card.setId(new GiftCardId(java.util.UUID.randomUUID().toString()));
         card.setCode("IT" + Long.toString(System.nanoTime(), 36).toUpperCase());
@@ -178,8 +185,8 @@ class JdbcWorkshopBookingsTest {
 
     @Test
     void readIds_filtersBySessionStateAndEmailIgnoringCase() {
-        var session = session(1000, WorkshopBookingAmountKind.DEPOSIT, 8);
-        var other = session(1000, WorkshopBookingAmountKind.DEPOSIT, 8);
+        var session = session(1000, 8);
+        var other = session(1000, 8);
         bookings.write(booking(session, "Case@Example.com", 1));
         bookings.write(booking(other, "case@example.com", 1));
 
@@ -188,7 +195,7 @@ class JdbcWorkshopBookingsTest {
         assertEquals(Stream.of(1).count(), bookings.readIds(other.getId(), null, null, null).count());
     }
 
-    private WorkshopSession session(Integer amountCents, WorkshopBookingAmountKind kind, int capacity) {
+    private WorkshopSession session(Integer amountCents, int capacity) {
         var venue = new WorkshopVenue();
         venue.setName("Café d'essai");
         venue.setDescription("Café de test");
@@ -204,7 +211,6 @@ class JdbcWorkshopBookingsTest {
         session.setDurationMinutes(120);
         session.setCapacity(capacity);
         session.setState(WorkshopSessionState.SCHEDULED);
-        session.setBookingAmountKind(kind);
         session.setBookingAmountCents(amountCents);
         return sessions.write(session);
     }
@@ -217,7 +223,6 @@ class JdbcWorkshopBookingsTest {
         booking.setEmail(email);
         booking.setState(WorkshopBookingState.CONFIRMED);
         booking.setSeats(seats);
-        booking.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
         booking.setUnitBookingAmountCents(1000);
         booking.setToken("token-" + java.util.UUID.randomUUID());
         booking.setCreatedAt(now);

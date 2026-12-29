@@ -7,7 +7,6 @@ import me.noynto.eosa.giftcard.GiftCardMovement;
 import me.noynto.eosa.giftcard.GiftCardMovementKind;
 import me.noynto.eosa.giftcard.GiftCardState;
 import me.noynto.eosa.service.WorkshopPricing;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSession;
 import org.junit.jupiter.api.Test;
 
@@ -22,10 +21,14 @@ class WorkshopBookingQuoteTemplateTest {
 
     private final Instant now = Instant.parse("2026-12-17T10:00:00Z");
 
-    private String render(WorkshopBookingAmountKind kind, int unit, int seats, GiftCard card, boolean entered) {
+    private String render(int activity, int unit, int seats, GiftCard card, boolean entered) {
         var session = new WorkshopSession();
         session.setId(new me.noynto.eosa.shared.WorkshopSessionId("s"));
-        var quote = WorkshopPricing.quote(kind, unit, seats, card, entered, now);
+        session.setBookingAmountCents(unit);
+        if (activity > 0) {
+            session.changeActivity("Yoga", null, activity);
+        }
+        var quote = WorkshopPricing.quote(unit, activity, seats, card, entered, now);
         var model = GetWorkshopBookingQuoteHandler.model(new QuoteWorkshopBooking.Result(session, quote, 8, 4));
         var out = new StringWriter();
         new DefaultMustacheFactory("templates").compile("partials/workshop-booking-quote.mustache").execute(out, model);
@@ -42,38 +45,38 @@ class WorkshopBookingQuoteTemplateTest {
 
     @Test
     void aDepositShowsWhatIsPaidNowAndWhatIsLeftOnSite() {
-        String html = render(WorkshopBookingAmountKind.DEPOSIT, 1000, 3, null, false);
+        String html = render(0, 1000, 3, null, false);
 
         assertTrue(html.contains("Maintenant, en ligne"));
-        assertTrue(html.contains("Le jour de l'atelier, à la fin"));
-        assertTrue(html.contains("déduit du prix de votre bijou"));
-        assertTrue(html.contains("3 places × Acompte 10 €"));
+        assertTrue(html.contains("Le jour même, par place"));
+        assertTrue(html.contains("Acompte bijoux · 3 × 10 €"));
         assertTrue(html.contains("23 €"), "collier : 33 − 10");
         assertTrue(html.contains("13 €"), "bracelet : 23 − 10");
         assertTrue(html.contains("30 €"));
-        assertFalse(html.contains("Carte cadeau</dt>"));
+        assertFalse(html.contains("Carte cadeau</span>"));
+        assertFalse(html.contains("Réservation Yoga"));
     }
 
     @Test
-    void aSupplementIsNotDeducted() {
-        String html = render(WorkshopBookingAmountKind.SUPPLEMENT, 500, 1, null, false);
+    void anActivityHasItsOwnLine() {
+        String html = render(1500, 1000, 2, null, false);
 
-        assertTrue(html.contains("1 place × Supplément 5 €"));
-        assertTrue(html.contains("il n'est pas déduit"));
+        assertTrue(html.contains("Réservation Yoga · 2 × 15 €"));
+        assertTrue(html.contains("50 €"));
     }
 
     @Test
     void aCardThatCoversEverythingSaysThereIsNothingToPay() {
-        String html = render(WorkshopBookingAmountKind.DEPOSIT, 1000, 3, card("33"), true);
+        String html = render(0, 1000, 3, card("33"), true);
 
-        assertTrue(html.contains("Rien à payer maintenant"));
+        assertTrue(html.contains("Réserver avec ma carte cadeau") || html.contains("aucun paiement par carte bancaire"));
         assertTrue(html.contains("Il vous restera 3 € sur la carte."));
         assertTrue(html.contains("− 30 €"));
     }
 
     @Test
     void aRefusedCodeShowsItsReason() {
-        String html = render(WorkshopBookingAmountKind.DEPOSIT, 1000, 1, null, true);
+        String html = render(0, 1000, 1, null, true);
 
         assertTrue(html.contains("Ce code n&#39;est pas valable.") || html.contains("Ce code n'est pas valable.")
                 || html.contains("Ce code n&apos;est pas valable."));

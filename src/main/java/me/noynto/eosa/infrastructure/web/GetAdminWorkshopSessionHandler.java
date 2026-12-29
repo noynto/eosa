@@ -4,7 +4,6 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopSession;
 import me.noynto.eosa.shared.WorkshopSessionId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 
 import java.time.Clock;
@@ -38,7 +37,7 @@ public record GetAdminWorkshopSessionHandler(
         boolean editable = !cancelled && session.getStartsAt().isAfter(now);
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Session du " + WorkshopSessionFormat.date(session.getStartsAt()));
+        model.put("title", "Évènement du " + WorkshopSessionFormat.date(session.getStartsAt()));
         model.put("workshopSessionId", session.getId().value());
         model.put("date", WorkshopSessionFormat.date(session.getStartsAt()));
         model.put("timeRange", WorkshopSessionFormat.timeRange(session));
@@ -50,10 +49,10 @@ public record GetAdminWorkshopSessionHandler(
         model.put("durationMinutes", session.getDurationMinutes());
         model.put("capacity", session.getCapacity());
         model.put("bookingAmount", WorkshopSessionFormat.centsInput(session.getBookingAmountCents()));
-        model.put("bookingAmountKindName", session.getBookingAmountKind().name());
-        model.put("bookingAmountLabel", WorkshopSessionFormat.kindLabel(session.getBookingAmountKind()));
-        model.put("isDeposit", session.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT);
-        model.put("isSupplement", session.getBookingAmountKind() == WorkshopBookingAmountKind.SUPPLEMENT);
+        model.put("activityName", session.hasActivity() ? session.getActivityName() : "");
+        model.put("activityDescription", session.getActivityDescription() != null ? session.getActivityDescription() : "");
+        model.put("activityAmount", WorkshopSessionFormat.centsInput(session.getActivityAmountCents()));
+        model.put("cancellationHours", session.getCancellationHours());
         model.put("occupiedPlaces", sessionResult.occupiedPlaces());
         model.put("hasBookings", sessionResult.occupiedPlaces() > 0);
         model.put("bookingOpensAt", WorkshopSessionFormat.date(session.getBookingOpensAt())

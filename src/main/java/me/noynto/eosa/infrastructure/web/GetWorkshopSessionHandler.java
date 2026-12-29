@@ -3,11 +3,11 @@ package me.noynto.eosa.infrastructure.web;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopSession;
+import me.noynto.eosa.service.WorkshopPricing;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopDates;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
 import me.noynto.eosa.workshop.WorkshopVenue;
@@ -16,6 +16,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.format.TextStyle;
+import java.util.Locale;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,8 +59,8 @@ public record GetWorkshopSessionHandler(
         boolean hasVenueImage = venue.getImageId() != null;
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Atelier chez " + venue.getName() + ", " + WorkshopDates.dateInSentence(session.getStartsAt()));
-        model.put("description", "Créez votre collier ou bracelet en pierres naturelles lors d'un atelier EOSA chez "
+        model.put("title", "Eosa — " + session.getEventName() + " chez " + venue.getName() + ", " + WorkshopDates.dateInSentence(session.getStartsAt()));
+        model.put("description", "Créez votre collier ou bracelet en pierres naturelles lors d'un évènement EOSA chez "
                 + venue.getName() + " (" + venue.getCity() + "), le " + WorkshopDates.dateInSentence(session.getStartsAt()) + ".");
         model.put("ogImageUrl", hasVenueImage ? baseUrl + "/images/" + venue.getImageId().value() : baseUrl + "/workshops.webp");
         String sessionUrl = baseUrl + "/workshops/sessions/" + session.getId().value();
@@ -69,15 +71,20 @@ public record GetWorkshopSessionHandler(
         model.put("jsonLd", eventJsonLd(session, venue, offerUrl, (String) model.get("description"),
                 (String) model.get("ogImageUrl"), cancelled, openForBookings || bookedElsewhere, notOpenYet));
         model.put("sessionId", session.getId().value());
+        var start = session.getStartsAt().atZone(WorkshopSession.ZONE);
+        model.put("label", "Évènement collaboratif");
+        model.put("eventName", session.getEventName());
+        model.put("hasActivity", session.hasActivity());
+        model.put("activityName", session.hasActivity() ? session.getActivityName() : "");
+        model.put("activityDescription", session.getActivityDescription() != null ? session.getActivityDescription() : "");
+        model.put("day", start.getDayOfMonth());
+        model.put("month", start.getMonth().getDisplayName(TextStyle.SHORT, Locale.FRENCH));
         model.put("venueName", venue.getName());
-        model.put("hasVenueDescription", venue.getDescription() != null);
         model.put("venueDescription", venue.getDescription() != null ? venue.getDescription() : "");
         model.put("venueAddress", venueAddress);
         model.put("mapUrl", "https://www.google.com/maps/search/?api=1&query=" + URLEncoder.encode(venueAddress, StandardCharsets.UTF_8));
-        model.put("hasVenueLink", venue.getLinkUrl() != null);
         model.put("venueLinkUrl", venue.getLinkUrl() != null ? venue.getLinkUrl() : "");
-        model.put("hasVenueImage", hasVenueImage);
-        model.put("venueImageId", hasVenueImage ? venue.getImageId().value() : "");
+        model.put("venueImageUrl", hasVenueImage ? "/images/" + venue.getImageId().value() : "/workshops.webp");
         model.put("date", WorkshopDates.date(session.getStartsAt()));
         model.put("timeRange", WorkshopDates.timeRange(session));
         model.put("duration", WorkshopDates.duration(session.getDurationMinutes()));
@@ -97,22 +104,17 @@ public record GetWorkshopSessionHandler(
         model.put("seatOptions", java.util.stream.IntStream.rangeClosed(1, maxSeats)
                 .mapToObj(seats -> Map.<String, Object>of("value", seats, "checked", seats == 1))
                 .toList());
-        if (session.getBookingAmountCents() != null) {
-            boolean deposit = session.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT;
-            model.put("isDeposit", deposit);
-            model.put("amountLabel", deposit ? "acompte" : "supplément");
-            model.put("unit", WorkshopJewelPrices.euros(session.getBookingAmountCents()));
-        }
-        {
-            // La frise d'annulation : trois repères en toutes lettres, jusqu'à la date limite le remboursement est intégral.
-            Instant deadline = session.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE);
-            model.put("cancellationDeadline", WorkshopDates.dateInSentence(deadline) + " à " + WorkshopDates.time(deadline));
-            model.put("cancellationTime", WorkshopDates.time(deadline));
-            model.put("cancellationDeadlineDay", WorkshopDates.dateInSentence(deadline));
-            model.put("startDay", WorkshopDates.dateInSentence(session.getStartsAt()));
-            model.put("todayDay", WorkshopDates.dateInSentence(now));
-        }
-        model.put("remainingPlaces", remainingPlaces == 1 ? "Dernière place" : remainingPlaces + " places restantes");
+        model.put("maxSeats", maxSeats);
+        int deposit = session.getBookingAmountCents() == null ? 0 : session.getBookingAmountCents();
+        model.put("onlineUnit", WorkshopJewelPrices.euros(session.onlinePerPlaceCents()));
+        model.put("necklaceOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(WorkshopJewelPrices.NECKLACE_CENTS, deposit)));
+        model.put("braceletOnSite", WorkshopJewelPrices.euros(WorkshopPricing.onSite(WorkshopJewelPrices.BRACELET_CENTS, deposit)));
+        Instant deadline = session.getCancellationDeadline();
+        model.put("cancellationDeadline", WorkshopDates.dateInSentence(deadline) + " à " + WorkshopDates.time(deadline));
+        model.put("refundable", clock.instant().isBefore(deadline));
+        model.put("placesLabel", remainingPlaces == 1 ? "1 place libre" : remainingPlaces + " places libres");
+        model.put("capacity", session.getCapacity());
+        model.put("gauge", String.format(Locale.ROOT, "%.2f", 1 - (double) remainingPlaces / session.getCapacity()));
         ctx.render("workshop-session.mustache", model);
     }
 
@@ -128,7 +130,7 @@ public record GetWorkshopSessionHandler(
         Map<String, Object> event = new LinkedHashMap<>();
         event.put("@context", "https://schema.org");
         event.put("@type", "Event");
-        event.put("name", "Atelier de création de bijoux EOSA chez " + venue.getName());
+        event.put("name", session.getEventName() + " chez " + venue.getName());
         event.put("description", description);
         event.put("image", List.of(imageUrl));
         event.put("startDate", session.getStartsAt().atZone(WorkshopSession.ZONE).toOffsetDateTime().toString());

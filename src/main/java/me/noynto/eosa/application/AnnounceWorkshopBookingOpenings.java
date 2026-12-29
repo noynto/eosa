@@ -2,6 +2,7 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.mail.Mail;
 import me.noynto.eosa.mail.MailProvider;
+import me.noynto.eosa.service.WorkshopMails;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopDates;
@@ -17,7 +18,6 @@ import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -71,20 +71,17 @@ public record AnnounceWorkshopBookingOpenings(
             var waitingIds = workshopWaitlistEntryProvider.readIds(workshopSession.getId(), null, null, true).toList();
             for (var entryId : waitingIds) {
                 WorkshopWaitlistEntry entry = workshopWaitlistEntryProvider.read(entryId).orElseThrow();
-                Map<String, Object> model = new HashMap<>();
-                model.put("preheader", "Les réservations sont ouvertes pour l'atelier du "
+                Map<String, Object> model = WorkshopMails.eventModel(workshopSession, workshopVenue);
+                model.put("preheader", "Les réservations sont ouvertes pour l'évènement du "
                         + WorkshopDates.dateInSentence(workshopSession.getStartsAt()) + " chez " + workshopVenue.getName() + ".");
                 model.put("firstName", entry.getFirstName());
-                model.put("venueName", workshopVenue.getName());
-                model.put("date", WorkshopDates.date(workshopSession.getStartsAt()));
-                model.put("timeRange", WorkshopDates.timeRange(workshopSession));
                 model.put("capacity", workshopSession.getCapacity());
                 model.put("sessionUrl", publicBaseUrl + "/workshops/sessions/" + workshopSession.getId().value());
                 model.put("leaveUrl", publicBaseUrl + "/workshops/waitlist/" + entry.getToken() + "/leave");
                 try {
                     mailProvider.send(new Mail(
                             entry.getEmail(),
-                            "Les réservations sont ouvertes — Atelier EOSA chez " + workshopVenue.getName(),
+                            "Les réservations sont ouvertes — " + WorkshopMails.subjectName(workshopSession, workshopVenue),
                             "workshop-waitlist-booking-open",
                             model
                     ));

@@ -50,6 +50,7 @@ public record GetWorkshopSessionCardHandler(
 
         Map<String, Object> model = new HashMap<>();
         model.put("sessionId", session.getId().value());
+        model.put("label", session.hasActivity() ? session.getEventName() + " chez" : "En collaboration avec");
         model.put("venueName", venue.getName());
         model.put("venueCity", venue.getCity());
         model.put("hasVenueImage", hasVenueImage);
@@ -67,7 +68,7 @@ public record GetWorkshopSessionCardHandler(
         boolean hasAmount = !bookedElsewhere && session.getBookingAmountCents() != null;
         model.put("hasAmount", hasAmount);
         model.put("amountLine", hasAmount
-                ? WorkshopJewelPrices.euros(session.getBookingAmountCents()) + " en ligne par place, le reste le jour de l'atelier"
+                ? WorkshopJewelPrices.euros(session.onlinePerPlaceCents()) + " en ligne par place, le reste le jour de l'évènement"
                 : "");
         model.put("lastPlace", open && remainingPlaces == 1);
         model.put("remainingPlaces", remainingPlaces + " places restantes");

@@ -29,13 +29,13 @@
 | GET | `/workshops/sessions/{id}` | Page d'une session (lieu, réservation, liste d'attente) |
 | GET | `/workshops/upcoming` | Fragment : la section « Prochains ateliers » de l'accueil (les trois prochaines sessions programmées, dont chaque carte se charge ensuite par `.../card`) ; vide, donc sans section, quand aucune session n'est à venir |
 | GET | `/workshops/sessions/{id}/card` | Fragment : carte d'une session (rafraîchie toutes les 30 s) |
-| GET | `/workshops/sessions/{id}/quote` | Fragment : récapitulatif d'une réservation (places, carte cadeau, reste à payer), pour htmx |
+| GET | `/workshops/sessions/{id}/quote` | Fragment : récapitulatif d'une réservation (places, carte cadeau, acompte, activité, reste à payer), pour htmx |
 | POST | `/workshops/sessions/{id}/bookings` | Demande de réservation (champ piège + limite par IP) |
 | POST | `/workshops/sessions/{id}/waitlist` | Inscription en liste d'attente (avant l'ouverture ou session complète) |
 | GET | `/workshops/bookings/{token}` | Page de la réservation : en attente de paiement, confirmée, expirée ou annulée |
 | POST | `/workshops/bookings/{token}/confirm` | Réservation gratuite : confirme l'adresse depuis le bouton de la page ouverte par le lien de l'e-mail, puis redirige (`303`) |
 | GET | `/workshops/bookings/{token}/paid` | Retour de Stripe : le site interroge Stripe, confirme la réservation si le paiement a abouti, puis redirige (`303`) vers la page de la réservation |
-| GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'à 72 h avant ; demande le remboursement, exécuté par la tâche périodique) |
+| GET/POST | `/workshops/bookings/{token}/cancel` | Annulation depuis le lien de l'e-mail (jusqu'au délai réglé sur la session ; demande le remboursement, exécuté par la tâche périodique) |
 | GET/POST | `/workshops/waitlist/{token}/leave` | Sortie de la liste d'attente depuis le lien de l'e-mail |
 
 Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`), `robots.txt` et `sitemap.xml` sont déclarés directement dans `Bootstrap`.
@@ -62,7 +62,7 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | GET | `/videos/{id}` | Vidéo d'une collection, par plage (même handler que la boutique), pour l'aperçu de la fiche |
 | * | `/gift-cards*` | Cartes cadeau : liste, émission d'une carte offerte (`POST`), détail avec journal, recrédit (`POST .../restore`), débit à un atelier (`POST .../workshop`) et annulation (`POST .../void`) |
 | * | `/workshop-venues*` | Lieux des ateliers : création, modification, photo, archivage |
-| * | `/workshops*` | Sessions : création, modification, annulation ; réservations (annulation, présente, absente) et liste d'attente |
+| * | `/workshops*` | Sessions (évènements) : création, modification (acompte, activité du collaborateur, délai d'annulation), annulation, export CSV des montants d'activité par mois (`/workshops/activities.csv`) ; réservations (annulation, présente, absente) et liste d'attente |
 | GET | `/workshops/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
 | GET | `/workshops/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
 | POST | `/workshops/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
@@ -82,6 +82,10 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Les templates de la boutique reçoivent `currentYear` (l'année de l'horloge, fuseau de Paris) pour le pied de page, ajoutée à chaque modèle par le `FileRenderer` de `Bootstrap`.
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
 - Les styles sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque).
+
+## Page d'un évènement
+
+`/workshops/sessions/{id}` la page d'une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/event-head`), leur style (`public/event.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/event.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
 
 ## htmx
 

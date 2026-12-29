@@ -5,25 +5,25 @@
 <section{{#hasVideo}} data-video-box{{/hasVideo}} class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
     {{#hasVideo}}
     <!-- La photo de la page sert d'affiche. -->
-    <video muted loop playsinline preload="none" poster="/workshops.webp" aria-label="Un atelier EOSA en vidéo"
+    <video muted loop playsinline preload="none" poster="/workshops.webp" aria-label="Un évènement EOSA en vidéo"
            class="absolute inset-0 w-full h-full object-cover -z-20">
         <source src="/videos/{{videoId}}" type="video/mp4">
     </video>
     {{/hasVideo}}
     {{^hasVideo}}
-    <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'atelier" class="absolute inset-0 w-full h-full object-cover -z-20"/>
+    <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'évènement" class="absolute inset-0 w-full h-full object-cover -z-20"/>
     {{/hasVideo}}
 
     <!-- Le voile suit le bloc de texte, quelle que soit sa hauteur : un fondu au-dessus, un fond uni derrière. -->
     <div class="w-full">
         <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
         <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
-            <p class="text-xs text-bg tracking-widest mb-4">ATELIERS</p>
+            <p class="text-xs text-bg tracking-widest mb-4">ÉVÈNEMENTS COLLABORATIFS</p>
             <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
                 Créez votre<br/>propre bijou.
             </h1>
             <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
-                Lors de nos ateliers, chaque participante choisit ses pierres naturelles, sa breloque et crée
+                Lors de nos évènements collaboratifs, chaque participante choisit ses pierres naturelles, sa breloque et crée
                 son propre collier ou bracelet fait main, dans une ambiance chaleureuse et conviviale.
             </p>
             <div class="flex gap-3 flex-wrap">
@@ -34,7 +34,7 @@
     </div>
 
     {{#hasVideo}}
-    <button type="button" data-video-toggle data-name="des ateliers" aria-label="Lire la vidéo des ateliers"
+    <button type="button" data-video-toggle data-name="des évènements" aria-label="Lire la vidéo des évènements"
             class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
         {{> partials/video-toggle-icons}}
     </button>
@@ -46,7 +46,7 @@
     <div class="max-w-5xl mx-auto">
         <div class="flex items-baseline gap-3 mb-6">
             <span class="font-serif text-xs text-muted">01</span>
-            <h2 class="font-serif text-2xl font-normal">Prochains ateliers</h2>
+            <h2 class="font-serif text-2xl font-normal">Prochains évènements</h2>
         </div>
         {{#hasUpcomingSessions}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -69,7 +69,7 @@
         <div class="border border-bg-border rounded-2xl p-6 md:p-8 text-center">
             <p class="font-serif text-xl mb-2">Pas de date prévue pour le moment</p>
             <p class="text-sm text-secondary leading-relaxed max-w-md mx-auto mb-5">
-                Suivez-nous sur Instagram ou TikTok (<span class="text-primary">@eosa.bijoux</span>) pour être prévenue des prochains ateliers.
+                Suivez-nous sur Instagram ou TikTok (<span class="text-primary">@eosa.bijoux</span>) pour être prévenue des prochains évènements.
             </p>
             <div class="flex gap-3 flex-wrap justify-center">
                 <a href="https://www.instagram.com/eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-5 py-2.5 rounded-full text-sm text-secondary hover:border-secondary transition-colors">Instagram</a>
@@ -152,12 +152,12 @@
 
         <div class="mt-10 text-center flex flex-col items-center">
             <p class="text-sm text-secondary leading-relaxed mb-6 max-w-md">
-                Réservez votre place en ligne parmi les <a href="#prochains-ateliers" class="text-primary underline underline-offset-4">prochaines dates</a> : vous versez un montant par place à la réservation (acompte déduit du bijou, ou supplément du lieu), le bijou se règle sur place à la fin. Annulation avec remboursement intégral jusqu'à 72 h avant.
-                Pour organiser un atelier privé entre amies, envoyez-nous un message sur
+                Réservez votre place en ligne parmi les <a href="#prochains-ateliers" class="text-primary underline underline-offset-4">prochaines dates</a> : vous versez un montant par place à la réservation (acompte déduit du bijou, et réservation de l'activité s'il y en a une), le bijou se règle sur place à la fin. Le délai d'annulation avec remboursement intégral est indiqué sur chaque date.
+                Pour organiser un évènement privé entre amies, envoyez-nous un message sur
                 Instagram ou TikTok (<span class="text-primary">@eosa.bijoux</span>).
             </p>
             <div class="flex gap-3 flex-wrap justify-center">
-                <a href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Atelier privé sur Instagram</a>
+                <a href="https://ig.me/m/eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Évènement privé sur Instagram</a>
                 <a href="https://www.tiktok.com/@eosa.bijoux" target="_blank" rel="noopener" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors inline-flex items-center gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>Sur TikTok</a>
             </div>
         </div>

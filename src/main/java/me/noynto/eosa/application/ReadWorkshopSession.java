@@ -25,10 +25,10 @@ public record ReadWorkshopSession(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId())
-                .orElseThrow(() -> new RuntimeException("La session " + command.workshopSessionId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("L'évènement " + command.workshopSessionId.value() + " n'existe pas."));
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();
         Instant now = clock.instant();
         var bookings = workshopBookingProvider

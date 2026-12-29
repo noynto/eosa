@@ -38,19 +38,19 @@ public record RemindWorkshopWaitlist(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("Cette session n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Cet évènement n'existe pas."));
         Instant now = clock.instant();
         if (workshopSession.getState() == WorkshopSessionState.CANCELLED) {
-            throw new RuntimeException("La session est annulée.");
+            throw new RuntimeException("L'évènement est annulé.");
         }
         if (!now.isBefore(workshopSession.getStartsAt())) {
-            throw new RuntimeException("La session a déjà commencé.");
+            throw new RuntimeException("L'évènement a déjà commencé.");
         }
         if (workshopSession.isBookedElsewhere()) {
-            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+            throw new RuntimeException("Les inscriptions à cet évènement se font sur le site du lieu.");
         }
         if (now.isBefore(workshopSession.getBookingOpensAt())) {
             throw new RuntimeException("Les réservations ne sont pas encore ouvertes.");
@@ -61,7 +61,7 @@ public record RemindWorkshopWaitlist(
                 .toList();
         int freePlaces = WorkshopPlaces.free(workshopSession, bookings, now);
         if (freePlaces == 0) {
-            throw new RuntimeException("La session est complète : il n'y a pas de place à annoncer.");
+            throw new RuntimeException("L'évènement est complet : il n'y a pas de place à annoncer.");
         }
 
         WorkshopVenue workshopVenue = workshopVenueProvider.read(workshopSession.getVenueId()).orElseThrow();

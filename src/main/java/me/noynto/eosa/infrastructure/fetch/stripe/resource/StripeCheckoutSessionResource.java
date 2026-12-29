@@ -147,11 +147,11 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
      * la réservation en métadonnée {@code workshop_booking_id}, et surtout pas de {@code client_reference_id} (le
      * rattrapage des commandes ne prend que les sessions d'un panier).
      */
-    public CheckoutSession postWorkshopBooking(LineItem lineItem, String workshopBookingId, String customerEmail,
+    public CheckoutSession postWorkshopBooking(List<LineItem> lineItems, String workshopBookingId, String customerEmail,
                                                long expiresAt, String successUrl, String cancelUrl,
                                                GiftCardDiscount giftCardDiscount)
             throws IOException, InterruptedException {
-        List<String> params = buildWorkshopBookingParams(lineItem, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
+        List<String> params = buildWorkshopBookingParams(lineItems, workshopBookingId, customerEmail, expiresAt, successUrl, cancelUrl);
         if (giftCardDiscount != null) {
             // Une carte cadeau paie une part : un coupon à son montant, comme pour le panier.
             String couponId = createCoupon(giftCardDiscount.amount(), "Carte cadeau");
@@ -162,16 +162,20 @@ public record StripeCheckoutSessionResource(StripeHttpClient http) {
         return http.post("/v1/checkout/sessions", String.join("&", params), CheckoutSession.class);
     }
 
-    List<String> buildWorkshopBookingParams(LineItem lineItem, String workshopBookingId, String customerEmail,
+    List<String> buildWorkshopBookingParams(List<LineItem> lineItems, String workshopBookingId, String customerEmail,
                                             long expiresAt, String successUrl, String cancelUrl) {
         List<String> params = new ArrayList<>();
         params.add("mode=payment");
         params.add("success_url=" + StripeHttpClient.encode(successUrl));
         params.add("cancel_url=" + StripeHttpClient.encode(cancelUrl));
-        params.add("line_items[0][price_data][currency]=eur");
-        params.add("line_items[0][price_data][unit_amount]=" + StripeHttpClient.toStripeAmount(lineItem.amount()));
-        params.add("line_items[0][price_data][product_data][name]=" + StripeHttpClient.encode(lineItem.name()));
-        params.add("line_items[0][quantity]=" + lineItem.quantity());
+        for (int i = 0; i < lineItems.size(); i++) {
+            LineItem lineItem = lineItems.get(i);
+            String prefix = "line_items[" + i + "]";
+            params.add(prefix + "[price_data][currency]=eur");
+            params.add(prefix + "[price_data][unit_amount]=" + StripeHttpClient.toStripeAmount(lineItem.amount()));
+            params.add(prefix + "[price_data][product_data][name]=" + StripeHttpClient.encode(lineItem.name()));
+            params.add(prefix + "[quantity]=" + lineItem.quantity());
+        }
         if (customerEmail != null) {
             params.add("customer_email=" + StripeHttpClient.encode(customerEmail));
         }

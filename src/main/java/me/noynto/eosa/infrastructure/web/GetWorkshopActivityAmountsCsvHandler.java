@@ -2,14 +2,14 @@ package me.noynto.eosa.infrastructure.web;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
-import me.noynto.eosa.application.ReadWorkshopSupplements;
+import me.noynto.eosa.application.ReadWorkshopActivityAmounts;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 
-/** Export CSV des suppléments d'un mois (paramètre {@code month=2026-12}), pour contrôler la facture d'un café. */
-public record GetWorkshopSupplementsCsvHandler(ReadWorkshopSupplements readWorkshopSupplements) implements Handler {
+/** Export CSV des montants d'activité d'un mois (paramètre {@code month=2026-12}), à reverser aux collaborateurs. */
+public record GetWorkshopActivityAmountsCsvHandler(ReadWorkshopActivityAmounts readWorkshopActivityAmounts) implements Handler {
 
     @Override
     public void handle(Context ctx) {
@@ -23,12 +23,12 @@ public record GetWorkshopSupplementsCsvHandler(ReadWorkshopSupplements readWorks
                 return;
             }
         }
-        var result = readWorkshopSupplements.handle(new ReadWorkshopSupplements.Command(month));
-        StringBuilder csv = new StringBuilder("﻿Lieu;Date;Session annulée;Supplément par place (€);Places gardées;Encaissé (€);Remboursé (€);Net (€)\n");
+        var result = readWorkshopActivityAmounts.handle(new ReadWorkshopActivityAmounts.Command(month));
+        StringBuilder csv = new StringBuilder("﻿Collaborateur;Activité;Date;Annulé;Montant par place (€);Places gardées;Encaissé (€);Remboursé (€);Net (€)\n");
         int collected = 0;
         int refunded = 0;
         for (var row : result.rows()) {
-            csv.append(escape(row.venueName())).append(';').append(row.date()).append(';')
+            csv.append(escape(row.venueName())).append(';').append(escape(row.activityName())).append(';').append(row.date()).append(';')
                     .append(row.sessionCancelled() ? "oui" : "non").append(';')
                     .append(euros(row.unitCents())).append(';').append(row.seats()).append(';')
                     .append(euros(row.collectedCents())).append(';').append(euros(row.refundedCents())).append(';')
@@ -36,10 +36,10 @@ public record GetWorkshopSupplementsCsvHandler(ReadWorkshopSupplements readWorks
             collected += row.collectedCents();
             refunded += row.refundedCents();
         }
-        csv.append("Total;;;;;").append(euros(collected)).append(';').append(euros(refunded)).append(';')
+        csv.append("Total;;;;;;").append(euros(collected)).append(';').append(euros(refunded)).append(';')
                 .append(euros(collected - refunded)).append('\n');
         ctx.contentType("text/csv; charset=utf-8");
-        ctx.header("Content-Disposition", "attachment; filename=\"supplements-" + result.month() + ".csv\"");
+        ctx.header("Content-Disposition", "attachment; filename=\"activites-" + result.month() + ".csv\"");
         ctx.result(csv.toString());
     }
 

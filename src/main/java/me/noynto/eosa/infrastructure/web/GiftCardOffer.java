@@ -20,8 +20,8 @@ public record GiftCardOffer(
 
     /** Les tarifs des ateliers, ceux de la page « Ateliers » : à changer avec elle. */
     private static final List<WorkshopAmount> WORKSHOP_AMOUNTS = List.of(
-            new WorkshopAmount("Bracelet en atelier", 23),
-            new WorkshopAmount("Collier en atelier", 33)
+            new WorkshopAmount("Bracelet créé en évènement", 23),
+            new WorkshopAmount("Collier créé en évènement", 33)
     );
 
     /** Les montants d'atelier que les bornes d'achat acceptent. */

@@ -1,7 +1,7 @@
 <section aria-labelledby="next-workshops" class="lg:col-span-2 bg-bg border border-bg-border rounded-xl p-5">
     <div class="flex items-center justify-between gap-3 mb-2">
-        <h2 id="next-workshops" class="text-sm font-medium">Prochains ateliers</h2>
-        <a href="/workshops" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Sessions</a>
+        <h2 id="next-workshops" class="text-sm font-medium">Prochains évènements</h2>
+        <a href="/workshops" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Tout voir</a>
     </div>
     {{#hasSessions}}
     <ul class="flex flex-col">
@@ -23,6 +23,6 @@
     </ul>
     {{/hasSessions}}
     {{^hasSessions}}
-    <p class="text-xs text-muted py-4">Aucun atelier à venir.</p>
+    <p class="text-xs text-muted py-4">Aucun évènement à venir.</p>
     {{/hasSessions}}
 </section>

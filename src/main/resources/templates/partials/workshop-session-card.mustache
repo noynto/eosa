@@ -5,11 +5,11 @@
         <img src="/images/{{venueImageId}}" alt="{{venueName}}" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500">
         {{/hasVenueImage}}
         {{^hasVenueImage}}
-        <img src="/workshops.webp" alt="Pierres naturelles et perles de l'atelier" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500">
+        <img src="/workshops.webp" alt="Pierres naturelles et perles de l'évènement" loading="lazy" class="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500">
         {{/hasVenueImage}}
     </a>
     <div class="p-5 flex flex-col gap-1 flex-1">
-        <p class="text-xs text-secondary tracking-widest uppercase">En collaboration avec</p>
+        <p class="text-xs text-secondary tracking-widest uppercase">{{label}}</p>
         <h3 class="font-serif text-2xl leading-tight">
             <a href="/workshops/sessions/{{sessionId}}" class="hover:text-secondary transition-colors inline-block py-2 -my-2">{{venueName}}</a>
         </h3>

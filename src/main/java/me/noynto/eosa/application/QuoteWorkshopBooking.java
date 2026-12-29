@@ -29,19 +29,19 @@ public record QuoteWorkshopBooking(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("Cette session n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Cet évènement n'existe pas."));
         Instant now = clock.instant();
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
-            throw new RuntimeException("Cette session a été annulée.");
+            throw new RuntimeException("Cet évènement a été annulé.");
         }
         if (workshopSession.isBookedElsewhere()) {
-            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+            throw new RuntimeException("Les inscriptions à cet évènement se font sur le site du lieu.");
         }
         if (workshopSession.getBookingAmountCents() == null) {
-            throw new RuntimeException("Cette session est gratuite : il n'y a pas de montant à calculer.");
+            throw new RuntimeException("Cet évènement est gratuit : il n'y a pas de montant à calculer.");
         }
         if (!workshopSession.isBookable(now)) {
             throw new RuntimeException("Les réservations ne sont pas ouvertes.");
@@ -53,7 +53,7 @@ public record QuoteWorkshopBooking(
                 .toList();
         int freePlaces = WorkshopPlaces.free(workshopSession, bookings, now);
         if (freePlaces == 0) {
-            throw new RuntimeException("Désolée, cette session est complète.");
+            throw new RuntimeException("Désolée, cet évènement est complet.");
         }
         // Une demande au-delà de ce qui reste est ramenée au maximum possible, pour que l'écran reste cohérent.
         int maxSeats = Math.min(workshopSession.getBookingAmountCents() == null ? WorkshopBooking.MAX_FREE_SEATS : WorkshopBooking.MAX_SEATS, freePlaces);
@@ -68,8 +68,8 @@ public record QuoteWorkshopBooking(
                 .flatMap(giftCardProvider::read)
                 .orElse(null);
 
-        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountKind(), workshopSession.getBookingAmountCents(),
-                seats, giftCard, !code.isEmpty(), now);
+        var quote = WorkshopPricing.quote(workshopSession.getBookingAmountCents(),
+                workshopSession.getActivityAmountCents() == null ? 0 : workshopSession.getActivityAmountCents(), seats, giftCard, !code.isEmpty(), now);
         return new Result(workshopSession, quote, freePlaces, maxSeats);
     }
 

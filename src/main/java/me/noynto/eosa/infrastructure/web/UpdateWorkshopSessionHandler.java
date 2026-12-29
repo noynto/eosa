@@ -11,6 +11,7 @@ public record UpdateWorkshopSessionHandler(UpdateWorkshopSession updateWorkshopS
     @Override
     public void handle(Context ctx) {
         try {
+            Integer cancellationHours = WorkshopSessionFormat.parseInteger(ctx.formParam("cancellationHours"));
             var result = updateWorkshopSession.handle(new UpdateWorkshopSession.Command(
                     new WorkshopSessionId(ctx.pathParam("id")),
                     new WorkshopVenueId(ctx.formParam("venueId")),
@@ -18,12 +19,15 @@ public record UpdateWorkshopSessionHandler(UpdateWorkshopSession updateWorkshopS
                     WorkshopSessionFormat.parseInteger(ctx.formParam("durationMinutes")),
                     WorkshopSessionFormat.parseInteger(ctx.formParam("capacity")),
                     ctx.formParam("externalBookingUrl"),
-                    WorkshopSessionFormat.parseKind(ctx.formParam("bookingAmountKind")),
-                    WorkshopSessionFormat.parseCents(ctx.formParam("bookingAmount"))
+                    WorkshopSessionFormat.parseCents(ctx.formParam("bookingAmount")),
+                    ctx.formParam("activityName"),
+                    ctx.formParam("activityDescription"),
+                    WorkshopSessionFormat.parseCents(ctx.formParam("activityAmount")),
+                    cancellationHours != null ? cancellationHours : -1
             ));
             // Des e-mails ne sont pas partis : on ne recharge pas la page, pour que l'administratrice lise le message.
             if (result.failed() > 0) {
-                InlineError.render(ctx, "Session modifiée, mais " + result.failed() + " e-mail(s) de changement d'horaire"
+                InlineError.render(ctx, "Évènement modifié, mais " + result.failed() + " e-mail(s) de changement d'horaire"
                         + " n'est/ne sont pas parti(s) : prévenez les inscrites vous-même (liste ci-dessous) et rechargez la page.");
                 return;
             }

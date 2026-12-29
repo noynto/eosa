@@ -463,8 +463,8 @@ public class Bootstrap {
             clock,
             properties.publicBaseUrl()
         );
-        ReadWorkshopSupplements readWorkshopSupplements =
-            new ReadWorkshopSupplements(workshopSessionProvider, workshopVenueProvider, workshopBookingProvider, clock);
+        ReadWorkshopActivityAmounts readWorkshopActivityAmounts =
+            new ReadWorkshopActivityAmounts(workshopSessionProvider, workshopVenueProvider, workshopBookingProvider, clock);
         RefundWorkshopBooking refundWorkshopBooking = new RefundWorkshopBooking(workshopBookingProvider, clock);
         CancelWorkshopBookingByAdmin cancelWorkshopBookingByAdmin = new CancelWorkshopBookingByAdmin(
             workshopBookingProvider,
@@ -570,7 +570,8 @@ public class Bootstrap {
             workshopSessionProvider,
             workshopVenueProvider,
             mailProvider,
-            clock
+            clock,
+            properties.publicBaseUrl()
         );
         RetryWorkshopEmails retryWorkshopEmails = new RetryWorkshopEmails(
             workshopBookingProvider,
@@ -658,6 +659,8 @@ public class Bootstrap {
                 return publicMustache.render(filePath, modelWithYear, ctx);
             });
             javalinConfig.routes.before(SecureRequestHandler.of(properties.publicBaseUrl()));
+            // Les messageries chargent les polices des e-mails depuis une autre origine.
+            javalinConfig.routes.before("/fonts/*", ctx -> ctx.header("Access-Control-Allow-Origin", "*"));
             javalinConfig.routes.get(
                 "/",
                 new GetIndexHandler(readHome, baseUrl)
@@ -1248,8 +1251,8 @@ public class Bootstrap {
             javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
             // Avant « /workshops/{id} » : « new » ne doit pas être pris pour un identifiant.
             javalinConfig.routes.get(
-                "/workshops/supplements.csv",
-                new GetWorkshopSupplementsCsvHandler(readWorkshopSupplements)
+                "/workshops/activities.csv",
+                new GetWorkshopActivityAmountsCsvHandler(readWorkshopActivityAmounts)
             );
             javalinConfig.routes.get(
                 "/workshops/new",

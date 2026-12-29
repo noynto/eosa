@@ -6,7 +6,6 @@ import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -142,7 +141,6 @@ class ConfirmFreeWorkshopBookingTest {
         booking.setToken("token");
         booking.setState(WorkshopBookingState.PENDING_PAYMENT);
         booking.setSeats(2);
-        booking.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
         booking.setUnitBookingAmountCents(unitCents);
         booking.setCreatedAt(createdAt);
         return bookings.write(booking);

@@ -26,8 +26,8 @@ public record GetWorkshopsHandler(
                 .toList();
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Ateliers");
-        model.put("description", "Créez votre propre collier ou bracelet en pierres naturelles lors d'un atelier EOSA à Nancy, en petit groupe.");
+        model.put("title", "Eosa — Évènements collaboratifs");
+        model.put("description", "Créez votre propre collier ou bracelet en pierres naturelles lors d'un évènement collaboratif EOSA à Nancy, en petit groupe.");
         model.put("ogImageUrl", baseUrl + "/workshops.webp");
         model.put("canonicalUrl", baseUrl + ctx.path());
         model.put("upcomingSessions", upcomingSessions);

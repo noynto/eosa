@@ -9,7 +9,7 @@ import me.noynto.eosa.workshop.WorkshopBookingState;
 import java.time.Clock;
 
 /**
- * Remboursement demandé à la main par l'administration : un geste commercial après le délai de 72 h ou une absence, ou
+ * Remboursement demandé à la main par l'administration : un geste commercial après le délai d'annulation ou une absence, ou
  * le nouvel essai d'un remboursement que Stripe a refusé. La tâche périodique l'exécute (Stripe, puis recrédit de la
  * carte cadeau) ; la réservation garde son état.
  */
@@ -20,11 +20,11 @@ public record RefundWorkshopBooking(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopBookingId == null || command.workshopBookingId.value() == null) {
-            throw new RuntimeException("La session et la réservation sont nécessaires.");
+            throw new RuntimeException("L'évènement et la réservation sont nécessaires.");
         }
         WorkshopBooking workshopBooking = workshopBookingProvider.read(command.workshopBookingId)
                 .filter(booking -> booking.getSessionId().equals(command.workshopSessionId()))
-                .orElseThrow(() -> new RuntimeException("Cette réservation n'existe pas sur cette session."));
+                .orElseThrow(() -> new RuntimeException("Cette réservation n'existe pas sur cet évènement."));
         if (workshopBooking.getConfirmedAt() == null || workshopBooking.totalCents() <= 0
                 || workshopBooking.getState() == WorkshopBookingState.PENDING_PAYMENT
                 || workshopBooking.getState() == WorkshopBookingState.EXPIRED) {

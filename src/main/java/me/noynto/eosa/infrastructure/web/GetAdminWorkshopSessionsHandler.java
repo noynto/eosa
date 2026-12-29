@@ -36,7 +36,7 @@ public record GetAdminWorkshopSessionsHandler(
                 .toList();
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Sessions d'atelier");
+        model.put("title", "Eosa — Évènements collaboratifs");
         model.put("upcomingSessions", upcoming);
         model.put("hasUpcomingSessions", !upcoming.isEmpty());
         model.put("pastSessions", past);

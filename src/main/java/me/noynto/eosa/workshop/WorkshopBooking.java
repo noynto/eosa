@@ -20,11 +20,6 @@ public class WorkshopBooking {
     public static final Duration PAYMENT_SESSION_DURATION = Duration.ofSeconds(30 * 60 + 30);
 
     /**
-     * La participante peut annuler elle-même jusqu'à ce délai avant le début ; au-delà, elle contacte EOSA.
-     */
-    public static final Duration SELF_CANCELLATION_DEADLINE = Duration.ofHours(72);
-
-    /**
      * Tolérance pour les retards : une participante ne peut être marquée absente qu'à partir de ce délai
      * après le début de la séance.
      */
@@ -53,9 +48,9 @@ public class WorkshopBooking {
     private Instant reminderEmailSentAt;
     /** Nombre de places de la réservation (1 à 4). */
     private int seats = 1;
-    /** Nature et montant par place du montant de réservation, copiés de la session à la réservation. */
-    private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
+    /** Acompte par place et montant de l'activité par place, copiés de la session à la réservation. */
     private int unitBookingAmountCents;
+    private int unitActivityAmountCents;
     /** Session Stripe Checkout qui porte le paiement ; null avant sa création. */
     private String stripeCheckoutSessionId;
     /** Carte cadeau qui a payé une part du montant en ligne, et cette part en centimes ; null et 0 sans carte. */
@@ -112,20 +107,20 @@ public class WorkshopBooking {
         this.seats = seats;
     }
 
-    public WorkshopBookingAmountKind getBookingAmountKind() {
-        return bookingAmountKind;
-    }
-
-    public void setBookingAmountKind(WorkshopBookingAmountKind bookingAmountKind) {
-        this.bookingAmountKind = bookingAmountKind;
-    }
-
     public int getUnitBookingAmountCents() {
         return unitBookingAmountCents;
     }
 
     public void setUnitBookingAmountCents(int unitBookingAmountCents) {
         this.unitBookingAmountCents = unitBookingAmountCents;
+    }
+
+    public int getUnitActivityAmountCents() {
+        return unitActivityAmountCents;
+    }
+
+    public void setUnitActivityAmountCents(int unitActivityAmountCents) {
+        this.unitActivityAmountCents = unitActivityAmountCents;
     }
 
     public GiftCardId getGiftCardId() {
@@ -206,9 +201,9 @@ public class WorkshopBooking {
         refundRequestedAt = now;
     }
 
-    /** Montant en ligne : places × montant par place. */
+    /** Montant en ligne : places × (acompte + activité). */
     public int totalCents() {
-        return seats * unitBookingAmountCents;
+        return seats * (unitBookingAmountCents + unitActivityAmountCents);
     }
 
     /** Part payée par carte bancaire chez Stripe : le montant en ligne moins la part de la carte cadeau. */

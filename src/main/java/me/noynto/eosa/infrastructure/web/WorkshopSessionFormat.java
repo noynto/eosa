@@ -1,6 +1,5 @@
 package me.noynto.eosa.infrastructure.web;
 
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -83,24 +82,9 @@ final class WorkshopSessionFormat {
         return cents % 100 == 0 ? String.valueOf(cents / 100) : String.format(Locale.FRENCH, "%d,%02d", cents / 100, cents % 100);
     }
 
-    /** Nature du montant reçue d'un formulaire ; absente, c'est un acompte. */
-    static WorkshopBookingAmountKind parseKind(String value) {
-        try {
-            return value == null ? WorkshopBookingAmountKind.DEPOSIT : WorkshopBookingAmountKind.valueOf(value);
-        } catch (IllegalArgumentException e) {
-            throw new RuntimeException("La nature du montant de réservation est invalide.");
-        }
-    }
-
-    /** « Acompte 10 € » ou « Supplément 5 € » ; « Montant non fixé » sans montant. */
-    static String bookingAmountSummary(WorkshopBookingAmountKind kind, Integer cents) {
-        String name = kind == WorkshopBookingAmountKind.SUPPLEMENT ? "Supplément" : "Acompte";
-        return cents == null ? name + " non fixé" : name + " " + WorkshopJewelPrices.euros(cents);
-    }
-
-    /** Libellé du montant par place selon sa nature. */
-    static String kindLabel(WorkshopBookingAmountKind kind) {
-        return kind == WorkshopBookingAmountKind.SUPPLEMENT ? "Supplément par place (€)" : "Acompte par place (€)";
+    /** « Acompte 10 € » ; « Acompte non fixé » sans montant. */
+    static String bookingAmountSummary(Integer cents) {
+        return cents == null ? "Acompte non fixé" : "Acompte " + WorkshopJewelPrices.euros(cents);
     }
 
     static Integer parseInteger(String value) {

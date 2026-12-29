@@ -1,9 +1,7 @@
-{{> partials/header-main}}
-
-<section class="px-5 md:px-8 py-16 md:py-20 flex flex-col items-center text-center">
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">{{heading}}</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">{{message}}</p>
-    <a href="/workshops/sessions/{{sessionId}}" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Retour à la session</a>
-</section>
-
-{{> partials/footer-main}}
+{{> partials/event-head}}
+<main id="main">
+    <h1 class="headline">{{heading}}</h1>
+    <p>{{message}}</p>
+    <a class="btn filled" href="/workshops/sessions/{{sessionId}}">Retour à l’évènement</a>
+</main>
+{{> partials/event-foot}}

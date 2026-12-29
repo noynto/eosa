@@ -1,7 +1,6 @@
 package me.noynto.eosa.application;
 
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopRefundState;
@@ -18,10 +17,10 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Les suppléments encaissés pour les sessions d'un mois, session par session, nets des remboursements. Le café facture
- * EOSA après coup : cette lecture sert à contrôler sa facture. Le site ne produit ni facture ni reversement.
+ * Les montants des activités encaissés pour les évènements d'un mois, évènement par évènement, nets des
+ * remboursements : c'est ce qu'EOSA reverse à chaque collaborateur. Le virement se fait hors du site.
  */
-public record ReadWorkshopSupplements(
+public record ReadWorkshopActivityAmounts(
         WorkshopSessionProvider workshopSessionProvider,
         WorkshopVenueProvider workshopVenueProvider,
         WorkshopBookingProvider workshopBookingProvider,
@@ -35,7 +34,7 @@ public record ReadWorkshopSupplements(
                 WorkshopBookingState.NO_SHOW, WorkshopBookingState.CANCELLED);
         for (var sessionId : workshopSessionProvider.readIds().toList()) {
             WorkshopSession session = workshopSessionProvider.read(sessionId).orElseThrow();
-            if (session.getBookingAmountKind() != WorkshopBookingAmountKind.SUPPLEMENT
+            if (!session.hasActivity()
                     || !YearMonth.from(session.getStartsAt().atZone(WorkshopSession.ZONE)).equals(month)) {
                 continue;
             }
@@ -49,19 +48,19 @@ public record ReadWorkshopSupplements(
                 if (!booking.hasPaidOnline()) {
                     continue;
                 }
-                collectedCents += booking.totalCents();
+                collectedCents += booking.getSeats() * booking.getUnitActivityAmountCents();
                 // Le montant par place est celui des réservations, pas celui que la session affiche aujourd'hui.
-                unitCents = booking.getUnitBookingAmountCents();
-                // Un remboursement demandé, en échec ou fait n'est plus un supplément gardé : la personne a droit au
+                unitCents = booking.getUnitActivityAmountCents();
+                // Un remboursement demandé, en échec ou fait n'est plus un montant gardé : la personne a droit au
                 // remboursement (la part carte cadeau est rendue aussi).
                 if (booking.getRefundState() == WorkshopRefundState.DONE || booking.getRefundState() == WorkshopRefundState.DUE
                         || booking.getRefundState() == WorkshopRefundState.FAILED) {
-                    refundedCents += booking.totalCents();
+                    refundedCents += booking.getSeats() * booking.getUnitActivityAmountCents();
                 } else {
                     seats += booking.getSeats();
                 }
             }
-            rows.add(new Row(venue.getName(), session.getStartsAt().atZone(WorkshopSession.ZONE).toLocalDate().toString(),
+            rows.add(new Row(venue.getName(), session.getActivityName(), session.getStartsAt().atZone(WorkshopSession.ZONE).toLocalDate().toString(),
                     session.getState() == WorkshopSessionState.CANCELLED, unitCents,
                     seats, collectedCents, refundedCents));
         }
@@ -74,12 +73,13 @@ public record ReadWorkshopSupplements(
     }
 
     /**
-     * @param seats          places dont le supplément est gardé
-     * @param collectedCents suppléments versés en ligne (carte bancaire et carte cadeau)
-     * @param refundedCents  suppléments remboursés ou en cours de remboursement
+     * @param seats          places dont le montant est gardé
+     * @param collectedCents montants d'activité versés en ligne (carte bancaire et carte cadeau)
+     * @param refundedCents  montants remboursés ou en cours de remboursement
      */
     public record Row(
             String venueName,
+            String activityName,
             String date,
             boolean sessionCancelled,
             int unitCents,

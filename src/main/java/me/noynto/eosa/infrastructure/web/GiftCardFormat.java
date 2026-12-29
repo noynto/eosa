@@ -49,7 +49,7 @@ final class GiftCardFormat {
             case RELEASED -> "Libéré";
             case VOIDED -> "Annulation";
             case RESTORED -> "Recrédité";
-            case SPENT_AT_WORKSHOP -> "Atelier";
+            case SPENT_AT_WORKSHOP -> "Évènement";
         };
     }
 

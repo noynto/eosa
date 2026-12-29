@@ -1,121 +1,56 @@
-{{> partials/header-main}}
-
-<section class="px-5 md:px-8 py-16 md:py-20 flex flex-col items-center text-center">
-
-    {{#awaiting}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Nous attendons votre paiement</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        {{firstName}}, vos {{seatsLabel}} sont retenues le temps du paiement. Dès qu'il est confirmé par votre banque,
-        cette page affiche votre réservation et un reçu part par e-mail.
-    </p>
-    {{/awaiting}}
-
-    {{#awaitingConfirmation}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Confirmez votre réservation</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        {{firstName}}, vos {{seatsLabel}} sont retenues quelques minutes. Appuyez sur le bouton pour les confirmer :
-        un récapitulatif part ensuite à <span class="text-primary break-all">{{email}}</span>.
-    </p>
-    {{/awaitingConfirmation}}
-
-    {{#confirmed}}
-    <div class="w-16 h-16 rounded-full bg-success flex items-center justify-center mb-6">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-    </div>
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Votre réservation est confirmée</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        Merci {{firstName}} ! Le reçu est envoyé à <span class="text-primary break-all">{{email}}</span>.
-    </p>
-    {{/confirmed}}
-
-    {{#expired}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Le délai est dépassé</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">
-        Cette demande n'a pas été payée à temps : les places ont été libérées et rien n'a été débité.
-        S'il reste de la place, vous pouvez réserver à nouveau.
-    </p>
-    {{/expired}}
-
-    {{#cancelled}}
-    <h1 class="font-serif text-4xl md:text-5xl font-normal mb-4">Réservation annulée</h1>
-    <p class="text-sm text-secondary leading-relaxed max-w-md mb-8">Cette réservation a été annulée.</p>
-    {{/cancelled}}
-
-    <!-- Récapitulatif, lieu mis en avant -->
-    <div class="border border-bg-border rounded-2xl overflow-hidden text-left w-full max-w-md mb-4">
-        {{#hasVenueImage}}
-        <div class="aspect-[16/9] bg-bg-soft">
-            <img src="/images/{{venueImageId}}" alt="{{venueName}}" class="w-full h-full object-cover">
+{{> partials/event-head}}
+<main id="main" class="wide">
+    <div class="cols">
+        <div class="q">
+            {{> partials/event-date}}
+            {{#awaiting}}
+            <h1 class="headline">Nous attendons votre paiement</h1>
+            <p>{{firstName}}, {{heldSentence}} le temps du paiement. Dès qu’il est confirmé, cette page affiche votre réservation et un reçu part par e-mail.</p>
+            {{/awaiting}}
+            {{#awaitingConfirmation}}
+            <h1 class="headline">Confirmez votre réservation</h1>
+            <p>{{firstName}}, {{heldSentence}} quelques minutes. Un récapitulatif partira à {{email}}.</p>
+            {{/awaitingConfirmation}}
+            {{#confirmed}}
+            <h1 class="headline">Réservation confirmée</h1>
+            <p>Merci {{firstName}} ! Le reçu est envoyé à {{email}}.</p>
+            {{/confirmed}}
+            {{#expired}}
+            <h1 class="headline">Le délai est dépassé</h1>
+            <p>Cette demande n’a pas été payée à temps : les places ont été libérées et rien n’a été débité.</p>
+            {{/expired}}
+            {{#cancelled}}
+            <h1 class="headline">Réservation annulée</h1>
+            <p>Cette réservation a été annulée.</p>
+            {{/cancelled}}
+            <div class="list">
+                <div><span>{{eventName}}</span><span>{{seatsLabel}}</span></div>
+                {{#hasAmount}}<div><span>{{#confirmed}}Payé en ligne{{/confirmed}}{{^confirmed}}En ligne{{/confirmed}}{{#hasGiftCard}} (dont {{giftCardAmount}} en carte cadeau){{/hasGiftCard}}</span><span>{{total}}</span></div>{{/hasAmount}}
+            </div>
         </div>
-        {{/hasVenueImage}}
-        <div class="p-5 flex flex-col gap-1">
-            <span class="font-serif text-2xl leading-tight">{{venueName}}</span>
-            <span class="text-sm">{{date}}</span>
-            <span class="text-sm text-secondary">{{timeRange}} · {{duration}}</span>
-            <a href="{{mapUrl}}" target="_blank" rel="noopener" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors mt-1 self-start">{{venueAddress}}</a>
+        <div class="r">{{^cancelled}}{{^expired}}
+            <h2 class="title">Le jour même, par place</h2>
+            <div class="list">
+                <div><span>Collier ({{necklacePrice}})</span><span>{{necklaceOnSite}}</span></div>
+                <div><span>Bracelet ({{braceletPrice}})</span><span>{{braceletOnSite}}</span></div>
+            </div>
+            {{#hasAmount}}<p class="help">L’acompte est déjà déduit.</p>{{/hasAmount}}
+        {{/expired}}{{/cancelled}}</div>
+        <div class="a">
+            {{#awaitingConfirmation}}
+            <form method="post" action="/workshops/bookings/{{token}}/confirm"><button type="submit" class="btn filled">Confirmer ma réservation</button></form>
+            {{/awaitingConfirmation}}
+            {{#awaiting}}
+            <a class="btn filled" href="/workshops/bookings/{{token}}/paid">Vérifier mon paiement</a>
+            <p class="help">Si vous avez fermé la page de paiement après avoir payé, votre réservation sera confirmée dans les minutes qui suivent.</p>
+            {{/awaiting}}
+            {{#confirmed}}
+            <a class="btn tonal" href="{{mapUrl}}" target="_blank" rel="noopener">Voir l’itinéraire</a>
+            <p class="help">{{#canStillCancel}}Un empêchement ? Vous pouvez annuler jusqu’au {{cancellationDeadline}} grâce au lien du reçu.{{/canStillCancel}}{{^canStillCancel}}Un empêchement ? Écrivez-nous sur Instagram (@eosa.bijoux).{{/canStillCancel}}</p>
+            {{/confirmed}}
+            {{#expired}}<a class="btn filled" href="/workshops/sessions/{{sessionId}}">Réserver à nouveau</a>{{/expired}}
+            {{#cancelled}}<a class="btn filled" href="/workshops">Voir les évènements</a>{{/cancelled}}
         </div>
     </div>
-
-    {{#hasAmount}}
-    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
-        <p class="text-xs text-secondary tracking-widest uppercase mb-3">{{#confirmed}}Votre réservation{{/confirmed}}{{^confirmed}}Votre demande{{/confirmed}}</p>
-        <p class="flex justify-between gap-3"><span>{{seatsLabel}} × {{amountLabel}} {{unit}}</span><span class="font-medium">{{total}}</span></p>
-        {{#confirmed}}<p class="text-xs text-secondary mt-1">Payé en ligne.</p>{{/confirmed}}
-        {{#hasGiftCard}}<p class="text-xs text-secondary mt-1">Dont {{giftCardAmount}} par carte cadeau{{#hasCardAmount}} et {{cardAmount}} par carte bancaire{{/hasCardAmount}}.</p>{{/hasGiftCard}}
-        <p class="text-xs text-secondary mt-4 mb-1">Le jour de l'atelier, à la fin, par place :</p>
-        <p class="flex justify-between gap-3"><span>Collier ({{necklacePrice}})</span><span class="font-medium">{{necklaceOnSite}}</span></p>
-        <p class="flex justify-between gap-3"><span>Bracelet ({{braceletPrice}})</span><span class="font-medium">{{braceletOnSite}}</span></p>
-        {{#isDeposit}}<p class="text-xs text-secondary mt-2">L'acompte est déjà déduit.</p>{{/isDeposit}}
-    </div>
-    {{/hasAmount}}
-    {{^hasAmount}}
-    <div class="border border-bg-border rounded-2xl p-5 text-left w-full max-w-md mb-8 text-sm">
-        <p class="text-xs text-secondary tracking-widest uppercase mb-3">Réservation gratuite</p>
-        <p class="text-xs text-secondary mb-1">Le jour de l'atelier, à la fin, par place :</p>
-        <p class="flex justify-between gap-3"><span>Collier</span><span class="font-medium">{{necklacePrice}}</span></p>
-        <p class="flex justify-between gap-3"><span>Bracelet</span><span class="font-medium">{{braceletPrice}}</span></p>
-    </div>
-    {{/hasAmount}}
-
-    {{#awaitingConfirmation}}
-    <form method="post" action="/workshops/bookings/{{token}}/confirm">
-        <button type="submit" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors min-h-11">
-            Confirmer ma réservation
-        </button>
-    </form>
-    {{/awaitingConfirmation}}
-
-    {{#awaiting}}
-    <a href="/workshops/bookings/{{token}}/paid" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-        Vérifier mon paiement
-    </a>
-    <p class="text-xs text-muted mt-4 max-w-md">Une fois payé, patientez quelques secondes puis actualisez : si vous avez fermé la page de paiement, votre réservation sera tout de même confirmée dans les minutes qui suivent.</p>
-    {{/awaiting}}
-
-    {{#confirmed}}
-    <div class="bg-bg-soft rounded-2xl px-6 py-5 text-left w-full max-w-md text-xs text-secondary leading-relaxed mb-8">
-        {{#canStillCancel}}
-        <p>Un empêchement ? Vous pouvez annuler jusqu'au {{cancellationDeadline}} grâce au lien du reçu. Au-delà, écrivez-nous sur Instagram.</p>
-        {{/canStillCancel}}
-        {{^canStillCancel}}
-        <p>Un empêchement ? Écrivez-nous sur Instagram (@eosa.bijoux).</p>
-        {{/canStillCancel}}
-    </div>
-    <a href="/workshops" class="text-xs text-secondary underline underline-offset-4 hover:text-primary transition-colors">Retour aux ateliers</a>
-    {{/confirmed}}
-
-    {{#expired}}
-    <a href="/workshops/sessions/{{sessionId}}" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-        Réserver à nouveau
-    </a>
-    {{/expired}}
-
-    {{#cancelled}}
-    <a href="/workshops" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-        Voir les ateliers
-    </a>
-    {{/cancelled}}
-
-</section>
-
-{{> partials/footer-main}}
+</main>
+{{> partials/event-foot}}

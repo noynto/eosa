@@ -1,5 +1,7 @@
 # Spécifications : réservation payante des ateliers
 
+> **Modifié le 29 décembre 2026** par les [évènements collaboratifs](workshop-collaboration.md) : le **supplément est supprimé** (le montant d'une session est toujours un acompte), une session peut porter l'activité d'un collaborateur, et le délai d'annulation se règle sur la session (72 h par défaut). Ce qui suit sur le supplément est gardé pour mémoire.
+
 Statut : **en place** (écrite et réalisée le 17 décembre 2026 : acompte ou supplément selon le lieu ; la seconde activité est sortie, voir [collaborations](workshop-collaboration.md)). Étapes 0 à 7 faites ; reste à saisir les montants sur les sessions, à relire les CGV et à tester en production (voir l'étape 7). Ce document **fait évoluer** la [réservation des ateliers](workshop-booking.md) : tout ce qu'il ne change pas reste valable. Là où les deux se contredisent, **celui-ci l'emporte**.
 
 ## Contexte

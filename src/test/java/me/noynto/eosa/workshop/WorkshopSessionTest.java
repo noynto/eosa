@@ -2,7 +2,6 @@ package me.noynto.eosa.workshop;
 
 import org.junit.jupiter.api.Test;
 
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.time.Instant;
@@ -108,19 +107,40 @@ class WorkshopSessionTest {
 
     @Test
     void checkBookingAmountAcceptsAnEmptyAmountAndValidOnes() {
-        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, null));
-        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, 1000));
-        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, WorkshopJewelPrices.BRACELET_CENTS - 1));
-        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, 500));
-        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, WorkshopSession.MAX_SUPPLEMENT_CENTS));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(null));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(1000));
+        assertDoesNotThrow(() -> WorkshopSession.checkBookingAmount(WorkshopJewelPrices.BRACELET_CENTS - 1));
     }
 
     @Test
     void checkBookingAmountRefusesWhatBreaksTheRule() {
-        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(null, 1000));
-        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, 0));
-        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.DEPOSIT, WorkshopJewelPrices.BRACELET_CENTS));
-        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopBookingAmountKind.SUPPLEMENT, WorkshopSession.MAX_SUPPLEMENT_CENTS + 1));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(0));
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkBookingAmount(WorkshopJewelPrices.BRACELET_CENTS));
+    }
+
+    @Test
+    void anActivityNeedsADepositAndABlankNameRemovesIt() {
+        var session = new WorkshopSession();
+        assertThrows(RuntimeException.class, () -> session.changeActivity("Yoga", null, 1500));
+
+        session.setBookingAmountCents(1000);
+        session.changeActivity("Yoga", "", 1500);
+        assertEquals("Bijoux & Yoga", session.getEventName());
+        assertEquals(2500, session.onlinePerPlaceCents());
+
+        session.changeActivity(" ", "ignorée", 1500);
+        assertEquals("Création de bijoux", session.getEventName());
+        assertEquals(1000, session.onlinePerPlaceCents());
+    }
+
+    @Test
+    void theCancellationDeadlineFollowsTheDelayOfTheSession() {
+        var session = sessionStartingAt(LocalDateTime.of(2026, 11, 14, 14, 0));
+        assertEquals(session.getStartsAt().minusSeconds(72 * 3600), session.getCancellationDeadline());
+
+        session.setCancellationHours(24);
+        assertEquals(session.getStartsAt().minusSeconds(24 * 3600), session.getCancellationDeadline());
+        assertThrows(RuntimeException.class, () -> WorkshopSession.checkCancellationHours(-1));
     }
 
     @Test

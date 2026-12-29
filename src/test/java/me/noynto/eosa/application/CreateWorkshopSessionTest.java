@@ -1,7 +1,6 @@
 package me.noynto.eosa.application;
 
 import me.noynto.eosa.shared.WorkshopVenueId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -44,7 +43,7 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, 90, 6, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, 90, 6, null, null, null, null, null, null)
         ).session();
 
         assertEquals(venueId, result.getVenueId());
@@ -60,7 +59,7 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "https://cafe.example/atelier", null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "https://cafe.example/atelier", null, null, null, null, null)
         ).session();
 
         assertEquals("https://cafe.example/atelier", result.getExternalBookingUrl());
@@ -72,7 +71,7 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "   ", null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "   ", null, null, null, null, null)
         ).session();
 
         assertNull(result.getExternalBookingUrl());
@@ -83,7 +82,7 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(false)));
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "javascript:alert(1)", null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, "javascript:alert(1)", null, null, null, null, null)
         ));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -94,7 +93,7 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null, null, null, null, null)
         ).session();
 
         assertEquals(10, result.getCapacity());
@@ -106,7 +105,7 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(true)));
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null, null, null, null, null)
         ));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -116,7 +115,7 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(false)));
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, LocalDateTime.of(2026, 10, 31, 14, 0), null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, LocalDateTime.of(2026, 10, 31, 14, 0), null, null, null, null, null, null, null, null)
         ));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -126,14 +125,14 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(false)));
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, 120, 0, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, 120, 0, null, null, null, null, null, null)
         ));
     }
 
     @Test
     void handle_throwsWhenStartIsMissing() {
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, null, null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, null, null, null, null, null, null, null, null, null)
         ));
     }
 
@@ -142,7 +141,7 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.empty());
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null, null, null, null, null)
         ));
     }
 
@@ -151,19 +150,30 @@ class CreateWorkshopSessionTest {
     }
 
     @Test
-    void handle_copiesTheVenueKindAndDefaultAmount() {
-        var supplementVenue = venue(false);
-        supplementVenue.setBookingAmountKind(WorkshopBookingAmountKind.SUPPLEMENT);
-        supplementVenue.setDefaultBookingAmountCents(500);
-        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(supplementVenue));
+    void handle_createsACollaborativeEventWithItsActivityAndCancellationDelay() {
+        var venue = venue(false);
+        venue.setDefaultBookingAmountCents(1000);
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue));
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null)
-        ).session();
+        WorkshopSession result = createWorkshopSession().handle(new CreateWorkshopSession.Command(
+                venueId, nextSaturday, null, null, null, null, " Yoga ", "Séance douce", 1500, 48
+        )).session();
 
-        assertEquals(WorkshopBookingAmountKind.SUPPLEMENT, result.getBookingAmountKind());
-        assertEquals(500, result.getBookingAmountCents());
+        assertEquals("Bijoux & Yoga", result.getEventName());
+        assertEquals(1500, result.getActivityAmountCents());
+        assertEquals(2500, result.onlinePerPlaceCents());
+        assertEquals(48, result.getCancellationHours());
+    }
+
+    @Test
+    void handle_refusesAnActivityWithoutADeposit() {
+        when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(false)));
+
+        assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(new CreateWorkshopSession.Command(
+                venueId, nextSaturday, null, null, null, null, "Yoga", null, 1500, null
+        )));
+        verifyNoInteractions(workshopSessionProvider);
     }
 
     @Test
@@ -174,10 +184,9 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, 1500)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, 1500, null, null, null, null)
         ).session();
 
-        assertEquals(WorkshopBookingAmountKind.DEPOSIT, result.getBookingAmountKind());
         assertEquals(1500, result.getBookingAmountCents());
     }
 
@@ -187,7 +196,7 @@ class CreateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, null, null, null, null, null)
         ).session();
 
         assertNull(result.getBookingAmountCents());
@@ -198,7 +207,7 @@ class CreateWorkshopSessionTest {
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue(false)));
 
         assertThrows(RuntimeException.class, () -> createWorkshopSession().handle(
-                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, WorkshopJewelPrices.BRACELET_CENTS)
+                new CreateWorkshopSession.Command(venueId, nextSaturday, null, null, null, WorkshopJewelPrices.BRACELET_CENTS, null, null, null, null)
         ));
         verifyNoInteractions(workshopSessionProvider);
     }

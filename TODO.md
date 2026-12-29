@@ -1,3 +1,4 @@
 - conceptualiser des patterns de collier, et concevoir un chemin utilisateur complet de la couleur du métal, aux couleurs de perles et enfin un pattern d'assemblage pour concevoir son collier du plus que l'on peut.
 - SEO hors site : créer la fiche Google Business Profile et dérouler le reste de la checklist (voir `docs/tech/seo.md`).
 - Saisir un montant sur chaque session d'atelier ouverte (sans montant, une session n'est plus réservable en ligne), relire les CGV (articles ateliers), tester en production une réservation puis son annulation remboursée.
+- Renommer `Workshop` en `CollaborationEvent` dans le code, et `WorkshopVenue` en collaborateur : classes, tables (nouvelle migration), URL `/workshops` (redirections, liens déjà envoyés par e-mail), tâches planifiées ; dans une pull request à part des évènements collaboratifs.

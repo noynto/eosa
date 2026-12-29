@@ -24,13 +24,13 @@ public record MarkAllWorkshopBookingsAttended(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("L'identifiant de la session est nécessaire.");
+            throw new RuntimeException("L'identifiant de l'évènement est nécessaire.");
         }
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("La session " + command.workshopSessionId.value() + " n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("L'évènement " + command.workshopSessionId.value() + " n'existe pas."));
         Instant now = clock.instant();
         if (workshopSession.getState() == WorkshopSessionState.CANCELLED) {
-            throw new RuntimeException("Cette session a été annulée.");
+            throw new RuntimeException("Cet évènement a été annulé.");
         }
         if (now.isBefore(workshopSession.getStartsAt())) {
             throw new RuntimeException("La séance n'a pas encore commencé.");

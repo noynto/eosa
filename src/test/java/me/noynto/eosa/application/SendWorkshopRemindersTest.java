@@ -129,7 +129,7 @@ class SendWorkshopRemindersTest {
 
     private SendWorkshopReminders.Result sendAt(Instant now) {
         return new SendWorkshopReminders(bookings, workshopSessionProvider, workshopVenueProvider, mailProvider,
-                Clock.fixed(now, ZoneOffset.UTC)).handle();
+                Clock.fixed(now, ZoneOffset.UTC), java.net.URI.create("https://eosa.me")).handle();
     }
 
 }

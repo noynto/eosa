@@ -1,60 +1,21 @@
-<div id="workshop-quote" aria-live="polite" class="flex flex-col gap-4">
-
-    <section aria-labelledby="quote-when" class="grid sm:grid-cols-2 gap-3">
-        <h3 id="quote-when" class="sr-only">Quand payer quoi</h3>
-        <div class="border border-bg-border rounded-2xl p-5 bg-bg">
-            <p class="text-xs text-secondary tracking-widest uppercase mb-3">Maintenant, en ligne</p>
-            <p class="flex items-baseline justify-between gap-3">
-                <span class="text-sm">{{amountLabel}}</span>
-                <span class="text-sm font-medium">{{unit}} <span class="text-xs text-secondary font-normal">par place</span></span>
-            </p>
-            {{#isDeposit}}<p class="text-xs text-secondary mt-3">Cet acompte est déduit du prix de votre bijou.</p>{{/isDeposit}}
-            {{^isDeposit}}<p class="text-xs text-secondary mt-3">Ce supplément s'ajoute au prix de votre bijou : il n'est pas déduit.</p>{{/isDeposit}}
-        </div>
-        <div class="border border-bg-border rounded-2xl p-5 bg-bg">
-            <p class="text-xs text-secondary tracking-widest uppercase mb-3">Le jour de l'atelier, à la fin</p>
-            <p class="flex items-baseline justify-between gap-3">
-                <span class="text-sm">Collier ({{necklacePrice}})</span>
-                <span class="text-sm font-medium">{{necklaceOnSite}} <span class="text-xs text-secondary font-normal">par place</span></span>
-            </p>
-            <p class="flex items-baseline justify-between gap-3 mt-1">
-                <span class="text-sm">Bracelet ({{braceletPrice}})</span>
-                <span class="text-sm font-medium">{{braceletOnSite}} <span class="text-xs text-secondary font-normal">par place</span></span>
-            </p>
-            <p class="text-xs text-secondary mt-3">Vous choisissez votre bijou sur place. Votre carte cadeau EOSA peut aussi régler ce montant.</p>
-        </div>
-    </section>
-
-    <section aria-labelledby="quote-summary" class="border border-bg-border rounded-2xl p-5 bg-bg">
-        <h3 id="quote-summary" class="text-xs text-secondary tracking-widest uppercase mb-3">Votre réservation</h3>
-        <dl class="flex flex-col gap-2 text-sm">
-            <div class="flex justify-between gap-3">
-                <dt>{{seatsLabel}} × {{amountLabel}} {{unit}}</dt>
-                <dd class="font-medium">{{total}}</dd>
-            </div>
-            {{#hasGiftCard}}
-            <div class="flex justify-between gap-3">
-                <dt>Carte cadeau</dt>
-                <dd class="font-medium">− {{giftCardAmount}}</dd>
-            </div>
-            {{/hasGiftCard}}
-            <div class="flex justify-between gap-3 border-t border-bg-border pt-3 mt-1">
-                <dt class="font-medium">À payer maintenant</dt>
-                <dd class="text-lg font-medium">{{payNow}}</dd>
-            </div>
-        </dl>
-        {{#hasGiftCard}}
-        {{#nothingToPay}}<p class="text-sm mt-3">Rien à payer maintenant : votre carte cadeau couvre la réservation.</p>{{/nothingToPay}}
-        {{#hasGiftCardLeft}}<p class="text-xs text-secondary mt-1">Il vous restera {{giftCardLeft}} sur la carte.</p>{{/hasGiftCardLeft}}
-        {{/hasGiftCard}}
-        {{#hasRefusal}}<p role="alert" class="text-sm text-error mt-3">{{giftCardRefusal}}</p>{{/hasRefusal}}
-    </section>
-
+<div id="workshop-quote" aria-live="polite" class="stack">
+    <h2 class="title">Maintenant, en ligne</h2>
+    <div class="list">
+        <div><span>Acompte bijoux · {{seats}} × {{unit}}</span><span>{{depositTotal}}</span></div>
+        {{#hasActivity}}<div><span>Réservation {{activityName}} · {{seats}} × {{activityUnit}}</span><span>{{activityTotal}}</span></div>{{/hasActivity}}
+        {{#hasGiftCard}}<div><span>Carte cadeau</span><span>− {{giftCardAmount}}</span></div>{{/hasGiftCard}}
+        <div><strong>À payer</strong><span>{{payNow}}</span></div>
+    </div>
+    {{#hasGiftCardLeft}}<p class="help">Il vous restera {{giftCardLeft}} sur la carte.</p>{{/hasGiftCardLeft}}
+    {{#hasRefusal}}<p role="alert" class="msg error">{{giftCardRefusal}}</p>{{/hasRefusal}}
+    <h2 class="title">Le jour même, par place</h2>
+    <div class="list">
+        <div><span>Collier ({{necklacePrice}})</span><span>{{necklaceOnSite}}</span></div>
+        <div><span>Bracelet ({{braceletPrice}})</span><span>{{braceletOnSite}}</span></div>
+    </div>
+    <p class="help">L’acompte est déjà déduit. Votre carte cadeau EOSA peut aussi régler ce montant.</p>
 </div>
 
 <!-- Mis à jour avec le récapitulatif (échange hors bande de htmx) : le bouton et la phrase de paiement. -->
 <span id="submit-label" hx-swap-oob="true">{{submitLabel}}</span>
-<p id="payment-note" hx-swap-oob="true" class="text-xs text-muted leading-relaxed">
-    {{#coveredByGiftCard}}Votre carte cadeau règle toute la réservation : aucun paiement par carte bancaire. Le bijou se règle sur place, à la fin.{{/coveredByGiftCard}}
-    {{^coveredByGiftCard}}Vous réglez en ligne le montant « À payer maintenant », par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.{{/coveredByGiftCard}}
-</p>
+<p id="payment-note" hx-swap-oob="true" class="help">{{#coveredByGiftCard}}Votre carte cadeau règle toute la réservation : aucun paiement par carte bancaire.{{/coveredByGiftCard}}{{^coveredByGiftCard}}Paiement sécurisé sur la page de Stripe.{{/coveredByGiftCard}}</p>

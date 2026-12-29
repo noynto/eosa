@@ -34,7 +34,7 @@ public record JoinWorkshopWaitlist(
 
     public Result handle(Command command) {
         if (command.workshopSessionId == null || command.workshopSessionId.value() == null) {
-            throw new RuntimeException("La session est requise.");
+            throw new RuntimeException("L'évènement est requis.");
         }
         String firstName = command.firstName() == null || command.firstName().isBlank() ? null : command.firstName().strip();
         String email = command.email() == null || command.email().isBlank() ? null : command.email().strip();
@@ -46,16 +46,16 @@ public record JoinWorkshopWaitlist(
         }
 
         WorkshopSession workshopSession = workshopSessionProvider.read(command.workshopSessionId)
-                .orElseThrow(() -> new RuntimeException("Cette session n'existe pas."));
+                .orElseThrow(() -> new RuntimeException("Cet évènement n'existe pas."));
         Instant now = clock.instant();
         if (workshopSession.getState() != WorkshopSessionState.SCHEDULED) {
-            throw new RuntimeException("Cette session a été annulée.");
+            throw new RuntimeException("Cet évènement a été annulé.");
         }
         if (workshopSession.isBookedElsewhere()) {
-            throw new RuntimeException("Les inscriptions à cet atelier se font sur le site du lieu.");
+            throw new RuntimeException("Les inscriptions à cet évènement se font sur le site du lieu.");
         }
         if (!now.isBefore(workshopSession.getStartsAt())) {
-            throw new RuntimeException("Cet atelier a déjà commencé.");
+            throw new RuntimeException("Cet évènement a déjà commencé.");
         }
         boolean bookingOpen = !now.isBefore(workshopSession.getBookingOpensAt());
         int occupiedPlaces = workshopBookingProvider
@@ -81,7 +81,7 @@ public record JoinWorkshopWaitlist(
                 .map(id -> workshopBookingProvider.read(id).orElseThrow())
                 .anyMatch(booking -> booking.isActive(now));
         if (alreadyBooked) {
-            throw new RuntimeException("Vous avez déjà une place (ou une demande en cours) pour cette session.");
+            throw new RuntimeException("Vous avez déjà une place (ou une demande en cours) pour cet évènement.");
         }
 
         // Déjà inscrite : on garde l'inscription existante, et sa place dans l'ordre d'arrivée.

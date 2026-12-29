@@ -8,7 +8,6 @@ import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopRefundState;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopDates;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionState;
@@ -81,7 +80,7 @@ public record GetAdminWorkshopBookingsHandler(
         boolean hasPayment = booking.getUnitBookingAmountCents() > 0;
         row.put("hasPayment", hasPayment);
         row.put("paymentLabel", hasPayment
-                ? (booking.getBookingAmountKind() == WorkshopBookingAmountKind.DEPOSIT ? "Acompte " : "Supplément ")
+                ? (booking.getUnitActivityAmountCents() > 0 ? "Acompte et activité " : "Acompte ")
                         + WorkshopJewelPrices.euros(booking.totalCents())
                         + (booking.getGiftCardCents() > 0 ? " dont " + WorkshopJewelPrices.euros(booking.getGiftCardCents()) + " en carte cadeau" : "")
                 : "");

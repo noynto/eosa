@@ -14,7 +14,6 @@ import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopSession;
 import me.noynto.eosa.workshop.WorkshopSessionProvider;
@@ -78,7 +77,6 @@ class RequestWorkshopBookingTest {
         session.setStartsAt(Instant.parse("2026-11-14T13:00:00Z"));
         session.setDurationMinutes(120);
         session.setCapacity(4);
-        session.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
         session.setBookingAmountCents(1000);
         session.setState(WorkshopSessionState.SCHEDULED);
         var venue = new WorkshopVenue();
@@ -102,6 +100,19 @@ class RequestWorkshopBookingTest {
     }
 
     @Test
+    void handle_addsTheActivityOfTheCollaboratorToTheAmountToPay() {
+        session.changeActivity("Yoga", null, 1500);
+
+        var booking = requestWorkshopBooking().handle(command("Marie", "Curie", "marie@example.com", 2)).booking();
+
+        assertEquals(1500, booking.getUnitActivityAmountCents());
+        assertEquals(5000, booking.totalCents());
+        var checkout = org.mockito.ArgumentCaptor.forClass(Checkout.class);
+        org.mockito.Mockito.verify(checkoutProvider).write(checkout.capture());
+        assertEquals(2, checkout.getValue().getItems().size());
+    }
+
+    @Test
     void handle_holdsTheSeatsAndSendsThePersonToPay() {
         var result = requestWorkshopBooking().handle(command(" Marie ", "Curie", "Marie@Example.com", 3));
         WorkshopBooking booking = result.booking();
@@ -110,7 +121,6 @@ class RequestWorkshopBookingTest {
         assertEquals("Marie", booking.getFirstName());
         assertEquals(now, booking.getCreatedAt());
         assertEquals(3, booking.getSeats());
-        assertEquals(WorkshopBookingAmountKind.DEPOSIT, booking.getBookingAmountKind());
         assertEquals(1000, booking.getUnitBookingAmountCents());
         assertEquals("cs_test_1", booking.getStripeCheckoutSessionId());
         assertTrue(booking.getToken().length() >= 40, "le jeton n'est pas devinable");

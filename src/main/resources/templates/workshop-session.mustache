@@ -1,276 +1,191 @@
-{{> partials/header-main}}
-
-<!-- Lieu -->
-<section class="grid md:grid-cols-[1.1fr_1fr] border-b border-bg-border">
-    <div class="bg-bg-soft relative overflow-hidden min-h-56 md:min-h-hero-sm border-b md:border-b-0 md:border-r border-bg-border">
-        {{#hasVenueImage}}
-        <img src="/images/{{venueImageId}}" alt="{{venueName}}" class="w-full h-full object-cover md:absolute md:inset-0"/>
-        {{/hasVenueImage}}
-        {{^hasVenueImage}}
-        <img src="/workshops.webp" alt="La sélection de pierres naturelles et de perles proposée pendant l'atelier" class="w-full h-full object-cover md:absolute md:inset-0"/>
-        {{/hasVenueImage}}
+{{> partials/event-head}}
+<main id="main" class="wide">
+{{#cancelled}}
+    <div class="stack">
+        {{> partials/event-date}}
+        <h1 class="headline">Cet évènement est annulé</h1>
+        <p>Retrouvez les prochaines dates sur la page des évènements.</p>
+        <a class="btn filled" href="/workshops">Voir les évènements</a>
     </div>
-    <div class="px-6 md:px-12 py-10 md:py-14 flex flex-col justify-center">
-        <a href="/workshops" class="text-xs text-secondary hover:text-primary transition-colors mb-6 self-start">← Tous les ateliers</a>
-        <p class="text-xs text-secondary tracking-widest mb-3">ATELIER EN COLLABORATION AVEC</p>
-        <h1 class="font-serif text-4xl md:text-5xl font-normal leading-[1.05] mb-4">{{venueName}}</h1>
-        {{#hasVenueDescription}}
-        <p class="text-sm text-secondary leading-relaxed max-w-md mb-5">{{venueDescription}}</p>
-        {{/hasVenueDescription}}
-        <div class="flex flex-col gap-1 text-sm mb-5">
-            <span class="font-medium">{{date}}</span>
-            <span class="text-secondary">{{timeRange}} · {{duration}}</span>
-        </div>
-        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-            <a href="{{mapUrl}}" target="_blank" rel="noopener" class="text-secondary underline underline-offset-4 hover:text-primary transition-colors">{{venueAddress}}</a>
-            {{#hasVenueLink}}
-            <a href="{{venueLinkUrl}}" target="_blank" rel="noopener" class="text-secondary underline underline-offset-4 hover:text-primary transition-colors">Découvrir le lieu</a>
-            {{/hasVenueLink}}
-        </div>
+{{/cancelled}}
+{{#started}}
+    <div class="stack">
+        {{> partials/event-date}}
+        <h1 class="headline">Cet évènement a déjà eu lieu</h1>
+        <p>Retrouvez les prochaines dates sur la page des évènements.</p>
+        <a class="btn filled" href="/workshops">Voir les évènements</a>
     </div>
-</section>
+{{/started}}
+{{#bookedElsewhere}}
+    <div class="stack">
+        {{> partials/event-date}}
+        <h1 class="headline">Inscriptions chez {{venueName}}</h1>
+        <p>Les inscriptions se font sur le site du lieu, qui en gère les places.</p>
+        <a class="btn filled" href="{{externalBookingUrl}}" target="_blank" rel="noopener">S’inscrire sur le site de {{venueName}}</a>
+    </div>
+{{/bookedElsewhere}}
+{{#notOpenYet}}
+<div id="me-prevenir"></div>
+    <div id="waitlist-box" class="stack">
+        {{> partials/event-date}}
+        <h1 class="headline">Bientôt</h1>
+        <p>{{eventName}} · les réservations ouvrent le {{bookingOpensAt}}. Nous vous écrirons à l’ouverture.</p>
+        <form class="stack" method="post" action="/workshops/sessions/{{sessionId}}/waitlist"
+              hx-post="/workshops/sessions/{{sessionId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
+            <div class="field"><label for="openingFirstName">Prénom</label><input id="openingFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
+            <div class="field"><label for="openingEmail">Adresse e-mail</label><input id="openingEmail" name="email" type="email" required autocomplete="email"></div>
+            <div class="trap" aria-hidden="true"><label for="openingWebsite">Ne pas remplir</label><input id="openingWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div id="form-error" role="alert"></div>
+            <button type="submit" class="btn filled">Me prévenir à l’ouverture</button>
+        </form>
+    </div>
+{{/notOpenYet}}
+{{#full}}
+    <div id="waitlist-box" class="stack">
+        {{> partials/event-date}}
+        <h1 class="headline">Complet</h1>
+        <p>{{eventName}} · si une place se libère, toute la liste d’attente est prévenue, et la première personne qui réserve l’obtient.</p>
+        <form class="stack" method="post" action="/workshops/sessions/{{sessionId}}/waitlist"
+              hx-post="/workshops/sessions/{{sessionId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
+            <div class="field"><label for="waitlistFirstName">Prénom</label><input id="waitlistFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
+            <div class="field"><label for="waitlistEmail">Adresse e-mail</label><input id="waitlistEmail" name="email" type="email" required autocomplete="email"></div>
+            <div class="trap" aria-hidden="true"><label for="waitlistWebsite">Ne pas remplir</label><input id="waitlistWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div id="form-error" role="alert"></div>
+            <button type="submit" class="btn filled">Rejoindre la liste d’attente</button>
+        </form>
+    </div>
+{{/full}}
+{{#open}}
+    <form id="booking-form" class="stack" method="post" action="/workshops/sessions/{{sessionId}}/bookings"
+          hx-post="/workshops/sessions/{{sessionId}}/bookings" hx-target="this" hx-swap="none" novalidate>
 
-<!-- Réservation -->
-<section class="px-5 md:px-8 py-12 md:py-16">
-    <div class="max-w-xl mx-auto">
-
-        {{#cancelled}}
-        <div class="border border-bg-border rounded-2xl p-6 text-center">
-            <h2 class="font-serif text-2xl font-normal mb-2">Cette session est annulée</h2>
-            <p class="text-sm text-secondary mb-6">Retrouvez les prochaines dates sur la page des ateliers.</p>
-            <a href="/workshops" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors inline-block">Voir les ateliers</a>
-        </div>
-        {{/cancelled}}
-
-        {{#started}}
-        <div class="border border-bg-border rounded-2xl p-6 text-center">
-            <h2 class="font-serif text-2xl font-normal mb-2">Cet atelier a déjà eu lieu</h2>
-            <p class="text-sm text-secondary mb-6">Retrouvez les prochaines dates sur la page des ateliers.</p>
-            <a href="/workshops" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors inline-block">Voir les ateliers</a>
-        </div>
-        {{/started}}
-
-        {{#bookedElsewhere}}
-        <div class="border border-bg-border rounded-2xl p-6 text-center">
-            <h2 class="font-serif text-2xl font-normal mb-2">Inscriptions chez {{venueName}}</h2>
-            <p class="text-sm text-secondary mb-6">
-                Les inscriptions à cet atelier se font sur le site du lieu, qui reçoit les réservations et en gère les places.
-                Le bouton ci-dessous vous y emmène.
-            </p>
-            <a href="{{externalBookingUrl}}" target="_blank" rel="noopener" class="bg-secondary text-bg px-6 min-h-11 inline-flex items-center rounded-full text-sm font-medium hover:bg-primary transition-colors">
-                S'inscrire sur le site de {{venueName}}
-            </a>
-        </div>
-        {{/bookedElsewhere}}
-
-        {{#notOpenYet}}
-        <div id="me-prevenir" class="border border-bg-border rounded-2xl p-6 scroll-mt-8">
-            <h2 class="font-serif text-2xl font-normal mb-2 text-center">Bientôt</h2>
-            <p class="text-sm text-secondary text-center mb-6">
-                Les réservations ouvriront le {{bookingOpensAt}}. Laissez-nous votre e-mail :
-                nous vous écrirons à l'ouverture, en même temps que toutes les personnes intéressées.
-            </p>
-            <form method="post" action="/workshops/sessions/{{sessionId}}/waitlist"
-                  hx-post="/workshops/sessions/{{sessionId}}/waitlist" hx-target="#me-prevenir" hx-swap="outerHTML"
-                  class="flex flex-col gap-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="flex flex-col gap-1.5">
-                        <label for="openingFirstName" class="text-xs text-secondary">Prénom</label>
-                        <input id="openingFirstName" name="firstName" type="text" required maxlength="100" autocomplete="given-name"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label for="openingEmail" class="text-xs text-secondary">E-mail</label>
-                        <input id="openingEmail" name="email" type="email" required autocomplete="email"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
+        <!-- La page de l'évènement -->
+        <div data-step="0" class="cols overview">
+            <div class="q">
+                <div class="hero">
+                    <img src="{{venueImageUrl}}" alt="{{venueName}}">
+                    <div>
+                        <p class="label muted">{{label}}</p>
+                        <h1 class="display">{{eventName}}</h1>
+                        <p>Chez {{venueName}}</p>
                     </div>
                 </div>
-                <!-- Piège à robots : invisible et inaccessible au clavier, seuls les robots le remplissent. -->
-                <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                    <label for="openingWebsite">Ne pas remplir</label>
-                    <input id="openingWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+                {{> partials/event-date}}
+                <div class="duo">
+                    <div class="step"><span class="shape" data-shape="flower" aria-hidden="true">1</span><h2 class="title">Création de bijoux</h2><p class="muted">Vous créez votre collier ou votre bracelet avec EOSA.</p></div>
+                    {{#hasActivity}}
+                    <div class="step"><span class="shape" data-shape="clover4" aria-hidden="true">2</span><h2 class="title">{{activityName}}</h2><p class="muted">{{activityDescription}}</p></div>
+                    {{/hasActivity}}
                 </div>
-                <div id="form-error" role="alert"></div>
-                <button type="submit" class="border border-secondary text-secondary px-6 py-3.5 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">
-                    Me prévenir à l'ouverture des réservations
-                </button>
-            </form>
-        </div>
-        {{/notOpenYet}}
-
-        {{#full}}
-        <div id="waitlist-box" class="border border-bg-border rounded-2xl p-6">
-            <h2 class="font-serif text-2xl font-normal mb-2 text-center">Complet</h2>
-            <p class="text-sm text-secondary text-center mb-6">
-                Toutes les places sont réservées. Laissez-nous votre e-mail : si une place se libère,
-                toute la liste d'attente est prévenue en même temps, et la première qui réserve l'obtient.
-            </p>
-            <form method="post" action="/workshops/sessions/{{sessionId}}/waitlist"
-                  hx-post="/workshops/sessions/{{sessionId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML"
-                  class="flex flex-col gap-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="flex flex-col gap-1.5">
-                        <label for="waitlistFirstName" class="text-xs text-secondary">Prénom</label>
-                        <input id="waitlistFirstName" name="firstName" type="text" required maxlength="100" autocomplete="given-name"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label for="waitlistEmail" class="text-xs text-secondary">E-mail</label>
-                        <input id="waitlistEmail" name="email" type="email" required autocomplete="email"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    </div>
-                </div>
-                <!-- Piège à robots : invisible et inaccessible au clavier, seuls les robots le remplissent. -->
-                <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                    <label for="waitlistWebsite">Ne pas remplir</label>
-                    <input id="waitlistWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
-                </div>
-                <div id="form-error" role="alert"></div>
-                <button type="submit" class="border border-secondary text-secondary px-6 py-3.5 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">
-                    Me prévenir si une place se libère
-                </button>
-            </form>
-        </div>
-        {{/full}}
-
-        {{#open}}
-        <div id="booking-box">
-            <div class="flex items-baseline justify-between gap-3 mb-6">
-                <h2 class="font-serif text-3xl font-normal">Réserver ma place</h2>
-                <span class="text-xs text-secondary shrink-0">{{remainingPlaces}}</span>
+                {{#hasActivity}}<p class="help">Les deux activités se font en groupes à tour de rôle : la répartition est annoncée sur place.</p>{{/hasActivity}}
+                {{#venueDescription}}<p class="muted">{{venueDescription}}</p>{{/venueDescription}}
+                {{#venueLinkUrl}}<a class="textbtn" href="{{venueLinkUrl}}" target="_blank" rel="noopener">Découvrir {{venueName}}</a>{{/venueLinkUrl}}
             </div>
+            <div class="r">
+                <h2 class="title">Par place</h2>
+                <div class="list">
+                    {{#hasAmount}}
+                    <div><span>En ligne, à la réservation</span><span>{{onlineUnit}}</span></div>
+                    <div><span>Le jour même, selon le bijou</span><span>{{braceletOnSite}} ou {{necklaceOnSite}}</span></div>
+                    {{/hasAmount}}
+                    {{^hasAmount}}
+                    <div><span>En ligne, à la réservation</span><span>Rien</span></div>
+                    <div><span>Le jour même, selon le bijou</span><span>{{braceletPrice}} ou {{necklacePrice}}</span></div>
+                    {{/hasAmount}}
+                </div>
+                <div><svg class="wavy" data-value="{{gauge}}" role="img" aria-label="{{placesLabel}} sur {{capacity}}"></svg><strong>{{placesLabel}}</strong> sur {{capacity}}</div>
+                <p class="help">{{#refundable}}{{#hasAmount}}Annulation remboursée{{/hasAmount}}{{^hasAmount}}Annulation libre{{/hasAmount}} jusqu’au {{cancellationDeadline}}.{{/refundable}}{{^refundable}}Le délai d’annulation est passé : une réservation faite maintenant ne peut plus être annulée en ligne{{#hasAmount}} ni remboursée{{/hasAmount}}.{{/refundable}}</p>
+                <button type="button" class="btn filled" data-next="1">Réserver une place</button>
+            </div>
+        </div>
 
-{{#hasAmount}}
-            <!-- Comment ça marche : quatre étapes avant le formulaire. -->
-            <section aria-labelledby="how-it-works" class="mb-8">
-                <h3 id="how-it-works" class="text-xs text-secondary tracking-widest uppercase mb-4">Comment ça marche</h3>
-                <ol class="flex flex-col gap-3 text-sm">
-                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">1</span><span><span class="font-medium">Choisissez vos places.</span> Réservez pour vous et vos amies, jusqu'à 4 places.</span></li>
-                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">2</span><span><span class="font-medium">Versez votre {{amountLabel}} en ligne.</span> {{unit}} par place, par carte bancaire ou carte cadeau.</span></li>
-                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">3</span><span><span class="font-medium">Venez à l'atelier.</span> Vous créez votre bijou, collier ou bracelet.</span></li>
-                    <li class="flex gap-3 items-start"><span class="w-7 h-7 shrink-0 rounded-full bg-secondary text-bg text-xs font-medium inline-flex items-center justify-center" aria-hidden="true">4</span><span><span class="font-medium">Réglez le complément à la fin.</span> {{#isDeposit}}Le prix de votre bijou, moins l'acompte déjà versé.{{/isDeposit}}{{^isDeposit}}Le prix de votre bijou : le supplément n'est pas déduit.{{/isDeposit}}</span></li>
-                </ol>
-            </section>
-{{/hasAmount}}
-
-{{^hasAmount}}
-            <section aria-labelledby="free-booking" class="border border-bg-border rounded-2xl p-5 bg-bg mb-6">
-                <h3 id="free-booking" class="text-xs text-secondary tracking-widest uppercase mb-3">Réservation gratuite</h3>
-                <p class="text-sm mb-3">Rien à payer en ligne : vous réglez votre bijou sur place, à la fin de l'atelier. Deux places au plus par adresse e-mail, à confirmer par le lien que vous recevez.</p>
-                <p class="flex justify-between gap-3 text-sm"><span>Collier ({{necklacePrice}})</span><span class="font-medium">{{necklacePrice}}</span></p>
-                <p class="flex justify-between gap-3 text-sm"><span>Bracelet ({{braceletPrice}})</span><span class="font-medium">{{braceletPrice}}</span></p>
-                <p class="text-xs text-secondary mt-3">Votre carte cadeau EOSA peut régler ce montant : présentez-la à l'animatrice.</p>
-            </section>
-{{/hasAmount}}
-            <form method="post" action="/workshops/sessions/{{sessionId}}/bookings"
-                  hx-post="/workshops/sessions/{{sessionId}}/bookings" hx-target="#booking-box" hx-swap="outerHTML"
-                  class="flex flex-col gap-4">
-                <fieldset class="flex flex-col gap-2">
-                    <legend class="text-xs text-secondary mb-1">Nombre de places</legend>
-                    <div class="flex flex-wrap gap-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change"
-                         hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
-                        {{#seatOptions}}
-                        <label class="cursor-pointer">
-                            <input type="radio" name="seats" value="{{value}}" class="peer sr-only"{{#checked}} checked{{/checked}}>
-                            <span class="min-w-11 min-h-11 px-4 inline-flex items-center justify-center rounded-full border border-outline text-sm peer-checked:bg-secondary peer-checked:text-bg peer-checked:border-secondary peer-focus-visible:ring-2 peer-focus-visible:ring-secondary">{{value}}</span>
-                        </label>
-                        {{/seatOptions}}
+        <!-- Les trois étapes : la question et les actions à gauche, les montants à droite -->
+        <div class="cols">
+            <div class="q">
+                <div data-step="1" class="stack">
+                    <a class="textbtn" href="#">← Retour</a>
+                    <div><div class="label muted">Étape 1 sur 3 · {{eventName}}</div><svg class="wavy" data-value="0.33" role="img" aria-label="Étape 1 sur 3"></svg></div>
+                    <h2 class="headline">Combien de places ?</h2>
+                </div>
+                <fieldset data-step="1">
+                    <legend class="trap">Nombre de places</legend>
+                    <div class="group" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change" hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
+                        {{#seatOptions}}<label><input type="radio" name="seats" value="{{value}}"{{#checked}} checked{{/checked}}><span>{{value}}</span></label>{{/seatOptions}}
                     </div>
                 </fieldset>
+                <p data-step="1" class="help">Places par réservation : {{maxSeats}} au maximum.{{#hasActivity}} Chaque place comprend la création de bijoux et {{activityName}}.{{/hasActivity}}</p>
+
+                <div data-step="2" class="stack">
+                    <a class="textbtn" href="#etape-1">← Retour</a>
+                    <div><div class="label muted">Étape 2 sur 3 · {{eventName}}</div><svg class="wavy" data-value="0.67" role="img" aria-label="Étape 2 sur 3"></svg></div>
+                    <h2 class="headline">Vos coordonnées</h2>
+                </div>
+                <div data-step="2" class="stack">
+                    <div class="err-sum" id="error-summary" role="alert" tabindex="-1" hidden><strong>Il y a un problème</strong><ul></ul></div>
+                    <div>
+                    <div class="field"><label for="firstName">Prénom</label><input id="firstName" name="firstName" required maxlength="100" autocomplete="given-name" data-error="Saisissez votre prénom" aria-describedby="firstName-error"></div>
+                    <span class="err-msg" id="firstName-error" hidden>Saisissez votre prénom</span>
+                </div>
+                    <div>
+                    <div class="field"><label for="lastName">Nom</label><input id="lastName" name="lastName" required maxlength="100" autocomplete="family-name" data-error="Saisissez votre nom" aria-describedby="lastName-error"></div>
+                    <span class="err-msg" id="lastName-error" hidden>Saisissez votre nom</span>
+                </div>
+                    <div>
+                    <div class="field"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email" data-error="Saisissez une adresse e-mail au format nom@exemple.fr" aria-describedby="email-error"></div>
+                    <span class="err-msg" id="email-error" hidden>Saisissez une adresse e-mail au format nom@exemple.fr</span><span class="help">Vous y recevrez votre reçu.</span>
+                </div>
+                    <div>
+                    <div class="field"><label for="phone">Téléphone (facultatif)</label><input id="phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9 +\(\)\.\-]{6,30}" data-error="Saisissez un numéro de téléphone, par exemple 06 12 34 56 78" aria-describedby="phone-error"></div>
+                    <span class="err-msg" id="phone-error" hidden>Saisissez un numéro de téléphone, par exemple 06 12 34 56 78</span><span class="help">Pour vous prévenir en cas d’imprévu.</span>
+                </div>
+                </div>
+
+                <div data-step="3" class="stack">
+                    <a class="textbtn" href="#etape-2">← Retour</a>
+                    <div><div class="label muted">Étape 3 sur 3 · {{eventName}}</div><svg class="wavy" data-value="1" role="img" aria-label="Étape 3 sur 3"></svg></div>
+                    <h2 class="headline">Vérifiez et réservez</h2>
+                </div>
+                <div data-step="3" class="list">
+                    <div><span><span class="label muted">Places</span><br><span data-review="seats"></span></span><a class="textbtn" href="#etape-1">Modifier</a></div>
+                    <div><span><span class="label muted">Nom</span><br><span data-review="name"></span></span><a class="textbtn" href="#etape-2">Modifier</a></div>
+                    <div><span><span class="label muted">E-mail</span><br><span data-review="email"></span></span><a class="textbtn" href="#etape-2">Modifier</a></div>
+                </div>
+            </div>
+            <div class="r" data-step="1 3">
                 {{#hasAmount}}
-                <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-target="this" hx-swap="outerHTML" class="text-xs text-muted">Calcul du montant…</div>
+                <div id="workshop-quote" hx-get="/workshops/sessions/{{sessionId}}/quote?seats=1" hx-trigger="load" hx-target="this" hx-swap="outerHTML" class="help">Calcul du montant…</div>
                 {{/hasAmount}}
-                <!-- Frise d'annulation : trois repères en toutes lettres, jusqu'à la date limite le remboursement est intégral. -->
-                <section aria-labelledby="cancel-timeline" class="border border-bg-border rounded-2xl p-5 bg-bg">
-                    <h3 id="cancel-timeline" class="text-xs text-secondary tracking-widest uppercase mb-4">Jusqu'à quand puis-je annuler ?</h3>
-                    <ol class="flex flex-col sm:flex-row sm:items-start text-sm">
-                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 sm:pr-3">
-                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full bg-secondary shrink-0"></span><span class="hidden sm:block h-0.5 grow bg-secondary"></span></span>
-                            <span><span class="block font-medium">Aujourd'hui</span><span class="block text-xs text-secondary">{{todayDay}}</span><span class="block text-xs text-secondary">Vous réservez</span></span>
-                        </li>
-                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 sm:pr-3 mt-4 sm:mt-0">
-                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full bg-primary shrink-0"></span><span class="hidden sm:block h-0.5 grow bg-outline"></span></span>
-                            <span><span class="block font-medium">Jusqu'au {{cancellationDeadlineDay}}</span><span class="block text-xs text-secondary">à {{cancellationTime}}</span><span class="block text-xs text-secondary">{{#hasAmount}}Annulation gratuite, tout est remboursé{{/hasAmount}}{{^hasAmount}}Annulation libre{{/hasAmount}}</span></span>
-                        </li>
-                        <li class="flex sm:flex-1 sm:flex-col gap-3 sm:gap-2 mt-4 sm:mt-0">
-                            <span class="flex sm:w-full items-center"><span class="w-3 h-3 rounded-full border-2 border-outline bg-bg shrink-0"></span></span>
-                            <span><span class="block font-medium">{{startDay}}</span><span class="block text-xs text-secondary">L'atelier : plus d'annulation en ligne{{#hasAmount}}, le montant versé reste acquis{{/hasAmount}}</span></span>
-                        </li>
-                    </ol>
-                </section>
-                {{#hasAmount}}
-                <details class="group">
-                    <summary class="cursor-pointer text-sm text-secondary underline underline-offset-4 hover:text-primary min-h-11 inline-flex items-center">Vous avez une carte cadeau ?</summary>
-                    <div class="flex flex-col gap-1.5 mt-2" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change, click from:#apply-gift-card"
-                         hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
-                        <label for="giftCard" class="text-xs text-secondary">Code de la carte cadeau</label>
-                        <div class="flex gap-2">
-                            <input id="giftCard" name="giftCard" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                                   hx-on:keydown="if (event.key === 'Enter') { event.preventDefault(); htmx.trigger(this, 'change'); }"
-                                   class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary grow min-w-0">
-                            <button id="apply-gift-card" type="button" class="border border-secondary text-secondary px-5 min-h-11 rounded-full text-sm font-medium hover:bg-secondary hover:text-bg transition-colors">Appliquer</button>
+                {{^hasAmount}}
+                <h2 class="title">Réservation gratuite</h2>
+                <p>Rien à payer en ligne : vous réglez votre bijou sur place. Confirmez ensuite par le lien reçu par e-mail.</p>
+                <div class="list"><div><span>Collier</span><span>{{necklacePrice}}</span></div><div><span>Bracelet</span><span>{{braceletPrice}}</span></div></div>
+                {{/hasAmount}}
+            </div>
+            <div class="a">
+                <button type="button" class="btn filled" data-step="1" data-next="2">Continuer</button>
+                <button type="button" class="btn filled" data-step="2" data-next="3">Continuer</button>
+                <div data-step="3" class="stack">
+                    {{#hasAmount}}
+                    <details>
+                        <summary class="btn outlined">J’ai une carte cadeau</summary>
+                        <div class="stack" style="padding-top:16px" hx-get="/workshops/sessions/{{sessionId}}/quote" hx-trigger="change, click from:#apply-gift-card" hx-include="input[name='seats']:checked, #giftCard" hx-target="#workshop-quote" hx-swap="outerHTML">
+                            <div class="field"><label for="giftCard">Code de la carte cadeau</label><input id="giftCard" name="giftCard" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+                            <button id="apply-gift-card" type="button" class="btn tonal">Appliquer</button>
                         </div>
-                        <span class="text-xs text-muted">Votre carte peut aussi régler le complément sur place : présentez-la à l'animatrice.</span>
-                    </div>
-                </details>
-                {{/hasAmount}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="flex flex-col gap-1.5">
-                        <label for="firstName" class="text-xs text-secondary">Prénom</label>
-                        <input id="firstName" name="firstName" type="text" required maxlength="100" autocomplete="given-name"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label for="lastName" class="text-xs text-secondary">Nom</label>
-                        <input id="lastName" name="lastName" type="text" required maxlength="100" autocomplete="family-name"
-                               class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    </div>
+                    </details>
+                    {{/hasAmount}}
+                    <div class="trap" aria-hidden="true"><label for="website">Ne pas remplir</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                    <label class="check">
+                        <input name="acceptedConditions" type="checkbox" required>
+                        <span class="help">J’accepte les conditions de réservation : {{#refundable}}remboursement intégral jusqu’au {{cancellationDeadline}}, puis le montant versé reste acquis{{/refundable}}{{^refundable}}le délai d’annulation étant passé, le montant versé n’est pas remboursable{{/refundable}} ; en cas d’absence sans prévenir, il reste acquis et la réservation en ligne ne me sera plus proposée pendant un an. Une activité de loisirs à date déterminée n’ouvre pas de droit de rétractation. Mes données sont supprimées un an après, sauf les pièces comptables, anonymisées (<a href="/privacy">confidentialité</a>).</span>
+                    </label>
+                    <div id="form-error" role="alert"></div>
+                    <button id="submit" type="submit" class="btn filled"><span id="submit-label">{{#hasAmount}}Réserver et payer{{/hasAmount}}{{^hasAmount}}Réserver ma place{{/hasAmount}}</span></button>
+                    {{#hasAmount}}<p id="payment-note" class="help">Paiement sécurisé sur la page de Stripe.</p>{{/hasAmount}}
                 </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="email" class="text-xs text-secondary">E-mail</label>
-                    <input id="email" name="email" type="email" required autocomplete="email"
-                           class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    <span class="text-xs text-muted">Vous y recevrez le reçu de votre réservation.</span>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="phone" class="text-xs text-secondary">Téléphone <span class="text-muted">(facultatif)</span></label>
-                    <input id="phone" name="phone" type="tel" autocomplete="tel"
-                           class="bg-bg border border-outline rounded-xl px-4 py-3 text-sm focus:border-secondary">
-                    <span class="text-xs text-muted">Pour vous prévenir en cas d'imprévu.</span>
-                </div>
-                <!-- Piège à robots : invisible et inaccessible au clavier, seuls les robots le remplissent. -->
-                <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
-                    <label for="website">Ne pas remplir</label>
-                    <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-                </div>
-                <label class="flex items-start gap-3 text-xs text-secondary leading-relaxed">
-                    <input name="acceptedConditions" type="checkbox" required class="mt-0.5 accent-primary">
-                    <span>J'accepte les conditions de réservation : annulation avec remboursement intégral jusqu'à 72 h avant l'atelier, puis le montant versé reste acquis ; en cas d'absence sans prévenir, il reste acquis et la réservation en ligne ne me sera plus proposée pendant un an. Je reconnais qu'une activité de loisirs à date déterminée n'ouvre pas de droit de rétractation. Mes données sont supprimées un an après l'atelier, sauf les pièces comptables des paiements, anonymisées (<a href="/privacy" class="underline underline-offset-2 hover:text-primary">confidentialité</a>).</span>
-                </label>
-                {{#hasAmount}}
-                <p id="payment-note" class="text-xs text-muted leading-relaxed">
-                    Vous réglez en ligne le montant « À payer maintenant », par carte bancaire, sur la page sécurisée de Stripe. Le bijou se règle sur place, à la fin.
-                </p>
-                {{/hasAmount}}
-                <div id="form-error" role="alert"></div>
-                <button type="submit" class="bg-secondary text-bg px-6 py-3.5 rounded-full text-sm font-medium hover:bg-primary transition-colors">
-                    <span id="submit-label">{{#hasAmount}}Réserver et payer{{/hasAmount}}{{^hasAmount}}Réserver ma place{{/hasAmount}}</span>
-                </button>
-            </form>
+            </div>
         </div>
-        {{/open}}
-
-    </div>
-</section>
-
-<script>
-    // Un refus (422) s'affiche sous le formulaire : htmx ne remplace rien sur une erreur sans cette règle.
-    htmx.config.responseHandling = [
-        {code: "204", swap: false},
-        {code: "[23]..", swap: true},
-        {code: "422", swap: true},
-        {code: "[45]..", swap: false, error: true},
-    ];
-</script>
-
-{{> partials/footer-main}}
+    </form>
+{{/open}}
+</main>
+{{> partials/event-foot}}

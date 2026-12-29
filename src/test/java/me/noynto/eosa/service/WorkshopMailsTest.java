@@ -26,7 +26,7 @@ class WorkshopMailsTest {
 
         assertEquals("ada@example.com", mail.to());
         assertEquals("workshop-booking-confirmation", mail.template());
-        assertEquals("Votre réservation est confirmée — Atelier EOSA chez Café des Arts", mail.subject());
+        assertEquals("Votre réservation est confirmée — Création de bijoux chez Café des Arts", mail.subject());
         assertEquals("Ada", mail.model().get("firstName"));
         assertEquals("12 rue des Arts, 54000 Nancy", mail.model().get("venueAddress"));
         assertEquals("https://eosa.me/workshops/bookings/token-ada/cancel", mail.model().get("cancelUrl"));
@@ -39,7 +39,7 @@ class WorkshopMailsTest {
     void bookingCancellation_saysTheBookingIsCancelledWhenTheSessionStillStands() {
         var mail = WorkshopMails.bookingCancellation(booking(), session, venue, baseUrl);
 
-        assertEquals("Réservation annulée — Atelier EOSA chez Café des Arts", mail.subject());
+        assertEquals("Réservation annulée — Création de bijoux chez Café des Arts", mail.subject());
         assertEquals(false, mail.model().get("sessionCancelled"));
         assertEquals("https://eosa.me/workshops", mail.model().get("workshopsUrl"));
     }
@@ -50,7 +50,7 @@ class WorkshopMailsTest {
 
         var mail = WorkshopMails.bookingCancellation(booking(), session, venue, baseUrl);
 
-        assertEquals("Atelier annulé — Atelier EOSA chez Café des Arts", mail.subject());
+        assertEquals("Évènement annulé — Création de bijoux chez Café des Arts", mail.subject());
         assertEquals(true, mail.model().get("sessionCancelled"));
     }
 
@@ -70,7 +70,7 @@ class WorkshopMailsTest {
 
         assertEquals("rosa@example.com", mail.to());
         assertEquals("workshop-waitlist-place-available", mail.template());
-        assertEquals("Une place s'est libérée — Atelier EOSA chez Café des Arts", mail.subject());
+        assertEquals("Une place s'est libérée — Création de bijoux chez Café des Arts", mail.subject());
         assertEquals("https://eosa.me/workshops/sessions/session", mail.model().get("sessionUrl"));
         assertEquals("https://eosa.me/workshops/waitlist/token-rosa/leave", mail.model().get("leaveUrl"));
     }
@@ -82,7 +82,7 @@ class WorkshopMailsTest {
 
         assertEquals("rosa@example.com", one.to());
         assertEquals("workshop-waitlist-reminder", one.template());
-        assertEquals("Il reste des places — Atelier EOSA chez Café des Arts", one.subject());
+        assertEquals("Il reste des places — Création de bijoux chez Café des Arts", one.subject());
         assertEquals("il reste une place", one.model().get("placesLabel"));
         assertEquals("il reste 3 places", several.model().get("placesLabel"));
         assertEquals("https://eosa.me/workshops/sessions/session", one.model().get("sessionUrl"));

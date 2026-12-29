@@ -5,7 +5,6 @@ import me.noynto.eosa.mail.MailProvider;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.shared.WorkshopVenueId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBooking;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
@@ -69,7 +68,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         WorkshopSession result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, otherVenueId, LocalDateTime.of(2026, 11, 21, 10, 30), 90, 12, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, otherVenueId, LocalDateTime.of(2026, 11, 21, 10, 30), 90, 12, null, null, null, null, null, 72
         )).session();
 
         assertEquals(otherVenueId, result.getVenueId());
@@ -97,7 +96,7 @@ class UpdateWorkshopSessionTest {
 
         // 8 → 12 places : la liste d'attente est prévenue.
         updateWorkshopSession(Clock.fixed(now, ZoneOffset.UTC)).handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 12, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 12, null, null, null, null, null, 72
         ));
 
         var mail = ArgumentCaptor.forClass(Mail.class);
@@ -124,7 +123,7 @@ class UpdateWorkshopSessionTest {
         waitlist.write(rosa);
 
         updateWorkshopSession(Clock.fixed(now, ZoneOffset.UTC)).handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 12, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 12, null, null, null, null, null, 72
         ));
 
         verify(mailProvider, never()).send(any());
@@ -141,7 +140,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         updateWorkshopSession(Clock.fixed(now, ZoneOffset.UTC)).handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 4, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 4, null, null, null, null, null, 72
         ));
 
         verify(mailProvider, never()).send(any());
@@ -154,7 +153,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 3, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 3, null, null, null, null, null, 72
         ));
 
         assertEquals(3, result.session().getCapacity());
@@ -170,7 +169,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, null, null, null, null, 72
         ));
 
         assertEquals(Instant.parse("2026-11-15T13:00:00Z"), result.session().getStartsAt());
@@ -189,7 +188,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 150, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 150, 8, null, null, null, null, null, 72
         ));
 
         assertEquals(2, result.notified());
@@ -204,7 +203,7 @@ class UpdateWorkshopSessionTest {
         doThrow(new RuntimeException("SMTP")).doNothing().when(mailProvider).send(any());
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, null, null, null, null, 72
         ));
 
         assertEquals(1, result.notified());
@@ -228,7 +227,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, null, null, null, null, 72
         ));
 
         assertEquals(1, result.notified());
@@ -241,7 +240,7 @@ class UpdateWorkshopSessionTest {
         bookedPlaces(1);
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, otherVenueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, otherVenueId, startsAt, 120, 8, null, null, null, null, null, 72
         )));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -252,7 +251,7 @@ class UpdateWorkshopSessionTest {
         bookedPlaces(1);
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, "https://cafe.example/atelier", WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 8, "https://cafe.example/atelier", null, null, null, null, 72
         )));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -263,7 +262,7 @@ class UpdateWorkshopSessionTest {
         bookedPlaces(0);
 
         WorkshopSession result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, "  https://cafe.example/atelier  ", WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 8, "  https://cafe.example/atelier  ", null, null, null, null, 72
         )).session();
 
         assertEquals("https://cafe.example/atelier", result.getExternalBookingUrl());
@@ -276,7 +275,7 @@ class UpdateWorkshopSessionTest {
         bookedPlaces(5);
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 4, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 4, null, null, null, null, null, 72
         )));
         verify(workshopSessionProvider, never()).write(any());
     }
@@ -287,7 +286,7 @@ class UpdateWorkshopSessionTest {
         when(workshopVenueProvider.read(otherVenueId)).thenReturn(Optional.of(venue(otherVenueId, true)));
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, otherVenueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, otherVenueId, startsAt, 120, 8, null, null, null, null, null, 72
         )));
     }
 
@@ -296,7 +295,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, LocalDateTime.of(2026, 10, 30, 14, 0), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, LocalDateTime.of(2026, 10, 30, 14, 0), 120, 8, null, null, null, null, null, 72
         )));
     }
 
@@ -307,7 +306,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(session));
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 8, null, null, null, null, null, 72
         )));
     }
 
@@ -318,29 +317,29 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(session));
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt, 120, 8, null, null, null, null, null, 72
         )));
     }
 
     @Test
-    void handle_refusesToChangeTheAmountKindOnceAPlaceIsBooked() {
+    void handle_refusesToAddAnActivityOnceAPlaceIsBooked() {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
         bookedPlaces(1);
 
         assertThrows(RuntimeException.class, () -> updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.SUPPLEMENT, 500
+                sessionId, venueId, startsAt, 120, 8, null, 1000, "Yoga", null, 1500, 72
         )));
         verify(workshopSessionProvider, never()).write(any());
     }
 
     @Test
-    void handle_updatesTheBookingAmountWhileTheKindStays() {
+    void handle_updatesTheBookingAmount() {
         when(workshopSessionProvider.read(sessionId)).thenReturn(Optional.of(scheduledSession()));
         bookedPlaces(1);
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt, 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, 1000
+                sessionId, venueId, startsAt, 120, 8, null, 1000, null, null, null, 72
         )).session();
 
         assertEquals(1000, result.getBookingAmountCents());
@@ -359,7 +358,7 @@ class UpdateWorkshopSessionTest {
         when(workshopSessionProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, null, null, null, null, 72
         ));
 
         assertEquals(0, result.notified());
@@ -380,7 +379,7 @@ class UpdateWorkshopSessionTest {
         doThrow(new RuntimeException("SMTP")).when(mailProvider).send(any());
 
         updateWorkshopSession().handle(new UpdateWorkshopSession.Command(
-                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, WorkshopBookingAmountKind.DEPOSIT, null
+                sessionId, venueId, startsAt.plusDays(1), 120, 8, null, null, null, null, null, 72
         ));
 
         org.junit.jupiter.api.Assertions.assertNull(booking.getReminderEmailSentAt());

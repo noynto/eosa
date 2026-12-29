@@ -62,11 +62,11 @@
     <!-- Valeurs par défaut -->
     <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
         <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Valeurs par défaut des sessions</h2>
+            <h2 class="text-sm font-medium">Valeurs par défaut des évènements</h2>
             <span id="toast-defaults" class="text-xs text-success"></span>
         </div>
-        <p class="text-xs text-muted mb-3">Pré-remplies à la création d'une session dans ce lieu, et modifiables session par session.</p>
-        <p class="text-xs text-muted mb-3">Un <strong>acompte</strong> se déduit du prix du bijou réglé sur place et reste inférieur au prix du bracelet (23 €). Un <strong>supplément</strong> s'ajoute au bijou, qui se règle en entier sur place. Sans montant, la réservation est gratuite : le bijou se règle entièrement sur place. Changer la nature ou le montant ne modifie pas les sessions existantes.</p>
+        <p class="text-xs text-muted mb-3">Pré-remplies à la création d'un évènement dans ce lieu, et modifiables évènement par évènement.</p>
+        <p class="text-xs text-muted mb-3">L'<strong>acompte</strong> se déduit du prix du bijou réglé sur place et reste inférieur au prix du bracelet (23 €). Sans montant, la réservation est gratuite. Changer le montant ne modifie pas les sessions existantes.</p>
         <form hx-patch="/workshop-venues/{{workshopVenueId}}/defaults"
               hx-target="#toast-defaults" hx-swap="innerHTML"
               class="flex flex-wrap items-end gap-3">
@@ -87,15 +87,7 @@
                 </div>
             </div>
             <div class="flex flex-col gap-1.5">
-                <label for="bookingAmountKind" class="text-xs text-secondary">Réservation en ligne</label>
-                <select id="bookingAmountKind" name="bookingAmountKind"
-                        class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary min-h-11 md:min-h-9">
-                    <option value="DEPOSIT"{{#isDeposit}} selected{{/isDeposit}}>Acompte (déduit du bijou)</option>
-                    <option value="SUPPLEMENT"{{#isSupplement}} selected{{/isSupplement}}>Supplément (en plus du bijou)</option>
-                </select>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="defaultBookingAmount" class="text-xs text-secondary">Montant par place</label>
+                <label for="defaultBookingAmount" class="text-xs text-secondary">Acompte par place</label>
                 <div class="relative">
                     <input id="defaultBookingAmount" name="defaultBookingAmount" type="text" inputmode="decimal" placeholder="10" value="{{defaultBookingAmount}}"
                            class="bg-bg-soft border border-outline rounded-lg pl-3 pr-8 py-2 text-sm text-primary focus:border-secondary w-32">
@@ -142,7 +134,7 @@
             <h2 class="text-sm font-medium">Archivage</h2>
             <span id="toast-archive" class="text-xs"></span>
         </div>
-        <p class="text-xs text-muted mb-3">Un lieu archivé n'est plus proposé pour les nouvelles sessions. Ses sessions existantes ne changent pas.</p>
+        <p class="text-xs text-muted mb-3">Un lieu archivé n'est plus proposé pour les nouveaux évènements. Ses évènements existants ne changent pas.</p>
         <button hx-post="/workshop-venues/{{workshopVenueId}}/archive"
                 hx-target="#toast-archive" hx-swap="innerHTML"
                 hx-confirm="Archiver « {{name}} » ?"

@@ -20,7 +20,7 @@ public record GetAdminWorkshopVenuesHandler(ReadWorkshopVenues readWorkshopVenue
             row.put("name", workshopVenue.getName());
             row.put("city", workshopVenue.getCity());
             row.put("defaultCapacity", workshopVenue.getDefaultCapacity());
-            row.put("bookingAmountSummary", WorkshopSessionFormat.bookingAmountSummary(workshopVenue.getBookingAmountKind(), workshopVenue.getDefaultBookingAmountCents()));
+            row.put("bookingAmountSummary", WorkshopSessionFormat.bookingAmountSummary(workshopVenue.getDefaultBookingAmountCents()));
             row.put("archived", workshopVenue.isArchived());
             row.put("hasImage", hasImage);
             row.put("imageId", hasImage ? workshopVenue.getImageId().value() : "");
@@ -28,7 +28,7 @@ public record GetAdminWorkshopVenuesHandler(ReadWorkshopVenues readWorkshopVenue
         }).toList();
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Lieux d'atelier");
+        model.put("title", "Eosa — Lieux d'évènement");
         model.put("workshopVenues", rows);
         model.put("hasWorkshopVenues", !rows.isEmpty());
         ctx.render("admin/workshop-venues.mustache", model);

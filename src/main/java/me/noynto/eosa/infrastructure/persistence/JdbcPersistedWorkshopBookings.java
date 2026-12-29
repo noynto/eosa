@@ -4,7 +4,6 @@ import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopRefundState;
@@ -113,7 +112,7 @@ public record JdbcPersistedWorkshopBookings(
         String sql = """
                 SELECT id, session_id, first_name, last_name, email, phone, state, cancel_token,
                        created_at, confirmed_at, cancelled_at, confirmation_email_sent_at, cancellation_email_sent_at,
-                       reminder_email_sent_at, seats, booking_amount_kind, unit_booking_amount_cents,
+                       reminder_email_sent_at, seats, unit_booking_amount_cents, unit_activity_amount_cents,
                        stripe_checkout_session_id, gift_card_id, gift_card_cents,
                        refund_state, refund_requested_at, refunded_at, stripe_refund_id
                 FROM workshop_bookings WHERE id = ?
@@ -141,7 +140,7 @@ public record JdbcPersistedWorkshopBookings(
                 INSERT INTO workshop_bookings (id, session_id, first_name, last_name, email, phone, state, cancel_token,
                                                created_at, confirmed_at, cancelled_at, confirmation_email_sent_at,
                                                cancellation_email_sent_at, reminder_email_sent_at, seats,
-                                               booking_amount_kind, unit_booking_amount_cents,
+                                               unit_booking_amount_cents, unit_activity_amount_cents,
                                                stripe_checkout_session_id, gift_card_id, gift_card_cents,
                                                refund_state, refund_requested_at, refunded_at, stripe_refund_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -174,8 +173,8 @@ public record JdbcPersistedWorkshopBookings(
             statement.setObject(13, toOffsetDateTime(workshopBooking.getCancellationEmailSentAt()));
             statement.setObject(14, toOffsetDateTime(workshopBooking.getReminderEmailSentAt()));
             statement.setInt(15, workshopBooking.getSeats());
-            statement.setString(16, workshopBooking.getBookingAmountKind().name());
-            statement.setInt(17, workshopBooking.getUnitBookingAmountCents());
+            statement.setInt(16, workshopBooking.getUnitBookingAmountCents());
+            statement.setInt(17, workshopBooking.getUnitActivityAmountCents());
             statement.setString(18, workshopBooking.getStripeCheckoutSessionId());
             statement.setObject(19, workshopBooking.getGiftCardId() == null ? null
                     : UUID.fromString(workshopBooking.getGiftCardId().value()));
@@ -225,8 +224,8 @@ public record JdbcPersistedWorkshopBookings(
         workshopBooking.setCancellationEmailSentAt(toInstant(resultSet, "cancellation_email_sent_at"));
         workshopBooking.setReminderEmailSentAt(toInstant(resultSet, "reminder_email_sent_at"));
         workshopBooking.setSeats(resultSet.getInt("seats"));
-        workshopBooking.setBookingAmountKind(WorkshopBookingAmountKind.valueOf(resultSet.getString("booking_amount_kind")));
         workshopBooking.setUnitBookingAmountCents(resultSet.getInt("unit_booking_amount_cents"));
+        workshopBooking.setUnitActivityAmountCents(resultSet.getInt("unit_activity_amount_cents"));
         workshopBooking.setStripeCheckoutSessionId(resultSet.getString("stripe_checkout_session_id"));
         String giftCardId = resultSet.getString("gift_card_id");
         workshopBooking.setGiftCardId(giftCardId == null ? null : new GiftCardId(giftCardId));

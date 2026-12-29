@@ -54,13 +54,16 @@ class StripeCheckoutSessionParamsTest {
     @Test
     void workshopBookingSessionChargesOneLinePerSeatAndCarriesTheBookingInMetadata() {
         var params = resource.buildWorkshopBookingParams(
-                new StripeCheckoutSessionResource.LineItem("Acompte — atelier EOSA", new BigDecimal("10.00"), 3, null, null, null),
+                List.of(new StripeCheckoutSessionResource.LineItem("Acompte — atelier EOSA", new BigDecimal("10.00"), 3, null, null, null),
+                        new StripeCheckoutSessionResource.LineItem("Réservation — Yoga", new BigDecimal("15.00"), 3, null, null, null)),
                 "booking-1", "marie@example.com", 1_700_000_000L,
                 "https://shop/workshops/bookings/tok/paid", "https://shop/workshops/bookings/tok");
 
         assertTrue(params.contains("metadata[workshop_booking_id]=booking-1"), params.toString());
         assertTrue(params.contains("line_items[0][quantity]=3"), params.toString());
         assertTrue(params.contains("line_items[0][price_data][unit_amount]=1000"), params.toString());
+        assertTrue(params.contains("line_items[1][quantity]=3"), params.toString());
+        assertTrue(params.contains("line_items[1][price_data][unit_amount]=1500"), params.toString());
         assertTrue(params.contains("expires_at=1700000000"), params.toString());
         assertTrue(params.contains("customer_email=marie%40example.com"), params.toString());
         // Jamais une commande de bijoux : ni panier, ni livraison, ni adresse.

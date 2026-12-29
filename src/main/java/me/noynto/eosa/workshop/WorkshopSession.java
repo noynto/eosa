@@ -39,10 +39,14 @@ public class WorkshopSession {
     private Instant openingAnnouncedAt;
     /** Page d'inscription sur le site du lieu ; null quand les inscriptions se font sur ce site. */
     private String externalBookingUrl;
-    /** Nature du montant de réservation, copiée du lieu à la création. */
-    private WorkshopBookingAmountKind bookingAmountKind = WorkshopBookingAmountKind.DEPOSIT;
-    /** Montant de réservation par place, en centimes ; null tant qu'il n'est pas fixé (session non réservable en ligne). */
+    /** Acompte de l'atelier bijoux par place, en centimes, déduit du bijou ; null tant qu'il n'est pas fixé. */
     private Integer bookingAmountCents;
+    /** Activité du collaborateur, facultative : son nom, sa description et son montant de réservation par place. */
+    private String activityName;
+    private String activityDescription;
+    private Integer activityAmountCents;
+    /** Heures avant le début jusqu'auxquelles la participante annule elle-même et se fait rembourser. */
+    private int cancellationHours = DEFAULT_CANCELLATION_HOURS;
 
     public WorkshopSession() {
     }
@@ -77,34 +81,92 @@ public class WorkshopSession {
     /** Stripe refuse un paiement de moins de 0,50 € : une place coûte au moins ce montant. */
     public static final int MIN_BOOKING_AMOUNT_CENTS = 50;
 
-    /** Plafond d'un supplément, en centimes. */
-    public static final int MAX_SUPPLEMENT_CENTS = 10000;
+    public static final int DEFAULT_CANCELLATION_HOURS = 72;
+    public static final int MAX_CANCELLATION_HOURS = 720;
+
+    /** Plafond du montant de réservation d'une activité, en centimes. */
+    public static final int MAX_ACTIVITY_AMOUNT_CENTS = 20000;
+
+    public static final int MAX_ACTIVITY_NAME_LENGTH = 60;
+    public static final int MAX_ACTIVITY_DESCRIPTION_LENGTH = 500;
 
     /**
-     * Montant de réservation par place : absent, ou valide selon sa nature. Un acompte reste strictement
-     * inférieur au prix du bracelet (il vient en déduction du bijou) ; un supplément a un plafond.
+     * Acompte par place : absent, ou au moins le minimum de Stripe et strictement inférieur au prix du bracelet
+     * (il vient en déduction du bijou).
      *
-     * @throws RuntimeException si le montant n'est pas valide pour cette nature
+     * @throws RuntimeException si le montant n'est pas un acompte valide
      */
-    public static void checkBookingAmount(WorkshopBookingAmountKind kind, Integer cents) {
-        if (kind == null) {
-            throw new RuntimeException("La nature du montant de réservation est requise.");
-        }
+    public static void checkBookingAmount(Integer cents) {
         if (cents == null) {
             return;
         }
         if (cents < MIN_BOOKING_AMOUNT_CENTS) {
-            throw new RuntimeException("Le montant de réservation doit être d'au moins "
+            throw new RuntimeException("L'acompte doit être d'au moins "
                     + WorkshopJewelPrices.euros(MIN_BOOKING_AMOUNT_CENTS) + " par place (minimum accepté par le paiement en ligne).");
         }
-        if (kind == WorkshopBookingAmountKind.DEPOSIT && cents >= WorkshopJewelPrices.BRACELET_CENTS) {
+        if (cents >= WorkshopJewelPrices.BRACELET_CENTS) {
             throw new RuntimeException("L'acompte doit être inférieur au prix du bracelet ("
                     + WorkshopJewelPrices.euros(WorkshopJewelPrices.BRACELET_CENTS) + ").");
         }
-        if (kind == WorkshopBookingAmountKind.SUPPLEMENT && cents > MAX_SUPPLEMENT_CENTS) {
-            throw new RuntimeException("Le supplément ne peut pas dépasser "
-                    + WorkshopJewelPrices.euros(MAX_SUPPLEMENT_CENTS) + " par place.");
+    }
+
+    /**
+     * Fixe l'activité du collaborateur, ou l'enlève quand le nom est vide. L'acompte doit déjà être fixé.
+     *
+     * @throws RuntimeException si l'activité est incomplète ou son montant invalide
+     */
+    public void changeActivity(String name, String description, Integer amountCents) {
+        if (name == null || name.isBlank()) {
+            activityName = null;
+            activityDescription = null;
+            activityAmountCents = null;
+            return;
         }
+        if (name.strip().length() > MAX_ACTIVITY_NAME_LENGTH) {
+            throw new RuntimeException("Le nom de l'activité est limité à " + MAX_ACTIVITY_NAME_LENGTH + " caractères.");
+        }
+        if (description != null && description.strip().length() > MAX_ACTIVITY_DESCRIPTION_LENGTH) {
+            throw new RuntimeException("La description de l'activité est limitée à " + MAX_ACTIVITY_DESCRIPTION_LENGTH + " caractères.");
+        }
+        if (amountCents == null || amountCents < MIN_BOOKING_AMOUNT_CENTS || amountCents > MAX_ACTIVITY_AMOUNT_CENTS) {
+            throw new RuntimeException("Le montant de réservation de l'activité doit être compris entre "
+                    + WorkshopJewelPrices.euros(MIN_BOOKING_AMOUNT_CENTS) + " et "
+                    + WorkshopJewelPrices.euros(MAX_ACTIVITY_AMOUNT_CENTS) + " par place.");
+        }
+        if (bookingAmountCents == null) {
+            throw new RuntimeException("Un évènement avec une activité demande un acompte pour la création de bijoux.");
+        }
+        activityName = name.strip();
+        activityDescription = description == null || description.isBlank() ? null : description.strip();
+        activityAmountCents = amountCents;
+    }
+
+    /**
+     * @throws RuntimeException si le délai d'annulation n'est pas valide
+     */
+    public static void checkCancellationHours(int hours) {
+        if (hours < 0 || hours > MAX_CANCELLATION_HOURS) {
+            throw new RuntimeException("Le délai d'annulation doit être compris entre 0 et " + MAX_CANCELLATION_HOURS + " heures.");
+        }
+    }
+
+    public boolean hasActivity() {
+        return activityName != null;
+    }
+
+    /** « Bijoux & Yoga », ou « Atelier bijoux » sans activité. */
+    public String getEventName() {
+        return hasActivity() ? "Bijoux & " + activityName : "Création de bijoux";
+    }
+
+    /** Ce qui se paie en ligne par place : l'acompte, plus le montant de l'activité. */
+    public int onlinePerPlaceCents() {
+        return (bookingAmountCents == null ? 0 : bookingAmountCents) + (activityAmountCents == null ? 0 : activityAmountCents);
+    }
+
+    /** Dernier instant pour annuler soi-même. */
+    public Instant getCancellationDeadline() {
+        return startsAt.minus(Duration.ofHours(cancellationHours));
     }
 
     public static final int MAX_EXTERNAL_BOOKING_URL_LENGTH = 500;
@@ -152,12 +214,36 @@ public class WorkshopSession {
                 && now.isBefore(startsAt);
     }
 
-    public WorkshopBookingAmountKind getBookingAmountKind() {
-        return bookingAmountKind;
+    public String getActivityName() {
+        return activityName;
     }
 
-    public void setBookingAmountKind(WorkshopBookingAmountKind bookingAmountKind) {
-        this.bookingAmountKind = bookingAmountKind;
+    public void setActivityName(String activityName) {
+        this.activityName = activityName;
+    }
+
+    public String getActivityDescription() {
+        return activityDescription;
+    }
+
+    public void setActivityDescription(String activityDescription) {
+        this.activityDescription = activityDescription;
+    }
+
+    public Integer getActivityAmountCents() {
+        return activityAmountCents;
+    }
+
+    public void setActivityAmountCents(Integer activityAmountCents) {
+        this.activityAmountCents = activityAmountCents;
+    }
+
+    public int getCancellationHours() {
+        return cancellationHours;
+    }
+
+    public void setCancellationHours(int cancellationHours) {
+        this.cancellationHours = cancellationHours;
     }
 
     public Integer getBookingAmountCents() {

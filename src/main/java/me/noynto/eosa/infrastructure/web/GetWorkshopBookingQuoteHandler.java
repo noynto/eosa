@@ -4,7 +4,6 @@ import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.QuoteWorkshopBooking;
 import me.noynto.eosa.shared.WorkshopSessionId;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopJewelPrices;
 
 import java.util.HashMap;
@@ -24,7 +23,7 @@ public record GetWorkshopBookingQuoteHandler(
         String code = ctx.queryParam("giftCard");
         boolean codeEntered = code != null && !code.isBlank();
         if (codeEntered && !giftCardRateLimiter.tryAcquire(RequestRateLimiter.clientOf(ctx))) {
-            InlineError.render(ctx, "Trop d'essais depuis votre connexion. Réessayez dans une heure.");
+            error(ctx, "Trop d'essais depuis votre connexion. Réessayez dans une heure.");
             return;
         }
         QuoteWorkshopBooking.Result result;
@@ -35,23 +34,30 @@ public record GetWorkshopBookingQuoteHandler(
                     code
             ));
         } catch (RuntimeException e) {
-            InlineError.render(ctx, e);
+            error(ctx, e.getMessage());
             return;
         }
         ctx.render("partials/workshop-booking-quote.mustache", model(result));
     }
 
+    private static void error(Context ctx, String message) {
+        ctx.render("partials/workshop-quote-error.mustache", Map.of("message", message));
+    }
+
     /** Le modèle du récapitulatif : tous les textes sont prêts, le gabarit n'a aucune logique. */
     static Map<String, Object> model(QuoteWorkshopBooking.Result result) {
         var quote = result.quote();
-        boolean deposit = quote.kind() == WorkshopBookingAmountKind.DEPOSIT;
+        var session = result.session();
         Map<String, Object> model = new HashMap<>();
-        model.put("sessionId", result.session().getId().value());
+        model.put("sessionId", session.getId().value());
         model.put("seats", quote.seats());
         model.put("seatsLabel", quote.seats() + (quote.seats() > 1 ? " places" : " place"));
-        model.put("isDeposit", deposit);
-        model.put("amountLabel", deposit ? "Acompte" : "Supplément");
-        model.put("unit", WorkshopJewelPrices.euros(quote.unitCents()));
+        model.put("unit", WorkshopJewelPrices.euros(quote.depositCents()));
+        model.put("depositTotal", WorkshopJewelPrices.euros(quote.seats() * quote.depositCents()));
+        model.put("hasActivity", quote.activityCents() > 0);
+        model.put("activityName", session.hasActivity() ? session.getActivityName() : "");
+        model.put("activityUnit", WorkshopJewelPrices.euros(quote.activityCents()));
+        model.put("activityTotal", WorkshopJewelPrices.euros(quote.seats() * quote.activityCents()));
         model.put("total", WorkshopJewelPrices.euros(quote.totalCents()));
         // Le bouton et la phrase sous le formulaire suivent le montant : payer chez Stripe, ou confirmer sans paiement.
         model.put("submitLabel", quote.coveredByGiftCard() ? "Confirmer ma réservation"

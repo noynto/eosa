@@ -174,7 +174,7 @@ public record ExpirePendingWorkshopBookings(
             if (giftCard != null && giftCard.getMovements().stream().noneMatch(movement ->
                     movement.getKind() == GiftCardMovementKind.RESTORED && key.equals(movement.getCheckoutSessionId()))) {
                 var restored = new GiftCardMovement(GiftCardMovementKind.RESTORED,
-                        BigDecimal.valueOf(workshopBooking.getGiftCardCents(), 2), "Annulation d'une réservation d'atelier", now);
+                        BigDecimal.valueOf(workshopBooking.getGiftCardCents(), 2), "Annulation d'une réservation d'évènement", now);
                 restored.setCheckoutSessionId(key);
                 giftCard.getMovements().add(restored);
                 giftCardProvider.write(giftCard);

@@ -1,50 +1,28 @@
-{{> partials/header.html.mustache}}
+{{> partials/event-header.html.mustache}}
                 <tr>
-                    <td style="padding:0 32px 8px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;letter-spacing:0.16em;text-transform:uppercase;color:#775546;">
-                        Atelier EOSA
-                    </td>
+                    <td class="pad" style="padding:0 32px 4px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#534342;">{{label}}</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 16px 32px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:30px;line-height:34px;font-weight:400;color:#601414;">
-                        {{#sessionCancelled}}Atelier annulé{{/sessionCancelled}}{{^sessionCancelled}}Réservation annulée{{/sessionCancelled}}
-                    </td>
+                    <td class="pad" style="padding:0 32px 12px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:34px;line-height:38px;font-weight:800;color:#904A46;">{{#sessionCancelled}}L’évènement est annulé{{/sessionCancelled}}{{^sessionCancelled}}Réservation annulée{{/sessionCancelled}}</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 20px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        {{#sessionCancelled}}
-                        {{#waitlisted}}Bonjour {{firstName}}, nous sommes désolées : l'atelier pour lequel vous étiez en liste d'attente est annulé.{{/waitlisted}}
-                        {{^waitlisted}}Bonjour {{firstName}}, nous sommes désolées : l'atelier auquel vous étiez inscrite est annulé.{{/waitlisted}}
-                        {{/sessionCancelled}}
-                        {{^sessionCancelled}}
-                        Bonjour {{firstName}}, votre réservation est bien annulée.
-                        {{/sessionCancelled}}
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#231919;">{{#sessionCancelled}}Bonjour {{firstName}}, nous sommes désolées : {{eventName}} n’aura pas lieu{{#waitlisted}}, et la liste d’attente est close{{/waitlisted}}.{{/sessionCancelled}}{{^sessionCancelled}}Bonjour {{firstName}}, votre annulation pour {{eventPhrase}} est prise en compte.{{/sessionCancelled}}</td>
+                </tr>
+{{> partials/event-date.html.mustache}}
+{{#hasRefund}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 8px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:800;color:#231919;">Remboursement</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 24px 32px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" bgcolor="#F4EFE5" width="100%" style="border-radius:16px;border-collapse:separate;">
-                            <tr>
-                                <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
-                                    <span style="font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:20px;line-height:26px;color:#601414;">{{venueName}}</span><br>
-                                    {{date}} · {{timeRange}}
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;">{{#hasCardRefund}}<tr><td bgcolor="#FCEAE8" style="border-radius:24px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Sur votre carte bancaire</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{cardRefund}}</td></tr></table></td></tr>{{/hasCardRefund}}{{#hasGiftRefund}}<tr><td height="3" style="font-size:1px;line-height:3px;">&nbsp;</td></tr><tr><td bgcolor="#FCEAE8" style="border-radius:24px;padding:16px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td style="font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;color:#231919;">Sur votre carte cadeau</td><td align="right" style="padding-left:8px;white-space:nowrap;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:#231919;">{{giftRefund}}</td></tr></table></td></tr>{{/hasGiftRefund}}</table></td>
                 </tr>
-                {{#hasRefund}}
+{{#hasCardRefund}}
                 <tr>
-                    <td style="padding:0 32px 24px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        <strong>Ce qui vous est rendu</strong><br>
-                        {{#hasCardRefund}}{{cardRefund}} remboursés sur votre carte bancaire (comptez 5 à 10 jours ouvrés selon votre banque).<br>{{/hasCardRefund}}
-                        {{#hasGiftRefund}}{{giftRefund}} recrédités sur votre carte cadeau EOSA, utilisables tout de suite.{{/hasGiftRefund}}
-                    </td>
+                    <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#534342;">Comptez 5 à 10 jours ouvrés selon votre banque.</td>
                 </tr>
-                {{/hasRefund}}
+{{/hasCardRefund}}
+{{/hasRefund}}
                 <tr>
-                    <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        Retrouvez les prochaines dates sur <a href="{{workshopsUrl}}" style="color:#601414;text-decoration:underline;">la page des ateliers</a> :
-                        on espère vous y voir bientôt !
-                    </td>
+                    <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" ><tr><td align="center" bgcolor="#904A46" style="border-radius:999px;padding:18px 24px;"><a href="{{workshopsUrl}}" style="display:block;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;">Voir les évènements</a></td></tr></table></td>
                 </tr>
-{{> partials/footer.html.mustache}}
+{{> partials/event-footer.html.mustache}}

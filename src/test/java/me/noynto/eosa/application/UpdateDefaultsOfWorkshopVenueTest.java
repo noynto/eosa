@@ -2,7 +2,6 @@ package me.noynto.eosa.application;
 
 import me.noynto.eosa.shared.WorkshopVenueId;
 import me.noynto.eosa.workshop.WorkshopSession;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopVenue;
 import me.noynto.eosa.workshop.WorkshopVenueProvider;
 import org.junit.jupiter.api.Test;
@@ -33,7 +32,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
         when(workshopVenueProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, WorkshopBookingAmountKind.DEPOSIT, null)
+                new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, null)
         ).venue();
 
         assertEquals(12, result.getDefaultCapacity());
@@ -41,17 +40,16 @@ class UpdateDefaultsOfWorkshopVenueTest {
     }
 
     @Test
-    void handle_updatesTheBookingAmountKindAndDefaultAmount() {
+    void handle_updatesTheDefaultDeposit() {
         var venue = new WorkshopVenue();
         venue.setId(venueId);
         when(workshopVenueProvider.read(venueId)).thenReturn(Optional.of(venue));
         when(workshopVenueProvider.write(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var result = new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, WorkshopBookingAmountKind.SUPPLEMENT, 500)
+                new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, 500)
         ).venue();
 
-        assertEquals(WorkshopBookingAmountKind.SUPPLEMENT, result.getBookingAmountKind());
         assertEquals(500, result.getDefaultBookingAmountCents());
     }
 
@@ -59,7 +57,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_refusesADepositThatReachesTheBraceletPrice() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, WorkshopBookingAmountKind.DEPOSIT, 2300)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 12, 150, 2300)
                 )
         );
         verifyNoInteractions(workshopVenueProvider);
@@ -69,7 +67,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_throwsWhenCapacityIsMissing() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, null, 120, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, null, 120, null)
                 )
         );
         verifyNoInteractions(workshopVenueProvider);
@@ -79,7 +77,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_throwsWhenCapacityIsZero() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 0, 120, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 0, 120, null)
                 )
         );
     }
@@ -88,7 +86,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_throwsWhenCapacityIsAboveMaximum() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, WorkshopSession.MAX_CAPACITY + 1, 120, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, WorkshopSession.MAX_CAPACITY + 1, 120, null)
                 )
         );
     }
@@ -97,7 +95,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_throwsWhenDurationIsTooShort() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, WorkshopSession.MIN_DURATION_MINUTES - 1, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, WorkshopSession.MIN_DURATION_MINUTES - 1, null)
                 )
         );
     }
@@ -106,7 +104,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
     void handle_throwsWhenDurationIsTooLong() {
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, WorkshopSession.MAX_DURATION_MINUTES + 1, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, WorkshopSession.MAX_DURATION_MINUTES + 1, null)
                 )
         );
     }
@@ -117,7 +115,7 @@ class UpdateDefaultsOfWorkshopVenueTest {
 
         assertThrows(RuntimeException.class, () ->
                 new UpdateDefaultsOfWorkshopVenue(workshopVenueProvider).handle(
-                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, 120, WorkshopBookingAmountKind.DEPOSIT, null)
+                        new UpdateDefaultsOfWorkshopVenue.Command(venueId, 8, 120, null)
                 )
         );
     }

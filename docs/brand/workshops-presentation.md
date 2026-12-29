@@ -1,4 +1,4 @@
-Lors de nos ateliers, chaque participante choisit ses pierres naturelles, sa breloque et crée son propre collier ou bracelet fait main dans une ambiance chaleureuse et conviviale.
+Lors de nos évènements collaboratifs, chaque participante choisit ses pierres naturelles, sa breloque et crée son propre collier ou bracelet fait main dans une ambiance chaleureuse et conviviale.
 
 Pas besoin d'expérience — je vous accompagne à chaque étape et je fixe le fermoir. Vous repartez avec une pièce unique que vous avez créée de vos propres mains. 🤍
 

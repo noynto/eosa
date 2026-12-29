@@ -20,7 +20,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Annulation par la participante, depuis le lien de son e-mail : possible jusqu'à 72 h avant le début.
+ * Annulation par la participante, depuis le lien de son e-mail : possible jusqu'au délai réglé sur la session.
  */
 public record CancelWorkshopBookingByParticipant(
         WorkshopBookingProvider workshopBookingProvider,
@@ -54,7 +54,7 @@ public record CancelWorkshopBookingByParticipant(
             return Outcome.NOT_ACTIVE;
         }
         WorkshopSession workshopSession = workshopSessionProvider.read(workshopBooking.getSessionId()).orElseThrow();
-        if (!now.isBefore(workshopSession.getStartsAt().minus(WorkshopBooking.SELF_CANCELLATION_DEADLINE))) {
+        if (!now.isBefore(workshopSession.getCancellationDeadline())) {
             return Outcome.TOO_LATE;
         }
 
@@ -128,7 +128,7 @@ public record CancelWorkshopBookingByParticipant(
     public enum Outcome {
         CANCELLED,
         ALREADY_CANCELLED,
-        /** Moins de 72 h avant le début : il faut contacter EOSA. */
+        /** Après le délai d'annulation de la session : il faut contacter EOSA. */
         TOO_LATE,
         /** Demande jamais confirmée, ou atelier déjà passé : rien à annuler. */
         NOT_ACTIVE

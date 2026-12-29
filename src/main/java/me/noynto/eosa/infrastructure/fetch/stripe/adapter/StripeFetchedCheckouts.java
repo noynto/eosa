@@ -239,14 +239,15 @@ public record StripeFetchedCheckouts(
 
     /** Session de paiement d'une réservation d'atelier : une ligne par place, la réservation en métadonnée. */
     private Checkout writeWorkshopBooking(Checkout checkout) {
-        if (checkout.getItems() == null || checkout.getItems().size() != 1 || checkout.getExpiresAt() == null) {
-            throw new IllegalArgumentException("Une session de réservation porte une ligne et une date d'expiration.");
+        if (checkout.getItems() == null || checkout.getItems().isEmpty() || checkout.getExpiresAt() == null) {
+            throw new IllegalArgumentException("Une session de réservation porte au moins une ligne et une date d'expiration.");
         }
         try {
-            var item = checkout.getItems().getFirst();
             var stripeCheckoutSession = checkoutSessionResource.postWorkshopBooking(
-                    new StripeCheckoutSessionResource.LineItem(
-                            item.getName(), item.getUnitPrice(), item.getQuantity(), null, null, null),
+                    checkout.getItems().stream()
+                            .map(item -> new StripeCheckoutSessionResource.LineItem(
+                                    item.getName(), item.getUnitPrice(), item.getQuantity(), null, null, null))
+                            .toList(),
                     checkout.getWorkshopBookingId().value(),
                     checkout.getCustomerEmail(),
                     checkout.getExpiresAt().getEpochSecond(),

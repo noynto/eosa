@@ -3,9 +3,8 @@ package me.noynto.eosa.infrastructure.web;
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
 import me.noynto.eosa.application.ReadWorkshopWaitlistEntry;
-import me.noynto.eosa.workshop.WorkshopDates;
+import me.noynto.eosa.service.WorkshopMails;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -26,18 +25,15 @@ public record GetWorkshopWaitlistLeaveHandler(
             ctx.status(404);
             return;
         }
-        Map<String, Object> model = new HashMap<>();
+        Map<String, Object> model = WorkshopMails.eventModel(overview.session(), overview.venue());
         model.put("title", "Eosa — Liste d'attente");
-        model.put("description", "Votre inscription en liste d'attente pour un atelier EOSA.");
+        model.put("description", "Votre inscription en liste d'attente pour un évènement EOSA.");
         model.put("ogImageUrl", baseUrl + "/workshops.webp");
         model.put("canonicalUrl", baseUrl + "/workshops");
         model.put("noindex", true);
         model.put("token", overview.entry().getToken());
         model.put("firstName", overview.entry().getFirstName());
         model.put("waiting", overview.entry().isWaiting());
-        model.put("venueName", overview.venue().getName());
-        model.put("date", WorkshopDates.date(overview.session().getStartsAt()));
-        model.put("timeRange", WorkshopDates.timeRange(overview.session()));
         model.put("sessionId", overview.session().getId().value());
         ctx.render("workshop-waitlist-leave.mustache", model);
     }

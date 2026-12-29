@@ -9,7 +9,6 @@ import me.noynto.eosa.shared.GiftCardId;
 import me.noynto.eosa.shared.WorkshopBookingId;
 import me.noynto.eosa.shared.WorkshopSessionId;
 import me.noynto.eosa.workshop.WorkshopBooking;
-import me.noynto.eosa.workshop.WorkshopBookingAmountKind;
 import me.noynto.eosa.workshop.WorkshopBookingProvider;
 import me.noynto.eosa.workshop.WorkshopBookingState;
 import me.noynto.eosa.workshop.WorkshopSession;
@@ -57,7 +56,6 @@ class QuoteWorkshopBookingTest {
         session.setDurationMinutes(120);
         session.setCapacity(capacity);
         session.setState(WorkshopSessionState.SCHEDULED);
-        session.setBookingAmountKind(WorkshopBookingAmountKind.DEPOSIT);
         session.setBookingAmountCents(amountCents);
         return session;
     }
