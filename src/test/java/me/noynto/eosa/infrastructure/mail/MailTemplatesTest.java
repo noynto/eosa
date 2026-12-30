@@ -29,7 +29,7 @@ class MailTemplatesTest {
     void render_showsTheLogoAsAnImageWithAnAlternativeText() {
         var rendered = templates.render("test", Map.of("preheader", ""));
 
-        assertTrue(rendered.html().contains("<img src=\"https://eosa.me/mail/logo.png\""));
+        assertTrue(rendered.html().contains("<img src=\"https://eosa.me/mail/logo-transparent.png\""));
         assertTrue(rendered.html().contains("alt=\"eosa.\""));
     }
 
@@ -45,7 +45,7 @@ class MailTemplatesTest {
     void render_ignoresATrailingSlashOfTheBaseUrl() {
         var rendered = new MailTemplates(URI.create("https://eosa.me/")).render("test", Map.of("preheader", ""));
 
-        assertTrue(rendered.html().contains("https://eosa.me/mail/logo.png"));
+        assertTrue(rendered.html().contains("https://eosa.me/mail/logo-transparent.png"));
         assertFalse(rendered.html().contains("https://eosa.me//"));
     }
 

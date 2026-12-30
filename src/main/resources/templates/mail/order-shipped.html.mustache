@@ -1,54 +1,28 @@
 {{> partials/header.html.mustache}}
                 <tr>
-                    <td style="padding:0 32px 8px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;letter-spacing:0.16em;text-transform:uppercase;color:#775546;">
-                        Commande
-                    </td>
+                    <td class="pad" style="padding:0 32px 4px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#534342;">Commande</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 16px 32px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-size:30px;line-height:34px;font-weight:400;color:#601414;">
-                        Votre commande est en route
-                    </td>
+                    <td class="pad" style="padding:0 32px 12px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:34px;line-height:38px;font-weight:800;color:#904A46;">Votre commande est en route</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 20px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#3D0A0A;">
-                        {{#hasName}}Bonne nouvelle {{name}} : v{{/hasName}}{{^hasName}}V{{/hasName}}otre commande <span style="font-weight:500;">{{number}}</span> vient d'être remise au transporteur Mondial Relay.
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#231919;">{{#hasName}}Bonne nouvelle {{name}} : v{{/hasName}}{{^hasName}}V{{/hasName}}otre commande <strong>{{number}}</strong> vient d'être remise au transporteur Mondial Relay.</td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 24px 32px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0" bgcolor="#F4EFE5" width="100%" style="border-radius:16px;border-collapse:separate;">
-                            <tr>
-                                <td style="padding:20px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#3D0A0A;">
-                                    <span style="color:#775546;">Numéro de suivi</span><br>
-                                    <span style="font-size:18px;line-height:28px;font-weight:500;color:#601414;">{{trackingNumber}}</span>
-                                    {{#hasAddress}}
-                                    <br><br>
-                                    <span style="color:#775546;">Adresse de livraison</span><br>
-                                    {{addressName}}<br>
-                                    {{addressLine1}}<br>
-                                    {{#hasAddressLine2}}{{addressLine2}}<br>{{/hasAddressLine2}}
-                                    {{addressPostalCode}} {{addressCity}}<br>
-                                    {{addressCountry}}
-                                    {{/hasAddress}}
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td align="left" bgcolor="#FFDAD7" style="border-radius:28px;padding:20px 12px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#231919;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" width="33%" valign="top" style="padding:0 4px;"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td width="28" height="28" align="center" bgcolor="#904A46" style="border-radius:999px;color:#FFFFFF;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:28px;font-weight:700;">&#10003;</td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:8px 0 0 0;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#231919;font-weight:700;">Commande reçue</td></tr></table></td><td align="center" width="33%" valign="top" style="padding:0 4px;"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td width="28" height="28" align="center" bgcolor="#904A46" style="border-radius:999px;color:#FFFFFF;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:28px;font-weight:700;">&#10003;</td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:8px 0 0 0;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#231919;font-weight:700;">Fabrication</td></tr></table></td><td align="center" width="33%" valign="top" style="padding:0 4px;"><table role="presentation" cellpadding="0" cellspacing="0" align="center"><tr><td width="28" height="28" align="center" bgcolor="#904A46" style="border-radius:999px;color:#FFFFFF;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:28px;font-weight:700;">&#10003;</td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:8px 0 0 0;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#231919;font-weight:700;">Expédition</td></tr></table></td></tr></table></td></tr></table></td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 24px 32px;">
-                        <table role="presentation" cellpadding="0" cellspacing="0">
-                            <tr>
-                                <td bgcolor="#775546" style="border-radius:24px;mso-padding-alt:14px 28px;">
-                                    <a href="{{trackingUrl}}" style="display:inline-block;padding:14px 28px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:500;color:#FDFBF7;text-decoration:none;">Suivre mon colis</a>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td align="left" bgcolor="#FFDEA6" style="border-radius:24px;padding:18px 20px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#231919;">Numéro de suivi<br><span style="font-size:22px;line-height:32px;font-weight:800;word-break:break-all;">{{trackingNumber}}</span></td></tr></table></td>
+                </tr>
+{{#hasAddress}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;"><tr><td align="left" bgcolor="#FCEAE8" style="border-radius:24px;padding:18px 20px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#231919;"><b>Adresse de livraison</b><br>{{addressName}}<br>{{addressLine1}}<br>{{#hasAddressLine2}}{{addressLine2}}<br>{{/hasAddressLine2}}{{addressPostalCode}} {{addressCity}}<br>{{addressCountry}}</td></tr></table></td>
+                </tr>
+{{/hasAddress}}
+                <tr>
+                    <td class="pad" style="padding:0 32px 20px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#904A46" style="border-radius:999px;mso-padding-alt:18px 24px;"><a href="{{trackingUrl}}" style="display:block;padding:18px 24px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#FFFFFF;text-decoration:none;">Suivre mon colis</a></td></tr></table></td>
                 </tr>
                 <tr>
-                    <td style="padding:0 32px 28px 32px;font-family:'DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:22px;color:#775546;">
-                        Une question ? Répondez à cet e-mail ou écrivez-nous à <a href="mailto:{{contactEmail}}" style="color:#601414;text-decoration:underline;">{{contactEmail}}</a>.
-                    </td>
+                    <td class="pad" style="padding:0 32px 28px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#534342;">Une question ? Répondez à cet e-mail ou écrivez-nous à <a href="mailto:{{contactEmail}}" style="color:#904A46;font-weight:700;text-decoration:underline;">{{contactEmail}}</a>.</td>
                 </tr>
 {{> partials/footer.html.mustache}}
