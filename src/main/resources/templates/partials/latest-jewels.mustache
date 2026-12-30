@@ -1,3 +1,9 @@
 {{#latestJewelIds}}
     {{> jewel-card-placeholder}}
 {{/latestJewelIds}}
+{{^latestJewelIds}}
+    <div class="empty jw-empty">
+        <p class="title">Les nouveautés arrivent bientôt</p>
+        <a class="btn tonal" href="https://www.instagram.com/eosa.bijoux/" target="_blank" rel="noopener">Suivre EOSA sur Instagram</a>
+    </div>
+{{/latestJewelIds}}

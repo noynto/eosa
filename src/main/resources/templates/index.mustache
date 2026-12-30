@@ -1,213 +1,125 @@
-{{> partials/header-main}}
-
-<!-- Hero -->
-<!-- Le hero tient environ 85 % de la hauteur visible. Le voile sombre derrière le texte garantit un contraste d'au
-     moins 4,5:1 sur n'importe quelle image de la vidéo ; il s'efface au-dessus du texte pour laisser voir la vidéo. -->
-<section class="relative isolate overflow-hidden min-h-hero-screen flex items-end border-b border-bg-border bg-primary-dark">
-    {{#hasHeroVideo}}
-    <!-- Vidéo de la collection publiée la plus récente. Elle ne se charge ni ne se lance pour qui demande moins de
-         mouvement ou économise ses données : l'affiche reste, et le bouton permet de la lancer. -->
-    <video id="hero-video" muted loop playsinline preload="none" poster="/images/{{heroPosterId}}"
-           aria-label="Collection {{heroCollectionName}}"
-           class="absolute inset-0 w-full h-full object-cover -z-20">
-        <source src="/videos/{{heroVideoId}}" type="video/mp4">
-    </video>
-    {{/hasHeroVideo}}
-    {{^hasHeroVideo}}
-    <img src="/hero.webp" alt="Bijoux Eosa" class="absolute inset-0 w-full h-full object-cover -z-20"/>
-    {{/hasHeroVideo}}
-
-    <!-- Même marge gauche que l'en-tête et les sections (px-5 md:px-8) : tout le texte de la page s'aligne. -->
-    <!-- Le voile suit le bloc de texte, quelle que soit sa hauteur : un fondu au-dessus, un fond uni derrière. -->
-    <div class="w-full">
-        <div class="h-28 bg-gradient-to-t from-primary-dark/75 to-transparent" aria-hidden="true"></div>
-        <div class="px-5 md:px-8 pt-4 pb-10 md:pb-16 bg-primary-dark/75">
-            <p class="text-xs text-bg tracking-widest mb-4 uppercase">{{heroLabel}}</p>
-            <h1 class="font-serif text-5xl md:text-7xl font-normal leading-[1.05] text-bg mb-5 max-w-2xl">
-                {{#hasHeroHeadline}}{{heroHeadline}}{{/hasHeroHeadline}}{{^hasHeroHeadline}}Bijoux qui<br/>rayonnent.{{/hasHeroHeadline}}
-            </h1>
-            <p class="text-sm md:text-base text-bg leading-relaxed mb-8 max-w-md">
-                {{#hasHeroBlurb}}{{heroBlurb}}{{/hasHeroBlurb}}{{^hasHeroBlurb}}Colliers, bracelets et pierres, faits main à Nancy. Des pièces en matières nobles, conçues pour durer.{{/hasHeroBlurb}}
-            </p>
-            <div class="flex gap-3 flex-wrap">
-                <a href="/jewels" class="bg-bg text-primary focus-visible:outline-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-bg-soft transition-colors">Voir la collection</a>
-                <a href="/about" class="border border-bg text-bg focus-visible:outline-bg px-6 py-3 rounded-full text-sm hover:bg-bg/10 transition-colors">Notre histoire</a>
-            </div>
-        </div>
-    </div>
-
-    {{#hasHeroVideo}}
-    <button id="hero-toggle" type="button" aria-label="Lire la vidéo"
-            class="absolute top-4 right-4 md:top-auto md:bottom-6 md:right-8 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:outline-bg focus-visible:ring-4 focus-visible:ring-primary-dark">
-            <svg id="hero-icon-play" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
-            <svg id="hero-icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-        </button>
-        <script>
-            (function () {
-                var video = document.getElementById('hero-video');
-                var toggle = document.getElementById('hero-toggle');
-                var play = document.getElementById('hero-icon-play');
-                var pause = document.getElementById('hero-icon-pause');
-                function show(playing) {
-                    play.classList.toggle('hidden', playing);
-                    pause.classList.toggle('hidden', !playing);
-                    toggle.setAttribute('aria-label', playing ? 'Mettre la vidéo en pause' : 'Lire la vidéo');
-                }
-                var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                    || (navigator.connection && navigator.connection.saveData);
-                show(false);
-                if (!calm) {
-                    video.preload = 'metadata';
-                    video.play().catch(function () { show(false); });
-                }
-                video.addEventListener('play', function () { show(true); });
-                video.addEventListener('pause', function () { show(false); });
-                toggle.addEventListener('click', function () {
-                    if (video.paused) { video.play(); } else { video.pause(); }
-                });
-            })();
-        </script>
-    {{/hasHeroVideo}}
-</section>
-
-<!-- Nos univers -->
-<section class="px-5 md:px-8 py-10">
-    <div class="flex items-baseline gap-3 mb-6">
-        <span class="font-serif text-xs text-muted">01</span>
-        <h2 class="font-serif text-2xl font-normal">Nos univers</h2>
-        <span class="text-xs text-secondary ml-1">explorer par famille</span>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <a href="/jewels/necklaces" class="border border-bg-border rounded-2xl p-5 flex items-center gap-5 hover:border-secondary transition-colors">
-            <div class="w-14 h-14 flex-shrink-0">
-                <svg viewBox="0 0 56 56" class="w-full h-full">
-                    <path d="M8 18 Q28 50 48 18" class="stroke-primary" stroke-width="1.5" fill="none" stroke-dasharray="2.5 2"/>
-                    <circle cx="28" cy="44" r="6" class="stroke-primary fill-bg-soft" stroke-width="1.5"/>
-                    <circle cx="28" cy="44" r="3" class="fill-primary"/>
-                </svg>
-            </div>
-            <div>
-                <div class="font-serif text-xl leading-tight">Colliers</div>
-                <div class="text-xs text-secondary mt-1">
-                    {{necklacesCountLabel}}
-                    {{#necklacesHasMinPrice}}
-                        · dès {{necklacesMinPrice}} €
-                    {{/necklacesHasMinPrice}}
-                </div>
-            </div>
-        </a>
-        <a href="/jewels/bracelets" class="border border-bg-border rounded-2xl p-5 flex items-center gap-5 hover:border-secondary transition-colors">
-            <div class="w-14 h-14 flex-shrink-0">
-                <svg viewBox="0 0 56 56" class="w-full h-full">
-                    <ellipse cx="28" cy="28" rx="18" ry="10" class="stroke-primary" stroke-width="1.5" fill="none" stroke-dasharray="2.5 2"/>
-                    <circle cx="10" cy="28" r="3.5" class="stroke-primary fill-bg-soft" stroke-width="1.5"/>
-                    <circle cx="28" cy="18" r="2.5" class="stroke-primary fill-bg-soft" stroke-width="1.5"/>
-                    <circle cx="46" cy="28" r="3.5" class="stroke-primary fill-bg-soft" stroke-width="1.5"/>
-                </svg>
-            </div>
-            <div>
-                <div class="font-serif text-xl leading-tight">Bracelets</div>
-                <div class="text-xs text-secondary mt-1">
-                    {{braceletsCountLabel}}
-                    {{#braceletsHasMinPrice}}
-                        · dès {{braceletsMinPrice}} €
-                    {{/braceletsHasMinPrice}}
-                </div>
-            </div>
-        </a>
-    </div>
-</section>
-
-{{#hasMakingVideo}}
-<!-- Fabrication : une bande coupée en deux, comme les autres sections de l'accueil. -->
-<section class="grid md:grid-cols-2 border-t border-bg-border">
-    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center order-2 md:order-1">
-        <p class="text-xs text-secondary tracking-widest mb-3">FABRICATION</p>
-        <h2 class="font-serif text-4xl font-normal leading-tight mb-5">Montés à la main.</h2>
-        <p class="text-sm text-secondary leading-relaxed mb-7 max-w-sm">
-            Chaque bijou est monté à la main, un par un, dans l'atelier à Nancy.
-        </p>
-        <div class="flex gap-3 flex-wrap">
-            <a href="/about" class="border border-outline text-secondary px-6 py-3 rounded-full text-sm font-medium hover:border-secondary transition-colors">Lire notre histoire</a>
-        </div>
-    </div>
-    <div data-video-box class="bg-bg-soft relative overflow-hidden lg:min-h-hero order-1 md:order-2 border-b md:border-b-0 md:border-l border-bg-border">
-        <video muted loop playsinline preload="none" {{#hasMakingPoster}}poster="/images/{{makingPosterId}}"{{/hasMakingPoster}}
-               aria-label="La fabrication d'un bijou EOSA en vidéo"
-               class="w-full aspect-square object-cover md:aspect-auto md:h-full md:absolute md:inset-0">
-            <source src="/videos/{{makingVideoId}}" type="video/mp4">
-        </video>
-        <button type="button" data-video-toggle data-name="de fabrication" aria-label="Lire la vidéo de fabrication"
-                class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors focus-visible:ring-4 focus-visible:ring-bg">
-            {{> partials/video-toggle-icons}}
-        </button>
-    </div>
-</section>
-{{/hasMakingVideo}}
-
-<!-- Nouveautés -->
-<section class="px-5 md:px-8 pb-12">
-    <div class="flex items-baseline justify-between mb-6">
-        <div class="flex items-baseline gap-3">
-            <span class="font-serif text-xs text-muted">02</span>
-            <h2 class="font-serif text-2xl font-normal whitespace-nowrap">Nouveautés</h2>
-            <span class="hidden sm:inline text-xs text-secondary ml-1">dernières arrivées</span>
-        </div>
-        <a href="/jewels" class="text-xs text-secondary hover:text-primary transition-colors inline-block py-3.5 -my-3.5 shrink-0 whitespace-nowrap">Tout voir →</a>
-    </div>
-    <div hx-get="/jewels/latest" hx-trigger="load" hx-swap="innerHTML"
-         class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-5">
-        <div class="bg-bg-soft aspect-square rounded-3xl animate-pulse"></div>
-        <div class="bg-bg-soft aspect-square rounded-3xl animate-pulse"></div>
-        <div class="bg-bg-soft aspect-square rounded-3xl animate-pulse"></div>
-        <div class="bg-bg-soft aspect-square rounded-3xl animate-pulse"></div>
-    </div>
-</section>
-
-<!-- Carte cadeau : texte sans montant ni durée, ils se règlent sur la page d'achat. -->
-<!-- Même structure que « L'atelier » : une bande coupée en deux, la carte stylisée prend la place de la photo. -->
-<section class="grid md:grid-cols-2 border-t border-bg-border">
-    <div class="bg-bg-soft min-h-64 lg:min-h-hero flex items-center justify-center px-8 py-12 border-b md:border-b-0 md:border-r border-bg-border" aria-hidden="true">
-        <div class="border border-bg-border rounded-2xl bg-bg px-8 py-10 flex flex-col items-center text-center w-full max-w-xs">
-            <span class="font-display text-2xl text-primary mb-4">eosa.</span>
-            <span class="text-xs text-secondary tracking-widest mb-2">CARTE CADEAU</span>
-            <span class="font-serif text-4xl text-primary">à offrir</span>
-        </div>
-    </div>
-    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center">
-        <p class="text-xs text-secondary tracking-widest mb-3">UN CADEAU</p>
-        <h2 class="font-serif text-4xl font-normal leading-tight mb-5">Offrez le choix.</h2>
-        <p class="text-sm text-secondary leading-relaxed mb-7 max-w-sm">
-            Un montant au choix, reçu par e-mail avec son code. La personne qui la reçoit compose ses bijoux dans la boutique ou à un évènement, en une ou plusieurs fois.
-        </p>
-        <div class="flex gap-3 flex-wrap">
-            <a href="/gift-cards" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors">Offrir une carte cadeau</a>
-        </div>
-    </div>
-</section>
-
-<!-- Atelier editorial -->
-<section class="grid md:grid-cols-2 border-t border-bg-border">
-    <div class="px-8 md:px-12 py-12 md:py-16 flex flex-col justify-center order-2 md:order-1">
-        <p class="text-xs text-secondary tracking-widest mb-3">L'ATELIER</p>
-        <h2 class="font-serif text-4xl font-normal leading-tight mb-5">Faits main,<br/>montés à Nancy.</h2>
-        <p class="text-sm text-secondary leading-relaxed mb-7 max-w-sm">
-            Chaque bijou est pensé, dessiné et assemblé dans notre atelier. Des matières soigneusement sélectionnées, des pièces conçues pour traverser le temps.
-        </p>
-        <div class="flex gap-3 flex-wrap">
-            <a href="/events" class="bg-secondary text-bg px-6 py-3 rounded-full text-sm font-medium hover:bg-primary transition-colors">Participer à un évènement</a>
-            <a href="/about" class="border border-bg-border px-6 py-3 rounded-full text-sm text-secondary hover:border-secondary transition-colors">En savoir plus</a>
-        </div>
-    </div>
-    <div class="bg-bg-soft relative overflow-hidden min-h-64 lg:min-h-hero order-1 md:order-2 border-b md:border-b-0 md:border-l border-bg-border">
-        <img src="/workshop.webp" alt="Atelier Eosa" class="w-full h-full object-cover lg:absolute lg:inset-0"/>
-    </div>
-</section>
-
-<!-- Prochains ateliers : le fragment est vide, et la section absente, quand aucune session n'est programmée. -->
-<link rel="stylesheet" href="/event-cards.css">
+{{> partials/m3-head}}
 <link rel="stylesheet" href="/jewel-cards.css">
-<script src="/shapes.js" defer></script>
-<div hx-get="/events/upcoming" hx-trigger="load" hx-swap="outerHTML"></div>
+<link rel="stylesheet" href="/event-cards.css">
+<script src="/videos.js" defer></script>
 
-{{> partials/footer-main}}
+<main id="main" class="home">
+    <section class="home-hero">
+        <div class="h-text">
+            <span class="shape deco" data-shape="cookie12" aria-hidden="true"></span>
+            <p class="label">{{heroLabel}}</p>
+            <h1 class="display">{{#hasHeroHeadline}}{{heroHeadline}}{{/hasHeroHeadline}}{{^hasHeroHeadline}}Bijoux qui rayonnent.{{/hasHeroHeadline}}</h1>
+            <p class="lead">{{#hasHeroBlurb}}{{heroBlurb}}{{/hasHeroBlurb}}{{^hasHeroBlurb}}Colliers, bracelets et pierres, faits main à Nancy. Des pièces en matières nobles, conçues pour durer.{{/hasHeroBlurb}}</p>
+            <div class="row">
+                <a class="btn filled" href="/jewels">Voir la collection</a>
+                <a class="textbtn" href="/about">Notre histoire</a>
+            </div>
+        </div>
+        <!-- La vidéo de la collection publiée la plus récente, sinon l'image fixe. videos.js ne la charge ni ne la lance
+             pour qui demande moins de mouvement ou économise ses données. -->
+        <div class="h-photo"{{#hasHeroVideo}} data-video-box{{/hasHeroVideo}}>
+            {{#hasHeroVideo}}
+            <video muted loop playsinline preload="none" poster="/images/{{heroPosterId}}" aria-label="Collection {{heroCollectionName}}">
+                <source src="/videos/{{heroVideoId}}" type="video/mp4">
+            </video>
+            <button type="button" class="fab" data-video-toggle data-name="de la collection" aria-label="Lire la vidéo de la collection">
+                {{> partials/video-toggle-icons}}
+            </button>
+            {{/hasHeroVideo}}
+            {{^hasHeroVideo}}
+            <img src="/hero.webp" alt="Bijoux Eosa">
+            {{/hasHeroVideo}}
+        </div>
+    </section>
+
+    <section class="stack" aria-labelledby="universe-title">
+        <h2 class="headline" id="universe-title">Nos univers</h2>
+        <div class="universe">
+            <a class="tile necklaces" href="/jewels/necklaces">
+                <span class="shape mark" data-shape="cookie9"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M8 18 Q28 50 48 18" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="2.5 2"/><circle cx="28" cy="44" r="6" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="28" cy="44" r="3" fill="currentColor"/></svg></span>
+                <span><span class="title">Colliers</span><span>{{necklacesCountLabel}}{{#necklacesHasMinPrice}} · dès {{necklacesMinPrice}} €{{/necklacesHasMinPrice}}</span></span>
+            </a>
+            <a class="tile bracelets" href="/jewels/bracelets">
+                <span class="shape mark" data-shape="clover4"><svg viewBox="0 0 56 56" aria-hidden="true"><ellipse cx="28" cy="28" rx="18" ry="10" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="2.5 2"/><circle cx="10" cy="28" r="3.5" fill="currentColor"/><circle cx="28" cy="18" r="3" fill="currentColor"/><circle cx="46" cy="28" r="3.5" fill="currentColor"/></svg></span>
+                <span><span class="title">Bracelets</span><span>{{braceletsCountLabel}}{{#braceletsHasMinPrice}} · dès {{braceletsMinPrice}} €{{/braceletsHasMinPrice}}</span></span>
+            </a>
+        </div>
+    </section>
+
+    {{#hasMakingVideo}}
+    <section class="band making">
+        <div>
+            <h2 class="headline">Montés à la main.</h2>
+            <p>Chaque bijou est monté à la main, un par un, dans l'atelier à Nancy.</p>
+            <a class="btn outlined" href="/about">Lire notre histoire</a>
+        </div>
+        <div class="media" data-video-box>
+            <video muted loop playsinline preload="none" {{#hasMakingPoster}}poster="/images/{{makingPosterId}}"{{/hasMakingPoster}}
+                   aria-label="La fabrication d'un bijou EOSA en vidéo">
+                <source src="/videos/{{makingVideoId}}" type="video/mp4">
+            </video>
+            <button type="button" class="fab" data-video-toggle data-name="de fabrication" aria-label="Lire la vidéo de fabrication">
+                {{> partials/video-toggle-icons}}
+            </button>
+        </div>
+    </section>
+    {{/hasMakingVideo}}
+
+    <section class="stack" aria-labelledby="latest-title">
+        <div class="section-head">
+            <h2 class="headline" id="latest-title">Nouveautés</h2>
+            <a class="btn tonal" href="/jewels">Voir tous les bijoux</a>
+        </div>
+        <p class="msg error" id="latest-error" role="alert" hidden>Impossible d'afficher les nouveautés. Rechargez la page pour réessayer.</p>
+        <div class="jw-grid" id="latest" hx-get="/jewels/latest" hx-trigger="load" hx-swap="innerHTML">
+            <div class="jw jw-skel"><span class="jw-photo"></span><span class="jw-bar1"></span><span class="jw-bar2"></span></div>
+            <div class="jw jw-skel"><span class="jw-photo"></span><span class="jw-bar1"></span><span class="jw-bar2"></span></div>
+            <div class="jw jw-skel"><span class="jw-photo"></span><span class="jw-bar1"></span><span class="jw-bar2"></span></div>
+            <div class="jw jw-skel"><span class="jw-photo"></span><span class="jw-bar1"></span><span class="jw-bar2"></span></div>
+        </div>
+        <script>
+            // La liste ou une carte qui ne se charge pas retire ses squelettes et affiche le message d'erreur.
+            ['htmx:responseError', 'htmx:sendError'].forEach(function (name) {
+                var latest = document.getElementById('latest');
+                latest.addEventListener(name, function (event) {
+                    if (event.detail.elt === latest) latest.textContent = '';
+                    else event.detail.elt.remove();
+                    document.getElementById('latest-error').hidden = false;
+                });
+            });
+        </script>
+    </section>
+
+    <!-- Carte cadeau : texte sans montant ni durée, ils se règlent sur la page d'achat. -->
+    <section class="band gift">
+        <div aria-hidden="true">
+            <div class="giftcard">
+                <span class="logo">eosa.</span>
+                <span class="label">CARTE CADEAU</span>
+                <span class="title">à offrir</span>
+            </div>
+        </div>
+        <div>
+            <h2 class="headline">Offrez le choix.</h2>
+            <p>Un montant au choix, reçu par e-mail avec son code. La personne qui la reçoit compose ses bijoux dans la boutique ou à un évènement, en une ou plusieurs fois.</p>
+            <a class="btn" href="/gift-cards">Offrir une carte cadeau</a>
+        </div>
+    </section>
+
+    <section class="band work">
+        <div>
+            <h2 class="headline">Faits main,<br>montés à Nancy.</h2>
+            <p>Chaque bijou est pensé, dessiné et assemblé dans notre atelier. Des matières soigneusement sélectionnées, des pièces conçues pour traverser le temps.</p>
+            <div class="row">
+                <a class="btn" href="/events">Participer à un évènement</a>
+                <a class="textbtn" href="/about">En savoir plus</a>
+            </div>
+        </div>
+        <div class="media"><img src="/workshop.webp" alt="Atelier Eosa"></div>
+    </section>
+
+    <!-- Prochains évènements : le fragment est vide, et la section absente, quand aucun n'est programmé. -->
+    <div hx-get="/events/upcoming" hx-trigger="load" hx-swap="outerHTML"></div>
+</main>
+
+{{> partials/m3-foot}}

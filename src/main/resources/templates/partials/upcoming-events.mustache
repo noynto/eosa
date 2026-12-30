@@ -1,13 +1,8 @@
 {{#hasUpcomingSessions}}
-<section class="px-5 md:px-8 py-10 md:py-12 border-t border-bg-border">
-    <div class="flex items-baseline justify-between mb-6">
-        <div class="flex items-baseline gap-3">
-            <span class="font-serif text-xs text-muted">03</span>
-            <h2 class="font-serif text-2xl font-normal whitespace-nowrap">Prochains évènements</h2>
-            <!-- Masqué sous 640 px : avec le titre et « Tout voir », il se replierait sur trois lignes. -->
-            <span class="hidden sm:inline text-xs text-secondary ml-1">réservez votre place</span>
-        </div>
-        <a href="/events#prochains-ateliers" class="text-xs text-secondary hover:text-primary transition-colors inline-block py-3.5 -my-3.5 shrink-0 whitespace-nowrap">Tout voir →</a>
+<section class="stack" aria-labelledby="upcoming-title">
+    <div class="section-head">
+        <h2 class="headline" id="upcoming-title">Prochains évènements</h2>
+        <a class="btn tonal" href="/events#prochains-ateliers">Voir tous les évènements</a>
     </div>
     <div class="ev-grid">
         {{#upcomingEvents}}
