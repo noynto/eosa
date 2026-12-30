@@ -1,78 +1,27 @@
-{{> ../partials/header-admin}}
-
-<div class="flex items-center justify-between gap-3 mb-6">
-    <h1 class="text-xl font-medium">Évènements collaboratifs</h1>
-    <!-- Le formulaire a besoin des collaborateurs : il se charge à chaque ouverture de la fenêtre, donc toujours à jour. -->
-    <button hx-get="/events/new" hx-target="#modal-body" hx-swap="innerHTML"
-            onclick="document.getElementById('modal').classList.remove('hidden')"
-            class="bg-primary text-accent px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors shrink-0">
-        + Nouvel évènement
-    </button>
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><h1 class="headline">Évènements</h1></div><a class="btn filled compact" href="/events/new">+ Évènement</a>
 </div>
-
-<!-- Ce qu'EOSA reverse aux collaborateurs : les montants d'activité encaissés sur un mois, nets des remboursements. -->
-<form method="get" action="/events/activities.csv" class="flex flex-wrap items-end gap-3 mb-6">
-    <div class="flex flex-col gap-1">
-        <label for="activities-month" class="text-xs text-muted">À reverser aux collaborateurs, par mois</label>
-        <input id="activities-month" name="month" type="month" class="bg-bg border border-bg-border rounded-lg px-3 min-h-11 md:min-h-9 text-sm">
-    </div>
-    <button type="submit" class="border border-outline px-4 min-h-11 md:min-h-9 rounded-lg text-sm text-secondary hover:border-primary hover:text-primary transition-colors">
-        Exporter en CSV
-    </button>
-</form>
-
-<h2 class="text-xs text-muted tracking-widest uppercase mb-3">À venir</h2>
-<div class="bg-bg border border-bg-border rounded-xl overflow-hidden mb-8">
-    {{#upcomingEvents}}
-    <a href="/events/{{id}}"
-       class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-4 py-3 border-b border-bg-border last:border-0 hover:bg-bg-soft transition-colors {{#cancelled}}opacity-60{{/cancelled}}">
-        <div class="flex-1 min-w-0">
-            <div class="text-sm font-medium">{{date}} · {{timeRange}}</div>
-            <div class="text-xs text-secondary truncate">{{collaboratorName}} — {{collaboratorCity}}</div>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-            <span class="text-xs text-secondary">{{status}}{{#hasWaitlist}} · {{waitlistCount}} en attente{{/hasWaitlist}}</span>
-            <span class="text-sm font-medium w-14 text-right">{{occupiedPlaces}} / {{capacity}}</span>
-        </div>
-    </a>
-    {{/upcomingEvents}}
-    {{^hasUpcomingSessions}}
-    <p class="px-4 py-8 text-sm text-muted text-center">Aucun évènement à venir.</p>
-    {{/hasUpcomingSessions}}
-</div>
-
-{{#hasPastSessions}}
-<h2 class="text-xs text-muted tracking-widest uppercase mb-3">Passées</h2>
-<div class="bg-bg border border-bg-border rounded-xl overflow-hidden">
-    {{#pastEvents}}
-    <a href="/events/{{id}}"
-       class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-4 py-3 border-b border-bg-border last:border-0 hover:bg-bg-soft transition-colors opacity-60">
-        <div class="flex-1 min-w-0">
-            <div class="text-sm">{{date}} · {{timeRange}}</div>
-            <div class="text-xs text-secondary truncate">{{collaboratorName}} — {{collaboratorCity}}</div>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-            <span class="text-xs text-secondary">{{status}}</span>
-            <span class="text-sm w-14 text-right">{{occupiedPlaces}} / {{capacity}}</span>
-        </div>
-    </a>
-    {{/pastEvents}}
-</div>
-{{/hasPastSessions}}
-
-<!-- Modal création -->
-<div id="modal" class="hidden fixed inset-0 bg-primary/30 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-     onclick="if(event.target===this){this.classList.add('hidden')}">
-    <div id="modal-body" class="bg-bg rounded-xl border border-bg-border p-6 w-full max-w-sm shadow-lg">
-        <div class="flex flex-col gap-4">
-            <div class="h-4 w-32 rounded-full bg-bg-soft animate-pulse"></div>
-            <div class="h-9 rounded-lg bg-bg-soft animate-pulse"></div>
-            <div class="grid grid-cols-2 gap-3">
-                <div class="h-9 rounded-lg bg-bg-soft animate-pulse"></div>
-                <div class="h-9 rounded-lg bg-bg-soft animate-pulse"></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{> ../partials/footer-admin}}
+<nav class="seg two" aria-label="Évènements à afficher">
+    <a href="/events" {{^past}}aria-current="page"{{/past}}>À venir</a>
+    <a href="/events?when=past" {{#past}}aria-current="page"{{/past}}>Passés</a>
+</nav>
+<ul class="items">
+    {{#events}}
+    <li>
+        <a class="item" href="/events/{{id}}">
+            <span class="date-tile"><b>{{day}}</b><small>{{month}}</small></span>
+            <span class="mid">
+                <b>{{collaboratorName}}</b>
+                <span>{{time}}</span>
+                <span>{{places}}</span>
+                {{#due}}<span class="due over">{{due}}</span>{{/due}}
+            </span>
+            {{#full}}<span class="state PAID">Complet</span>{{/full}}{{#cancelled}}<span class="state CANCELLED">Annulé</span>{{/cancelled}}
+        </a>
+    </li>
+    {{/events}}
+</ul>
+{{^hasEvents}}<div class="empty"><p>{{#past}}Aucun évènement passé.{{/past}}{{^past}}Aucun évènement à venir.{{/past}}</p></div>{{/hasEvents}}
+{{#past}}<a class="btn tonal" href="/events/export">Montants à reverser par mois</a>{{/past}}
+{{> ../partials/admin-foot}}

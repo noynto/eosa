@@ -16,7 +16,8 @@ public record UpdateDefaultsOfCollaboratorHandler(UpdateDefaultsOfCollaborator u
                     parseInteger(ctx.formParam("defaultDurationMinutes")),
                     EventFormat.parseCents(ctx.formParam("defaultBookingAmount"))
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collaborators/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

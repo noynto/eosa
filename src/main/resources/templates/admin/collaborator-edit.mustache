@@ -1,0 +1,66 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/collaborators/{{collaboratorId}}" aria-label="Retour">←</a><h1 class="headline">{{heading}}</h1></div>
+</div>
+{{#isInfo}}
+<form class="stack" hx-patch="/collaborators/{{collaboratorId}}" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Collaborateur enregistré">
+    {{#isInfo}}
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="{{name}}" type="text" required></div><div class="field"><label for="description">Présentation courte</label><textarea id="description" name="description" rows="3">{{description}}</textarea></div><div class="field "><label for="linkUrl">Site ou Instagram</label><input id="linkUrl" name="linkUrl" value="{{linkUrl}}" type="url"></div>
+    {{/isInfo}}{{^isInfo}}<input type="hidden" name="name" value="{{name}}"><textarea name="description" hidden>{{description}}</textarea><input type="hidden" name="linkUrl" value="{{linkUrl}}">{{/isInfo}}
+    {{#isAddress}}
+    <div class="field "><label for="address">Adresse</label><input id="address" name="address" value="{{address}}" type="text" required></div><div class="field price-field"><label for="postalCode">Code postal</label><input id="postalCode" name="postalCode" value="{{postalCode}}" type="text" required></div><div class="field "><label for="city">Ville</label><input id="city" name="city" value="{{city}}" type="text" required></div>
+    {{/isAddress}}{{^isAddress}}<input type="hidden" name="address" value="{{address}}"><input type="hidden" name="postalCode" value="{{postalCode}}"><input type="hidden" name="city" value="{{city}}">{{/isAddress}}
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isInfo}}
+{{#isAddress}}
+<form class="stack" hx-patch="/collaborators/{{collaboratorId}}" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Adresse enregistrée">
+    {{#isInfo}}
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="{{name}}" type="text" required></div><div class="field"><label for="description">Présentation courte</label><textarea id="description" name="description" rows="3">{{description}}</textarea></div><div class="field "><label for="linkUrl">Site ou Instagram</label><input id="linkUrl" name="linkUrl" value="{{linkUrl}}" type="url"></div>
+    {{/isInfo}}{{^isInfo}}<input type="hidden" name="name" value="{{name}}"><textarea name="description" hidden>{{description}}</textarea><input type="hidden" name="linkUrl" value="{{linkUrl}}">{{/isInfo}}
+    {{#isAddress}}
+    <div class="field "><label for="address">Adresse</label><input id="address" name="address" value="{{address}}" type="text" required></div><div class="field price-field"><label for="postalCode">Code postal</label><input id="postalCode" name="postalCode" value="{{postalCode}}" type="text" required></div><div class="field "><label for="city">Ville</label><input id="city" name="city" value="{{city}}" type="text" required></div>
+    {{/isAddress}}{{^isAddress}}<input type="hidden" name="address" value="{{address}}"><input type="hidden" name="postalCode" value="{{postalCode}}"><input type="hidden" name="city" value="{{city}}">{{/isAddress}}
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isAddress}}
+{{#isContact}}
+<p class="help">La personne à joindre. Rien n'est affiché sur le site.</p>
+<form class="stack" hx-patch="/collaborators/{{collaboratorId}}/contact" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Contact enregistré">
+    <div class="field "><label for="contactName">Nom</label><input id="contactName" name="contactName" value="{{contactName}}" type="text"></div><div class="field "><label for="contactEmail">E-mail</label><input id="contactEmail" name="contactEmail" value="{{contactEmail}}" type="email"></div><div class="field "><label for="contactPhone">Téléphone</label><input id="contactPhone" name="contactPhone" value="{{contactPhone}}" type="tel"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isContact}}
+{{#isDefaults}}
+<p class="help">Pré-remplies pour ses nouveaux évènements. Les évènements existants ne changent pas.</p>
+<form class="stack" hx-patch="/collaborators/{{collaboratorId}}/defaults" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Habitudes enregistrées">
+    <div class="field price-field"><label for="defaultCapacity">Places</label><input id="defaultCapacity" name="defaultCapacity" value="{{defaultCapacity}}" type="number" min="1" max="50" required></div><div class="field price-field"><label for="defaultDurationMinutes">Durée (minutes)</label><input id="defaultDurationMinutes" name="defaultDurationMinutes" value="{{defaultDurationMinutes}}" type="number" min="15" max="480" step="15" required></div><div class="field price-field"><label for="defaultBookingAmount">Acompte par place (€)</label><input id="defaultBookingAmount" name="defaultBookingAmount" value="{{defaultBookingAmount}}" type="text" inputmode="decimal"></div><p class='help'>L'acompte est déduit du bijou et reste sous le prix du bracelet (23 €). Sans montant, la réservation est gratuite.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isDefaults}}
+{{#isPhoto}}
+{{#hasImage}}<img class="big-img" src="/images/{{imageId}}" alt="{{name}}">{{/hasImage}}
+<form class="stack upload" hx-post="/collaborators/{{collaboratorId}}/image" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Photo enregistrée">
+    <label class="file"><span>{{#hasImage}}Remplacer la photo{{/hasImage}}{{^hasImage}}Choisir une photo{{/hasImage}}</span><input type="file" name="image" accept="image/*"></label>
+    <p class="sending" role="status">Envoi en cours…</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">La photo choisie est envoyée aussitôt.</p>
+{{/isPhoto}}
+{{#isAccount}}
+<p>Le collaborateur s'inscrit chez Stripe, qui lui verse sa part des activités.</p>
+<div hx-get="/collaborators/{{collaboratorId}}/stripe-account" hx-trigger="load" hx-swap="innerHTML"><div class="skel"></div></div>
+<details class="card">
+    <summary>Il a déjà un compte relié</summary>
+    <form class="stack" hx-patch="/collaborators/{{collaboratorId}}/stripe-account" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Identifiant enregistré">
+    <div class="field "><label for="stripeAccountId">Identifiant du compte (acct_…)</label><input id="stripeAccountId" name="stripeAccountId" value="{{stripeAccountId}}" type="text" autocomplete="off" spellcheck="false"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer l'identifiant</button>
+</form>
+</details>
+{{/isAccount}}
+{{> ../partials/admin-foot}}

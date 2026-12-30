@@ -63,6 +63,60 @@
         });
     });
 
+    // Création en étapes : une à la fois ; sans JavaScript, tout reste visible.
+    all('[data-wizard]').forEach(function (form) {
+        var steps = Array.prototype.slice.call(form.querySelectorAll('.wizard-step'));
+        var current = 0;
+        function show(index) {
+            current = index;
+            steps.forEach(function (step, i) { step.hidden = i !== index; });
+            window.scrollTo(0, 0);
+        }
+        function next() {
+            var valid = Array.prototype.every.call(steps[current].querySelectorAll('input, select, textarea'),
+                function (input) { return input.reportValidity(); });
+            if (!valid) return;
+            show(current + 1);
+            steps[current].querySelector('h2').focus();
+        }
+        steps.forEach(function (step) {
+            var button = step.querySelector('[data-next]');
+            if (button) button.addEventListener('click', next);
+        });
+        // « Entrée » passe à l'étape suivante au lieu d'envoyer un formulaire incomplet.
+        form.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && event.target.tagName === 'INPUT' && current < steps.length - 1) {
+                event.preventDefault();
+                next();
+            }
+        });
+        all('[data-wizard-back]').forEach(function (back) {
+            back.addEventListener('click', function (event) {
+                if (current === 0) return;
+                event.preventDefault();
+                show(current - 1);
+            });
+        });
+        show(0);
+    });
+
+    // Le collaborateur choisi pré-remplit les places, la durée et l'acompte.
+    all('select[data-defaults]').forEach(function (select) {
+        select.addEventListener('change', function () {
+            var option = select.selectedOptions[0];
+            select.form.capacity.value = option.dataset.capacity;
+            select.form.durationMinutes.value = option.dataset.duration;
+            select.form.bookingAmount.value = option.dataset.amount;
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-copy]');
+        if (!button) return;
+        navigator.clipboard.writeText(document.getElementById(button.getAttribute('data-copy')).textContent.trim())
+            .then(function () { button.textContent = 'Lien copié'; });
+    });
+
     // Message de réussite (data-done) : gardé le temps du changement de page, ou montré tout de suite.
     var timer;
     function snack(text) {

@@ -20,12 +20,13 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Fragment de la page d'une session pour l'administration : la section « Inscrites », avec ce qu'on peut faire de
- * chaque réservation (annuler, pointer présente ou absente).
+ * Les inscrites d'un évènement : la liste, la page d'une personne (paramètre {@code bookingId}) ou le pointage
+ * ({@code template}).
  */
 public record GetAdminEventBookingsHandler(
         ReadEventBookings readEventBookings,
-        Clock clock
+        Clock clock,
+        String template
 ) implements Handler {
 
     private static final DateTimeFormatter BOOKED_AT = DateTimeFormatter.ofPattern("d MMM à H 'h' mm", Locale.FRENCH);
@@ -57,9 +58,23 @@ public record GetAdminEventBookingsHandler(
         var rows = result.bookings().stream()
                 .map(booking -> rowOf(booking, event, cancelled, started, noShowAvailable, now))
                 .toList();
-        model.put("bookings", rows);
-        model.put("hasBookingRows", !rows.isEmpty());
-        ctx.render("admin/partials/event-bookings.mustache", model);
+        String bookingId = ctx.pathParamMap().get("bookingId");
+        if (bookingId != null) {
+            var booking = rows.stream().filter(row -> row.get("id").equals(bookingId)).findFirst();
+            if (booking.isEmpty()) {
+                ctx.status(404);
+                return;
+            }
+            model.putAll(booking.get());
+            model.put("title", booking.get().get("name"));
+        } else {
+            model.put("title", template.equals("event-attendance") ? "Pointage" : "Inscrites");
+            // Le pointage ne concerne que les réservations payées ou confirmées.
+            model.put("bookings", template.equals("event-attendance")
+                    ? rows.stream().filter(row -> (boolean) row.get("markable")).toList() : rows);
+            model.put("hasBookingRows", !rows.isEmpty());
+        }
+        ctx.render("admin/" + template + ".mustache", model);
     }
 
     private static Map<String, Object> rowOf(EventBooking booking, Event event, boolean cancelled,
@@ -72,6 +87,11 @@ public record GetAdminEventBookingsHandler(
         row.put("canCancel", !cancelled && booking.isActive(now) && now.isBefore(event.getStartsAt()));
         row.put("canMarkAttended", markable && booking.getState() != EventBookingState.ATTENDED);
         row.put("canMarkNoShow", markable && booking.getState() != EventBookingState.NO_SHOW);
+        row.put("markable", markable);
+        row.put("attended", booking.getState() == EventBookingState.ATTENDED);
+        row.put("absent", booking.getState() == EventBookingState.NO_SHOW);
+        row.put("quiet", booking.getState() == EventBookingState.CONFIRMED);
+        row.put("good", booking.getState() == EventBookingState.ATTENDED || booking.getState() == EventBookingState.CONFIRMED);
         row.put("noShowAvailable", noShowAvailable);
         row.put("name", booking.getFirstName() + " " + booking.getLastName());
         row.put("email", booking.getEmail());

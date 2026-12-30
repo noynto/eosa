@@ -1276,6 +1276,8 @@ public class Bootstrap {
                 "/collaborators/options",
                 new GetAdminCollaboratorOptionsHandler(readCollaborators)
             );
+            javalinConfig.routes.get("/collaborators/new", new GetAdminFormHandler("admin/collaborator-new.mustache", "Nouveau collaborateur"));
+            javalinConfig.routes.get("/collaborators/{id}/edit/{section}", new GetAdminCollaboratorHandler(readCollaborator));
             javalinConfig.routes.get(
                 "/collaborators/{id}",
                 new GetAdminCollaboratorHandler(readCollaborator)
@@ -1336,13 +1338,17 @@ public class Bootstrap {
                 "/events/new",
                 new GetAdminEventFormHandler(readCollaborators)
             );
+            javalinConfig.routes.get("/events/export", new GetAdminFormHandler("admin/event-export.mustache", "Reversements du mois"));
+            javalinConfig.routes.get("/events/{id}/edit/{section}", new GetAdminEventEditHandler(readEvent, clock));
+            javalinConfig.routes.get("/events/{id}/attendance", new GetAdminEventBookingsHandler(readEventBookings, clock, "event-attendance"));
+            javalinConfig.routes.get("/events/{id}/bookings/{bookingId}", new GetAdminEventBookingsHandler(readEventBookings, clock, "event-booking"));
             javalinConfig.routes.get(
                 "/events/{id}",
                 new GetAdminEventHandler(readEvent, clock)
             );
             javalinConfig.routes.get(
                 "/events/{id}/bookings",
-                new GetAdminEventBookingsHandler(readEventBookings, clock)
+                new GetAdminEventBookingsHandler(readEventBookings, clock, "event-bookings")
             );
             javalinConfig.routes.get(
                 "/events/{id}/waitlist",

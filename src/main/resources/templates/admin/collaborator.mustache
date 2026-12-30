@@ -1,204 +1,26 @@
-{{> ../partials/header-admin}}
-
-<div class="max-w-2xl">
-
-    <div class="flex flex-wrap items-center gap-3 mb-8">
-        <a href="/collaborators" class="text-xs text-muted hover:text-secondary transition-colors">← Collaborateurs</a>
-        <span class="text-muted">/</span>
-        <h1 class="text-xl font-medium">{{name}}</h1>
-        {{#archived}}<span class="text-xs text-muted border border-bg-border rounded-full px-2 py-0.5">Archivé</span>{{/archived}}
-    </div>
-
-    <!-- Informations -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-medium">Informations</h2>
-            <span id="toast-information" class="text-xs text-success"></span>
-        </div>
-        <form hx-patch="/collaborators/{{collaboratorId}}"
-              hx-target="#toast-information" hx-swap="innerHTML"
-              class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1.5">
-                <label for="name" class="text-xs text-secondary">Nom</label>
-                <input id="name" name="name" type="text" required value="{{name}}"
-                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="description" class="text-xs text-secondary">Présentation courte</label>
-                <textarea id="description" name="description" rows="3" placeholder="ex. Un café cosy au cœur de la vieille ville…"
-                          class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary placeholder-muted focus:border-secondary resize-none w-full"
-                >{{description}}</textarea>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="address" class="text-xs text-secondary">Adresse</label>
-                <input id="address" name="address" type="text" required value="{{address}}"
-                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
-            </div>
-            <div class="grid grid-cols-[7rem_1fr] gap-3">
-                <div class="flex flex-col gap-1.5">
-                    <label for="postalCode" class="text-xs text-secondary">Code postal</label>
-                    <input id="postalCode" name="postalCode" type="text" required value="{{postalCode}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="city" class="text-xs text-secondary">Ville</label>
-                    <input id="city" name="city" type="text" required value="{{city}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="linkUrl" class="text-xs text-secondary">Lien (site ou Instagram du collaborateur)</label>
-                <input id="linkUrl" name="linkUrl" type="url" value="{{linkUrl}}" placeholder="https://www.instagram.com/…"
-                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary placeholder-muted focus:border-secondary">
-            </div>
-            <div class="flex justify-end">
-                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                    Enregistrer
-                </button>
-            </div>
-        </form>
-    </section>
-
-    <!-- Contact -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Contact</h2>
-            <span id="toast-contact" class="text-xs"></span>
-        </div>
-        <p class="text-xs text-muted mb-3">La personne à joindre. Ces informations ne sont pas affichées sur le site.</p>
-        <form hx-patch="/collaborators/{{collaboratorId}}/contact" hx-target="#toast-contact" hx-swap="innerHTML"
-              class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1.5">
-                <label for="contactName" class="text-xs text-secondary">Nom du contact</label>
-                <input id="contactName" name="contactName" type="text" value="{{contactName}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="flex flex-col gap-1.5">
-                    <label for="contactEmail" class="text-xs text-secondary">E-mail</label>
-                    <input id="contactEmail" name="contactEmail" type="email" value="{{contactEmail}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="contactPhone" class="text-xs text-secondary">Téléphone</label>
-                    <input id="contactPhone" name="contactPhone" type="tel" value="{{contactPhone}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
-                </div>
-            </div>
-            <div class="flex justify-end">
-                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">Enregistrer</button>
-            </div>
-        </form>
-    </section>
-
-    <!-- Évènements : se chargent à part. -->
-    <div hx-get="/collaborators/{{collaboratorId}}/events" hx-trigger="load" hx-swap="outerHTML"></div>
-
-    <!-- Reversement -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Reversement</h2>
-            <span id="toast-stripe-account" class="text-xs"></span>
-        </div>
-        <p class="text-xs text-muted mb-3">Compte Stripe connecté à EOSA qui reçoit la part de l'activité du collaborateur.</p>
-        <form hx-patch="/collaborators/{{collaboratorId}}/stripe-account"
-              hx-target="#toast-stripe-account" hx-swap="innerHTML"
-              class="flex flex-wrap items-end gap-3 mb-3">
-            <div class="flex flex-col gap-1.5 flex-1 min-w-48">
-                <label for="stripeAccountId" class="text-xs text-secondary">Identifiant du compte</label>
-                <input id="stripeAccountId" name="stripeAccountId" type="text" value="{{stripeAccountId}}" placeholder="acct_…" autocomplete="off" spellcheck="false"
-                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary w-full">
-            </div>
-            <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                Enregistrer
-            </button>
-        </form>
-        <div hx-get="/collaborators/{{collaboratorId}}/stripe-account"
-             hx-trigger="load, stripe-account-changed from:body" hx-swap="innerHTML"></div>
-    </section>
-
-    <!-- Valeurs par défaut -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Valeurs par défaut des évènements</h2>
-            <span id="toast-defaults" class="text-xs text-success"></span>
-        </div>
-        <p class="text-xs text-muted mb-3">Pré-remplies à la création d'un évènement chez ce collaborateur, et modifiables évènement par évènement.</p>
-        <p class="text-xs text-muted mb-3">L'<strong>acompte</strong> se déduit du prix du bijou réglé sur place et reste inférieur au prix du bracelet (23 €). Sans montant, la réservation est gratuite. Changer le montant ne modifie pas les évènements existants.</p>
-        <form hx-patch="/collaborators/{{collaboratorId}}/defaults"
-              hx-target="#toast-defaults" hx-swap="innerHTML"
-              class="flex flex-wrap items-end gap-3">
-            <div class="flex flex-col gap-1.5">
-                <label for="defaultCapacity" class="text-xs text-secondary">Capacité</label>
-                <div class="relative">
-                    <input id="defaultCapacity" name="defaultCapacity" type="number" min="1" max="50" step="1" required value="{{defaultCapacity}}"
-                           class="bg-bg-soft border border-outline rounded-lg pl-3 pr-14 py-2 text-sm text-primary focus:border-secondary w-32">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">places</span>
-                </div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="defaultDurationMinutes" class="text-xs text-secondary">Durée</label>
-                <div class="relative">
-                    <input id="defaultDurationMinutes" name="defaultDurationMinutes" type="number" min="15" max="480" step="15" required value="{{defaultDurationMinutes}}"
-                           class="bg-bg-soft border border-outline rounded-lg pl-3 pr-10 py-2 text-sm text-primary focus:border-secondary w-32">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">min</span>
-                </div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="defaultBookingAmount" class="text-xs text-secondary">Acompte par place</label>
-                <div class="relative">
-                    <input id="defaultBookingAmount" name="defaultBookingAmount" type="text" inputmode="decimal" placeholder="10" value="{{defaultBookingAmount}}"
-                           class="bg-bg-soft border border-outline rounded-lg pl-3 pr-8 py-2 text-sm text-primary focus:border-secondary w-32">
-                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">€</span>
-                </div>
-            </div>
-            <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                Enregistrer
-            </button>
-        </form>
-    </section>
-
-    <!-- Photo -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-medium">Photo</h2>
-            <span id="toast-image" class="text-xs"></span>
-        </div>
-        {{#hasImage}}
-        <div class="aspect-[16/9] rounded-lg overflow-hidden bg-bg-soft mb-3">
-            <img src="/images/{{imageId}}" alt="{{name}}" class="w-full h-full object-cover">
-        </div>
-        {{/hasImage}}
-        <form hx-post="/collaborators/{{collaboratorId}}/image"
-              hx-encoding="multipart/form-data"
-              hx-target="#toast-image" hx-swap="innerHTML"
-              class="flex flex-col sm:flex-row gap-2">
-            <label class="flex-1 flex items-center gap-2 bg-bg-soft border border-bg-border border-dashed rounded-lg px-3 py-2 cursor-pointer hover:border-secondary transition-colors min-w-0">
-                <span class="file-label text-xs text-secondary truncate">{{#hasImage}}Remplacer la photo…{{/hasImage}}{{^hasImage}}Choisir une photo…{{/hasImage}}</span>
-                <input type="file" name="image" accept="image/*" class="hidden"
-                       onchange="const l=this.closest('label').querySelector('.file-label'); l.textContent=this.files[0]?.name??'Choisir une photo…'; l.classList.replace('text-secondary','text-primary');">
-            </label>
-            <button type="submit"
-                    class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                Uploader
-            </button>
-        </form>
-    </section>
-
-    <!-- Archivage -->
-    {{^archived}}
-    <section class="bg-bg border border-bg-border rounded-xl p-5">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Archivage</h2>
-            <span id="toast-archive" class="text-xs"></span>
-        </div>
-        <p class="text-xs text-muted mb-3">Un collaborateur archivé n'est plus proposé pour les nouveaux évènements. Ses évènements existants ne changent pas.</p>
-        <button hx-post="/collaborators/{{collaboratorId}}/archive"
-                hx-target="#toast-archive" hx-swap="innerHTML"
-                hx-confirm="Archiver « {{name}} » ?"
-                class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm text-secondary hover:border-secondary hover:text-primary transition-colors">
-            Archiver ce collaborateur
-        </button>
-    </section>
-    {{/archived}}
-
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/collaborators" aria-label="Retour">←</a><h1 class="headline">{{name}}</h1></div>
 </div>
-
-{{> ../partials/footer-admin}}
+{{#archived}}<div class="chips-row"><span class="state">Archivé</span></div>{{/archived}}
+{{^archived}}{{#unpaid}}
+<div class="next"><h2>Pour le payer, reliez son compte</h2><a class="btn filled big-btn" href="/collaborators/{{collaboratorId}}/edit/account">Relier son compte</a></div>
+{{/unpaid}}{{/archived}}
+<ul class="items recap">
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/edit/info"><span class="mid"><span>Nom, présentation et lien</span><b>{{name}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/edit/address"><span class="mid"><span>Adresse</span><b>{{address}}, {{postalCode}} {{city}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/edit/contact"><span class="mid"><span>Contact</span><b>{{contactSummary}}{{^contactSummary}}À renseigner{{/contactSummary}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/edit/defaults"><span class="mid"><span>Habitudes</span><b>{{defaultsSummary}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/edit/photo"><span class="mid"><span>Photo</span><b>{{#hasImage}}En place{{/hasImage}}{{^hasImage}}Aucune{{/hasImage}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li{{#unpaid}} class="missing"{{/unpaid}}><a class="item" href="/collaborators/{{collaboratorId}}/edit/account"><span class="mid"><span>Compte de paiement</span><b>{{#unpaid}}À relier{{/unpaid}}{{^unpaid}}Relié{{/unpaid}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/collaborators/{{collaboratorId}}/events"><span class="mid"><span>Évènements</span><b>Voir ses évènements</b></span><span class="go" aria-hidden="true">›</span></a></li>
+</ul>
+{{^archived}}
+<details class="card">
+    <summary class="danger-text">Archiver</summary>
+    <p class="help">Il n'est plus proposé pour les nouveaux évènements. Ses évènements existants ne changent pas.</p>
+    <button type="button" class="btn outlined danger-text" hx-post="/collaborators/{{collaboratorId}}/archive" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Archiver « {{name}} » ?" data-ok="Archiver" data-done="Collaborateur archivé" data-danger>Archiver ce collaborateur</button>
+    <div id="form-error" class="form-error" role="alert"></div>
+</details>
+{{/archived}}
+{{> ../partials/admin-foot}}

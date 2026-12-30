@@ -99,6 +99,27 @@ details.card>summary::after{content:'▾'}details.card[open]>summary::after{cont
 .snack{position:fixed;left:50%;bottom:96px;translate:-50% 0;z-index:45;width:max-content;max-width:calc(100vw - 32px);background:var(--inverse);color:var(--inverse-on);border-radius:16px;padding:14px 20px;font-weight:600}
 .snack:empty{display:none}
 
+/* Évènements et collaborateurs */
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.date-tile{width:56px;height:64px;flex:none;border-radius:16px;background:var(--primary-c);color:var(--on-primary-c);display:grid;place-content:center;text-align:center;line-height:1.1}
+.item .mid .date-tile b,.date-tile b{font-size:1.5rem;font-weight:800}.date-tile small{font-size:.6875rem;font-weight:800;text-transform:uppercase}
+.meter{width:100%;height:12px;border:0;border-radius:6px;overflow:hidden;background:var(--sc-highest)}
+.meter::-webkit-progress-bar{background:var(--sc-highest)}.meter::-webkit-progress-value{background:var(--primary)}.meter::-moz-progress-bar{background:var(--primary)}
+.points{display:flex;flex-direction:column;gap:3px;list-style:none}
+.points li{background:var(--sc-low);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.points li:first-child{border-radius:24px 24px 8px 8px}.points li:last-child{border-radius:8px 8px 24px 24px}.points li:only-child{border-radius:24px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.pair button{min-height:56px;border:0;border-radius:8px;background:var(--sc-highest);font:inherit;font-weight:800;color:inherit;cursor:pointer}
+.pair button:first-child{border-radius:28px 8px 8px 28px}.pair button:last-child{border-radius:8px 28px 28px 8px}
+.pair button[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-radius:28px}
+.pair button:disabled{opacity:.5;cursor:default}
+.big-amount{font-size:3rem;font-weight:800;color:var(--primary);line-height:1}
+.copy{overflow-wrap:anywhere;background:var(--sc-highest);border-radius:16px;padding:12px 16px;font-size:.875rem;user-select:all}
+.wizard-step{border:0;padding:0;display:flex;flex-direction:column;gap:16px;min-width:0}
+.wizard-step[hidden]{display:none}
+.wizard-step legend{margin-bottom:16px;padding:0}.wizard-step legend .help{display:block}
+.card .stack{gap:12px}
+
 @media (max-width:839px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:600px){.photos{grid-template-columns:repeat(3,minmax(0,1fr))}.snack{bottom:24px}}
 @media (max-width:599px){main.admin{padding:8px 16px 96px}.search{flex-direction:column}.search .btn{width:100%}}

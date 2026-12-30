@@ -1,0 +1,45 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events" aria-label="Retour" data-wizard-back>←</a><h1 class="headline">Nouvel évènement</h1></div>
+</div>
+{{^hasCollaborators}}
+<div class="empty"><p>Il faut d'abord un collaborateur pour planifier un évènement.</p><a class="btn filled" href="/collaborators/new">Créer un collaborateur</a></div>
+{{/hasCollaborators}}
+{{#hasCollaborators}}
+<form class="stack" data-wizard hx-post="/events" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Évènement créé">
+    <fieldset class="wizard-step">
+        <legend><span class="help">Étape 1 sur 3</span><h2 tabindex="-1">Chez qui et quand ?</h2></legend>
+        <div class="field"><label for="collaboratorId">Collaborateur</label>
+            <select id="collaboratorId" name="collaboratorId" required data-defaults>
+                {{#collaborators}}<option value="{{id}}" data-capacity="{{defaultCapacity}}" data-duration="{{defaultDurationMinutes}}" data-amount="{{defaultBookingAmount}}">{{name}} — {{city}}</option>{{/collaborators}}
+            </select>
+        </div>
+        <div class="field "><label for="date">Date</label><input id="date" name="date" value="" type="date" required></div>
+        <div class="field "><label for="time">Heure de début</label><input id="time" name="time" value="" type="time" step="300" required></div>
+        <button type="button" class="btn filled big-btn" data-next>Continuer</button>
+    </fieldset>
+    <fieldset class="wizard-step">
+        <legend><span class="help">Étape 2 sur 3</span><h2 tabindex="-1">Combien de places ?</h2></legend>
+        <div class="field price-field"><label for="capacity">Places</label><input id="capacity" name="capacity" value="{{firstCollaboratorCapacity}}" type="number" min="1" max="50" required></div>
+        <div class="field price-field"><label for="durationMinutes">Durée (minutes)</label><input id="durationMinutes" name="durationMinutes" value="{{firstCollaboratorDuration}}" type="number" min="15" max="480" step="15" required></div>
+        <div class="field price-field"><label for="bookingAmount">Acompte bijoux par place (€)</label><input id="bookingAmount" name="bookingAmount" value="{{firstCollaboratorBookingAmount}}" type="text" inputmode="decimal"></div>
+        <p class="help">Pré-rempli avec les habitudes du collaborateur. Sans acompte, la réservation est gratuite.</p>
+        <button type="button" class="btn filled big-btn" data-next>Continuer</button>
+    </fieldset>
+    <fieldset class="wizard-step">
+        <legend><span class="help">Étape 3 sur 3</span><h2 tabindex="-1">Une activité en plus ?</h2></legend>
+        <div class="field "><label for="activityName">Nom de l'activité (facultatif)</label><input id="activityName" name="activityName" value="" type="text" maxlength="60"></div>
+        <div class="field price-field"><label for="activityAmount">Réservation par place (€)</label><input id="activityAmount" name="activityAmount" value="" type="text" inputmode="decimal"></div>
+        <div class="field"><label for="activityDescription">Description</label><textarea id="activityDescription" name="activityDescription" rows="3" maxlength="500"></textarea></div>
+        <p class="help">Sans nom, c'est une création de bijoux seule.</p>
+        <details class="card"><summary>Annulation et inscriptions ailleurs</summary>
+            <div class="field price-field"><label for="cancellationHours">Annulation remboursée jusqu'à (heures avant)</label><input id="cancellationHours" name="cancellationHours" value="72" type="number" min="0" max="720" required></div>
+            <div class="field "><label for="externalBookingUrl">Inscriptions sur le site du collaborateur (facultatif)</label><input id="externalBookingUrl" name="externalBookingUrl" value="" type="url" maxlength="500"></div>
+        </details>
+        <p class="help">Sans lien, les réservations ouvrent {{bookingOpeningDays}} jours avant le début.</p>
+        <div id="form-error" class="form-error" role="alert"></div>
+        <button type="submit" class="btn filled big-btn">Créer l'évènement</button>
+    </fieldset>
+</form>
+{{/hasCollaborators}}
+{{> ../partials/admin-foot}}

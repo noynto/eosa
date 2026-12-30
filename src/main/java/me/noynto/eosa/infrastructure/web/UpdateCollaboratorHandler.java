@@ -19,7 +19,8 @@ public record UpdateCollaboratorHandler(UpdateCollaborator updateCollaborator) i
                     ctx.formParam("city"),
                     ctx.formParam("linkUrl")
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collaborators/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

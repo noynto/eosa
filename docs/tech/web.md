@@ -65,19 +65,17 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | * | `/page-videos/{events,home,story}` | Vidéo d'une page (ateliers, section « Fabrication » de l'accueil, histoire) : consultation, envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
 | GET | `/videos/{id}` | Vidéo d'une collection, par plage (même handler que la boutique), pour l'aperçu de la fiche |
 | * | `/gift-cards*` | Cartes cadeau : liste, émission d'une carte offerte (`POST`), détail avec journal, recrédit (`POST .../restore`), débit à un atelier (`POST .../event`) et annulation (`POST .../void`) |
-| * | `/collaborators*` | Lieux des ateliers : création, modification, photo, archivage |
-| * | `/events*` | Sessions (évènements) : création, modification (acompte, activité du collaborateur, délai d'annulation), annulation, export CSV des montants d'activité par mois (`/events/activities.csv`) ; réservations (annulation, présente, absente) et liste d'attente |
-| GET | `/events/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
-| GET | `/events/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
-| POST | `/events/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
-| GET | `/events/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
-| POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
-| PATCH | `/collaborators/{id}/contact` | Contact du collaborateur |
-| GET | `/collaborators/{id}/events` | Fragment : ses évènements et sa part de chacun |
+| * | `/collaborators*` | Collaborateurs : liste, création (`/collaborators/new`), récapitulatif, une page par information (`/collaborators/{id}/edit/{info,address,contact,defaults,photo,account}`), `PATCH` (identité, `contact`, `defaults`, `stripe-account`), photo, archivage |
+| GET | `/collaborators/{id}/events` | Ses évènements et sa part de chacun |
 | POST | `/collaborators/{id}/stripe-account/invite` | Crée le compte connecté et le lien d'inscription |
-| GET, PATCH | `/collaborators/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
-| GET, POST | `/events/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
-| GET | `/collaborators/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |
+| GET | `/collaborators/{id}/stripe-account` | Fragment : l'état du compte chez Stripe et le lien d'inscription |
+| GET | `/collaborators/options` | Fragment : les collaborateurs de la liste de choix (paramètre `selected` : celui de l'évènement) |
+| * | `/events*` | Évènements : à venir ou passés (`?when=past`), création en étapes (`/events/new`), page d'un évènement, une page par réglage (`/events/{id}/edit/{collaborator,date,places,activity,booking}`), `PATCH`, annulation |
+| GET | `/events/{id}/bookings`, `/events/{id}/bookings/{bookingId}`, `/events/{id}/attendance`, `/events/{id}/waitlist` | Les inscrites, la page d'une personne, le pointage et la liste d'attente |
+| POST | `/events/{id}/bookings/{bookingId}/{cancel,refund,attended,no-show}`, `/events/{id}/attended` | Annulation, demande de remboursement (la tâche périodique l'exécute) et pointage |
+| POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si l'évènement est annulé, commencé, pas encore ouvert ou complet ; les personnes prévenues il y a moins de 6 h sont ignorées |
+| GET, POST | `/events/{id}/payout` | Part du collaborateur, et son versement par transfert Stripe après l'évènement |
+| GET | `/events/export`, `/events/activities.csv` | Export CSV des montants d'activité d'un mois |
 | GET | `/images/{id}` | Images (miniatures) |
 
 L'administration est une PWA installable : son service worker (`public/sw.js`) ne met jamais les pages en cache, seulement les fichiers statiques et les images.

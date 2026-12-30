@@ -10,7 +10,7 @@ import me.noynto.eosa.shared.CollaboratorId;
 import java.time.Clock;
 import java.util.Map;
 
-/** Fragment : la section « Évènements » de la fiche d'un collaborateur. */
+/** La page « Ses évènements » d'un collaborateur. */
 public record GetAdminCollaboratorEventsHandler(ReadCollaboratorEvents readCollaboratorEvents, Clock clock) implements Handler {
 
     @Override
@@ -32,9 +32,10 @@ public record GetAdminCollaboratorEventsHandler(ReadCollaboratorEvents readColla
                     "id", event.getId().value(),
                     "date", EventFormat.date(event.getStartsAt()),
                     "name", event.getEventName(),
-                    "share", share);
+                    "share", share,
+                    "due", share.endsWith("à verser"));
         }).toList();
-        ctx.render("admin/collaborator-events.mustache", Map.of("events", views, "hasEvents", !views.isEmpty()));
+        ctx.render("admin/collaborator-events.mustache", Map.of("title", "Ses évènements", "collaboratorId", ctx.pathParam("id"), "events", views, "hasEvents", !views.isEmpty()));
     }
 
 }

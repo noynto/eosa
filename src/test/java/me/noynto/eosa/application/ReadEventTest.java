@@ -73,6 +73,23 @@ class ReadEventTest {
     }
 
     @Test
+    void handle_returnsWhatIsLeftToPayTheCollaboratorOnceTheEventIsOver() {
+        event.setStartsAt(now.minus(Duration.ofDays(1)));
+        event.setDurationMinutes(120);
+        event.setActivityName("Yoga");
+        booking("paid", EventBookingState.CONFIRMED, now.minus(Duration.ofDays(3)));
+        var paid = bookings.read(new EventBookingId("paid")).orElseThrow();
+        paid.setConfirmedAt(now.minus(Duration.ofDays(3)));
+        paid.setSeats(2);
+        paid.setUnitActivityAmountCents(1500);
+
+        assertEquals(3000, readEvent().handle(new ReadEvent.Command(eventId)).dueCents());
+
+        event.setStartsAt(now.plus(Duration.ofDays(1)));
+        assertEquals(0, readEvent().handle(new ReadEvent.Command(eventId)).dueCents());
+    }
+
+    @Test
     void handle_throwsWhenTheSessionDoesNotExist() {
         var unknown = new EventId("unknown");
         when(eventProvider.read(unknown)).thenReturn(Optional.empty());

@@ -12,10 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Fragment de la page d'une session pour l'administration : la section « Liste d'attente », vide s'il n'y a
- * personne en attente.
- */
+/** La page « Liste d'attente » d'un évènement. */
 public record GetAdminEventWaitlistHandler(ReadEventWaitlist readEventWaitlist) implements Handler {
 
     private static final DateTimeFormatter JOINED_AT = DateTimeFormatter.ofPattern("d MMM à H 'h' mm", Locale.FRENCH);
@@ -45,7 +42,8 @@ public record GetAdminEventWaitlistHandler(ReadEventWaitlist readEventWaitlist) 
         model.put("waitlistCount", waitlist.size());
         model.put("waitlist", waitlist);
         model.put("hasWaitlist", !waitlist.isEmpty());
-        ctx.render("admin/partials/event-waitlist.mustache", model);
+        model.put("title", "Liste d'attente");
+        ctx.render("admin/event-waitlist.mustache", model);
     }
 
 }

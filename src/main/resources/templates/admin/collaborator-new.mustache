@@ -1,0 +1,14 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/collaborators" aria-label="Retour">←</a><h1 class="headline">Nouveau collaborateur</h1></div>
+</div>
+<form class="stack" hx-post="/collaborators" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Collaborateur créé">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="" type="text" required autofocus autocomplete="off"></div>
+    <div class="field "><label for="address">Adresse</label><input id="address" name="address" value="" type="text" required></div>
+    <div class="field price-field"><label for="postalCode">Code postal</label><input id="postalCode" name="postalCode" value="" type="text" required inputmode="numeric"></div>
+    <div class="field "><label for="city">Ville</label><input id="city" name="city" value="" type="text" required></div>
+    <p class="help">La présentation, la photo et les habitudes se complètent ensuite.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Créer le collaborateur</button>
+</form>
+{{> ../partials/admin-foot}}
