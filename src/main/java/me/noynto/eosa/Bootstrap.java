@@ -148,6 +148,7 @@ public class Bootstrap {
         ReadRelatedJewels readRelatedJewels = new ReadRelatedJewels(jewelProvider);
         ReadSitemap readSitemap =new ReadSitemap(jewelProvider, eventProvider, clock);
         ReadJewel readJewel = new ReadJewel(jewelProvider);
+        ReadJewels readJewels = new ReadJewels(jewelProvider);
         UpdateTaglineOfJewel updateTaglineOfJewel = new UpdateTaglineOfJewel(
             jewelProvider
         );
@@ -265,6 +266,7 @@ public class Bootstrap {
             metalColorProvider,
             imageProvider
         );
+        ReadMetalColor readMetalColor = new ReadMetalColor(metalColorProvider);
         ReadMetalColors readMetalColors = new ReadMetalColors(
             metalColorProvider
         );
@@ -273,6 +275,7 @@ public class Bootstrap {
             charmProvider,
             imageProvider
         );
+        ReadCharm readCharm = new ReadCharm(charmProvider);
         ReadCharms readCharms = new ReadCharms(charmProvider);
         ReadJewelSelection readJewelSelection = new ReadJewelSelection(jewelProvider, metalColorProvider, charmProvider);
         UpdateCharm updateCharm = new UpdateCharm(charmProvider);
@@ -1113,19 +1116,17 @@ public class Bootstrap {
             );
             javalinConfig.routes.get(
                 "/jewels",
-                new GetAdminJewelsHandler(readJewelIds)
+                new GetAdminJewelsHandler(readJewels)
             );
             javalinConfig.routes.post(
                 "/jewels",
                 new CreateJewelHandler(createJewel)
             );
+            javalinConfig.routes.get("/jewels/new", new GetAdminFormHandler("admin/jewel-new.mustache", "Nouveau bijou"));
+            javalinConfig.routes.get("/jewels/{id}/edit/{field}", new GetAdminJewelFieldHandler(readJewel));
             javalinConfig.routes.get(
                 "/jewels/{id}",
                 new GetAdminJewelHandler(readJewel)
-            );
-            javalinConfig.routes.get(
-                "/jewels/{id}/row",
-                new GetAdminJewelRowHandler(readJewel)
             );
             javalinConfig.routes.post("/jewels/{id}/video", new UploadVideoOfJewelHandler(uploadVideoOfJewel));
             javalinConfig.routes.delete("/jewels/{id}/video", new DeleteVideoOfJewelHandler(removeVideoFromJewel));
@@ -1161,6 +1162,8 @@ public class Bootstrap {
                 "/jewels/{jewel-id}/state",
                 new PatchStateOfJewelHandler(updateStateOfJewel)
             );
+            javalinConfig.routes.get("/metal-colors/new", new GetAdminFormHandler("admin/metal-color-new.mustache", "Nouvelle couleur"));
+            javalinConfig.routes.get("/metal-colors/{id}", new GetAdminMetalColorHandler(readMetalColor));
             javalinConfig.routes.get(
                 "/metal-colors",
                 new GetAdminMetalColorsHandler(readMetalColors)
@@ -1173,6 +1176,8 @@ public class Bootstrap {
                 "/metal-colors/{id}/image",
                 new AddImageToMetalColorHandler(addImageToMetalColor)
             );
+            javalinConfig.routes.get("/charms/new", new GetAdminFormHandler("admin/charm-new.mustache", "Nouvelle breloque"));
+            javalinConfig.routes.get("/charms/{id}", new GetAdminCharmHandler(readCharm));
             javalinConfig.routes.get(
                 "/charms",
                 new GetAdminCharmsHandler(readCharms)
@@ -1246,8 +1251,10 @@ public class Bootstrap {
                 new SpendGiftCardAtEventHandler(spendGiftCardAtEvent)
             );
             javalinConfig.routes.get("/videos/{id}", new GetVideoHandler(downloadVideoRange));
-            javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections, clock));
+            javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections));
             javalinConfig.routes.post("/collections", new CreateCollectionHandler(createCollection));
+            javalinConfig.routes.get("/collections/new", new GetAdminNewCollectionHandler(clock));
+            javalinConfig.routes.get("/collections/{id}/edit/{section}", new GetAdminCollectionHandler(readCollection));
             javalinConfig.routes.get("/collections/{id}", new GetAdminCollectionHandler(readCollection));
             javalinConfig.routes.patch("/collections/{id}", new UpdateCollectionHandler(updateCollection));
             javalinConfig.routes.delete("/collections/{id}", new DeleteCollectionHandler(deleteCollection));

@@ -2,43 +2,47 @@ package me.noynto.eosa.infrastructure.web;
 
 import io.javalin.http.Context;
 import io.javalin.http.Handler;
-import me.noynto.eosa.application.ReadCollections;
-import me.noynto.eosa.collection.CollectionState;
-import me.noynto.eosa.service.BusinessTime;
-
-import java.time.Clock;
-import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import me.noynto.eosa.application.ReadCollections;
+import me.noynto.eosa.collection.Collection;
+import me.noynto.eosa.collection.CollectionState;
 
-public record GetAdminCollectionsHandler(ReadCollections readCollections, Clock clock) implements Handler {
+public record GetAdminCollectionsHandler(ReadCollections readCollections) implements Handler {
 
     @Override
     public void handle(Context ctx) {
         var collections = readCollections.handle(new ReadCollections.Command(null)).collections();
+        // La plus récemment publiée est celle que montre l'accueil.
+        var onHome = collections.stream()
+                .filter(collection -> collection.getState() == CollectionState.PUBLISHED && collection.getPublishedAt() != null)
+                .max(Comparator.comparing(Collection::getPublishedAt))
+                .map(Collection::getId)
+                .orElse(null);
 
         var rows = collections.stream().map(collection -> {
-            boolean hasPoster = collection.getPosterImageId() != null;
-            int jewelCount = collection.getJewelIds().size();
+            int jewels = collection.getJewelIds().size();
+            boolean published = collection.getState() == CollectionState.PUBLISHED;
+            boolean home = collection.getId().equals(onHome);
+            String missing = collection.getVideoId() == null ? "Il manque la vidéo"
+                    : collection.getPosterImageId() == null ? "Il manque l'affiche" : null;
             Map<String, Object> row = new HashMap<>();
             row.put("id", collection.getId().value());
             row.put("name", collection.getName());
-            row.put("stateLabel", CollectionLabels.state(collection.getState()));
-            row.put("published", collection.getState() == CollectionState.PUBLISHED);
-            row.put("archived", collection.getState() == CollectionState.ARCHIVED);
-            row.put("hasPoster", hasPoster);
-            row.put("posterImageId", hasPoster ? collection.getPosterImageId().value() : "");
-            row.put("hasVideo", collection.getVideoId() != null);
-            row.put("jewelCountLabel", jewelCount + (jewelCount > 1 ? " bijoux" : " bijou"));
+            row.put("details", CollectionLabels.season(collection.getSeason()) + " " + collection.getYear()
+                    + " · " + jewels + (jewels > 1 ? " bijoux" : " bijou"));
+            row.put("imageId", collection.getPosterImageId() == null ? null : collection.getPosterImageId().value());
+            row.put("missing", published ? null : missing);
+            row.put("good", published);
+            row.put("state", home ? "Sur l'accueil" : CollectionLabels.state(collection.getState()));
             return row;
         }).toList();
 
         Map<String, Object> model = new HashMap<>();
-        model.put("title", "Eosa — Collections");
+        model.put("title", "Collections");
         model.put("collections", rows);
         model.put("hasCollections", !rows.isEmpty());
-        model.put("seasons", CollectionLabels.seasonOptions(null));
-        model.put("year", LocalDate.now(clock.withZone(BusinessTime.ZONE)).getYear());
         ctx.render("admin/collections.mustache", model);
     }
 

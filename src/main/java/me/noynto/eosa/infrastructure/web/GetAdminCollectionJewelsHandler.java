@@ -43,7 +43,7 @@ public record GetAdminCollectionJewelsHandler(ReadCollectionJewelChoices readCol
 
     private static String stateLabel(JewelState state) {
         if (state == JewelState.PUBLISHED) {
-            return "Publié";
+            return "En vente";
         }
         if (state == JewelState.ARCHIVED) {
             return "Archivé";

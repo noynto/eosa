@@ -2,13 +2,16 @@
 
 L'administration applique les [fondations](foundations.md) avec la méthode Material 3, sans bibliothèque de composants. C'est un outil de travail : une charge mentale faible, la clarté et la rapidité d'action priment sur l'expression.
 
-Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres » et les commandes sont migrés ; le catalogue, les évènements, les collaborateurs, les codes de promotion, les cartes cadeau, les vidéos et la connexion sont encore en Tailwind.
+Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres », les commandes et le catalogue (bijoux, collections, couleurs de métal, breloques) sont migrés ; les évènements, les collaborateurs, les codes de promotion, les cartes cadeau, les vidéos et la connexion sont encore en Tailwind.
 
 ## Une page, une tâche
 
 - Une liste a sa page ; toucher un élément ouvre **sa** page. Jamais la liste et le détail sur le même écran, même sur ordinateur.
 - Une ligne de liste ne porte que ce qui permet de choisir : photo, nom, personne, échéance. L'état et le numéro n'apparaissent que quand la liste les mêle (« Toutes », recherche).
 - La recherche est repliée derrière une loupe.
+- La page d'un bijou ou d'une collection est un récapitulatif : chaque ligne ouvre la page d'une seule information, avec un seul bouton « Enregistrer » qui ramène au récapitulatif. En haut, ce qu'il reste à faire avant de publier.
+- Un état se change par un bouton qui nomme l'action (« Publier », « Archiver »), jamais par une liste déroulante.
+- Un élément se crée sur sa propre page (`/jewels/new`…), pas dans une fenêtre.
 - La page d'un élément commence par l'action à faire maintenant ; le rare (e-mails, paiement, annulation) est replié dans un `details`.
 - Le tableau de bord ne montre que ce qui demande un geste (alerte et « À faire »). Les chiffres du mois et les offres sont sur la page « Chiffres ».
 
@@ -36,7 +39,10 @@ Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmati
 | État | `.state` | Information, jamais une action |
 | Étapes | `.steps-bar` | Où en est la commande |
 | Bloc | `.card`, `details.card` | Un bloc, un sujet |
-| Refus | `.msg.error` | Sous le formulaire, réponse 422 |
+| Refus | `.msg.error`, `.form-error` | Sous le formulaire, réponse 422 |
+| Récapitulatif | `.items.recap` | Libellé, valeur, « › » ; `.missing` pour ce qui empêche de publier |
+| Fichier | `.file` dans un formulaire `.upload` | Le fichier choisi part aussitôt ; `.sending` pendant l'envoi |
+| Réussite | `data-done` sur le formulaire ou le bouton | Message court en bas (`#snack`), gardé le temps du changement de page |
 | Attente | `.skel` | À la forme du contenu attendu |
 
 ## Composants des pages pas encore migrées

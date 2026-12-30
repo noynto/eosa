@@ -1,0 +1,10 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/metal-colors" aria-label="Retour">←</a><h1 class="headline">Nouvelle couleur</h1></div>
+</div>
+<form class="stack" hx-post="/metal-colors" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Couleur créée">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="" type="text" required autofocus autocomplete="off"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Créer la couleur</button>
+</form>
+{{> ../partials/admin-foot}}

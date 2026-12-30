@@ -1,0 +1,13 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/collections" aria-label="Retour">←</a><h1 class="headline">Nouvelle collection</h1></div>
+</div>
+<form class="stack" hx-post="/collections" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Collection créée">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="" type="text" required autofocus autocomplete="off"></div>
+    <div class="field"><label for="season">Saison</label><select id="season" name="season" required>{{#seasons}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/seasons}}</select></div>
+    <div class="field price-field"><label for="year">Année</label><input id="year" name="year" value="{{year}}" type="number" min="2024" max="2100" step="1" required></div>
+    <p class="help">La vidéo, l'affiche et les bijoux se complètent ensuite.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Créer la collection</button>
+</form>
+{{> ../partials/admin-foot}}

@@ -63,5 +63,41 @@
         });
     });
 
+    // Message de réussite (data-done) : gardé le temps du changement de page, ou montré tout de suite.
+    var timer;
+    function snack(text) {
+        var bar = document.getElementById('snack');
+        if (!bar) return;
+        bar.textContent = text;
+        clearTimeout(timer);
+        timer = setTimeout(function () { bar.textContent = ''; }, 4000);
+    }
+
+    document.addEventListener('htmx:beforeOnLoad', function (event) {
+        var elt = event.detail.requestConfig.elt;
+        var xhr = event.detail.xhr;
+        if (xhr.status >= 300 || !elt.hasAttribute('data-done')) return;
+        var done = elt.getAttribute('data-done');
+        if (xhr.getResponseHeader('HX-Redirect') || xhr.getResponseHeader('HX-Refresh')) {
+            sessionStorage.setItem('done', done);
+        } else {
+            var error = document.getElementById('form-error');
+            if (error) error.textContent = '';
+            snack(done);
+        }
+    });
+
+    // Un envoi de fichier part au choix : le champ est vidé pour pouvoir choisir à nouveau le même.
+    document.addEventListener('htmx:afterRequest', function (event) {
+        var elt = event.detail.requestConfig.elt;
+        if (elt.classList.contains('upload')) elt.reset();
+    });
+
+    var done = sessionStorage.getItem('done');
+    if (done) {
+        sessionStorage.removeItem('done');
+        snack(done);
+    }
+
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 })();

@@ -1,0 +1,11 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/charms" aria-label="Retour">←</a><h1 class="headline">Nouvelle breloque</h1></div>
+</div>
+<form class="stack" hx-post="/charms" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Breloque créée">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="" type="text" required autofocus autocomplete="off"></div>
+    <div class="field price-field"><label for="price">Prix ajouté (€)</label><input id="price" name="price" value="" type="text" inputmode="decimal" required autocomplete="off"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Créer la breloque</button>
+</form>
+{{> ../partials/admin-foot}}

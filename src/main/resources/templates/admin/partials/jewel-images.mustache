@@ -1,42 +1,10 @@
-<section id="images-section" class="bg-bg border border-bg-border rounded-xl p-5">
-    <div class="flex items-center justify-between mb-4">
-        <h2 class="text-sm font-medium">Images</h2>
-        <span id="toast-images" class="text-xs"></span>
-    </div>
-
-    {{#hasImages}}
-    <div class="grid grid-cols-4 gap-2 mb-4">
-        {{#images}}
-        <div class="relative aspect-square rounded-lg overflow-hidden bg-bg-soft border border-bg-border">
-            <img src="/images/{{id}}" alt="" class="w-full h-full object-cover">
-            <button type="button"
-                    hx-delete="/jewels/{{jewelId}}/images/{{id}}"
-                    hx-confirm="Supprimer définitivement cette image ?"
-                    hx-target="#images-section"
-                    hx-swap="outerHTML"
-                    aria-label="Supprimer l'image"
-                    class="absolute top-1 right-1 w-7 h-7 rounded-full bg-bg/90 border border-bg-border flex items-center justify-center text-primary hover:bg-primary hover:text-accent transition-colors">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-        </div>
-        {{/images}}
-    </div>
-    {{/hasImages}}
-
-    <form hx-post="/jewels/{{jewelId}}/images"
-          hx-target="#images-section"
-          hx-swap="outerHTML"
-          hx-encoding="multipart/form-data"
-          class="flex items-center gap-3">
-        <label class="flex-1 flex items-center gap-2 bg-bg-soft border border-bg-border border-dashed rounded-lg px-3 py-2 cursor-pointer hover:border-secondary transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span class="file-label text-xs text-secondary">Choisir des fichiers…</span>
-            <input type="file" name="images" accept="image/*" multiple class="hidden"
-                   onchange="const l=this.closest('label').querySelector('.file-label'); l.textContent=this.files.length===1?this.files[0].name:this.files.length+' fichiers sélectionnés'; l.classList.replace('text-secondary','text-primary');">
-        </label>
-        <button type="submit"
-                class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors shrink-0">
-            Uploader
-        </button>
-    </form>
-</section>
+<ul id="images-section" class="photos">
+    {{#images}}
+    <li>
+        <img src="/images/{{id}}" alt="Photo du bijou">
+        <button type="button" class="btn outlined danger-text"
+                hx-delete="/jewels/{{jewelId}}/images/{{id}}" hx-target="#images-section" hx-swap="outerHTML"
+                hx-confirm="Supprimer définitivement cette photo ?" data-ok="Supprimer" data-danger data-done="Photo supprimée">Supprimer</button>
+    </li>
+    {{/images}}
+</ul>

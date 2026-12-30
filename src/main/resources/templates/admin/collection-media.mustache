@@ -1,0 +1,16 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/collections/{{collectionId}}" aria-label="Retour">←</a><h1 class="headline">Vidéo et affiche</h1></div>
+</div>
+{{#hasVideo}}
+<video class="wide-img" controls muted playsinline preload="metadata" {{#hasPoster}}poster="/images/{{posterImageId}}"{{/hasPoster}}><source src="/videos/{{videoId}}" type="video/mp4"></video>
+{{/hasVideo}}
+{{^hasVideo}}{{#hasPoster}}<img class="wide-img" src="/images/{{posterImageId}}" alt="Affiche de la collection {{name}}">{{/hasPoster}}{{/hasVideo}}
+<form class="stack upload" hx-post="/collections/{{collectionId}}/media" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Fichier enregistré">
+    <label class="file"><span>{{#hasVideo}}Remplacer la vidéo{{/hasVideo}}{{^hasVideo}}Choisir la vidéo{{/hasVideo}}</span><input type="file" name="video" accept="video/mp4"></label>
+    <label class="file"><span>{{#hasPoster}}Remplacer l'affiche{{/hasPoster}}{{^hasPoster}}Choisir l'affiche{{/hasPoster}}</span><input type="file" name="poster" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <p class="sending" role="status">Envoi en cours…</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">Vidéo MP4 de 5 à 10 secondes, sans son, 8 Mo au plus. L'affiche s'affiche pendant le chargement et pour qui limite les animations. Un fichier choisi est envoyé aussitôt.</p>
+{{> ../partials/admin-foot}}

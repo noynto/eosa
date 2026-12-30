@@ -38,20 +38,9 @@ public record UpdateStateOfJewel(
         }
 
         if (command.state == JewelState.PUBLISHED) {
-            if (jewel.getName() == null || jewel.getName().isBlank()) {
-                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut un nom.");
-            }
-            if (jewel.getCategory() == null) {
-                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut une catégorie.");
-            }
-            if (jewel.getTagline() == null) {
-                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut une accroche.");
-            }
-            if (jewel.getPrice() == null) {
-                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut un prix.");
-            }
-            if (jewel.getImageIds() == null || jewel.getImageIds().isEmpty()) {
-                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut au moins une image.");
+            var missing = jewel.missingForPublication();
+            if (!missing.isEmpty()) {
+                throw new RuntimeException("Le produit " + jewel.getId().value() + " ne peut pas être publié, il lui faut " + missing.getFirst().label() + ".");
             }
         }
 

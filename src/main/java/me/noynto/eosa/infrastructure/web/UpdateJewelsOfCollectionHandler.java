@@ -15,7 +15,8 @@ public record UpdateJewelsOfCollectionHandler(UpdateJewelsOfCollection updateJew
                     new CollectionId(ctx.pathParam("id")),
                     ctx.formParams("jewelIds").stream().map(JewelId::new).toList()
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collections/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }
