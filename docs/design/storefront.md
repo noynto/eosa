@@ -9,11 +9,14 @@ La boutique applique les [fondations](foundations.md) avec un niveau d'expressio
 | Socle | Navigation, panier en haut à droite, bannière de livraison, pied de page, couleurs et police | en place |
 | Évènements | Liste, cartes (liste et accueil), page d'un évènement, réservation | en place |
 | Achat | Panier, retour de paiement | panier en place |
-| Bijoux, accueil, autres pages | Fiche et grilles, accueil, carte cadeau, histoire, aide, légal | à faire |
+| Bijoux | Fiche et grilles (les cartes servent aussi à l'accueil) | en place |
+| Accueil, autres pages | Accueil, carte cadeau, histoire, aide, légal | à faire |
 
 - **Socle** (`public/shell.css`, `public/shell.js`, `partials/shell-top` et `shell-bottom`) : commun à toutes les pages publiques. Cinq destinations (Boutique, Bijoux, Évènements, Cadeau, Histoire) : rail à gauche à partir de 600 px, barre en bas en dessous. Colliers et Bracelets sont dans le pied de page.
 - **Pages en Material 3** (`partials/m3-head`, `public/m3.css`) : sans Tailwind, thèmes clair et sombre.
 - **Pages en Tailwind** (`partials/header-main`) : nouvelles couleurs et police (`public/tailwind.boutique.js`), thème clair seulement (`data-theme="light"`) jusqu'à leur passage. L'administration ne change pas.
+- **Grilles de bijoux** : filtres Tous / Colliers / Bracelets (des liens vers les trois pages), 2, 3 puis 4 colonnes ; message dédié pour une catégorie vide et pour une carte qui ne se charge pas. La carte (`partials/jewel-card`, `public/jewel-cards.css`) est la même sur les grilles, la fiche et l'accueil.
+- **Fiche d'un bijou** : galerie avec bouton d'agrandissement (ou de lecture pour la vidéo) et vignettes, métal en boutons groupés, breloques en cartes, « Ajouter au panier » avec le prix total. Sous 600 px, ce bouton reste fixé au-dessus de la barre de navigation ; deux colonnes à partir de 1024 px. Ces règles remplacent, pour ces pages, les motifs « Image agrandie », « Choix d'une option » et « Carte » ci-dessous.
 
 ## Ce qu'on prend à Material, ce qu'on laisse
 

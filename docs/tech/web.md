@@ -94,11 +94,13 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 
 Toutes les pages publiques partagent la navigation, le panier, la bannière de livraison et le pied de page (`partials/shell-top` et `shell-bottom`, styles et jetons dans `public/shell.css`). La rubrique courante est marquée par `public/shell.js`. La pastille du panier est chargée par htmx (`GET /header/cart-count`), une route hors de `/cart*` qui ne crée jamais de panier.
 
-## Pages en Material 3 (évènements, panier)
+## Pages en Material 3 (bijoux, évènements, panier)
+
+Les cartes des bijoux (`partials/jewel-card`, `partials/jewel-card-placeholder`) ont leur feuille (`public/jewel-cards.css`), chargée par les grilles, la fiche et l'accueil.
 
 Les cartes des évènements (`partials/event-card`) ont leur feuille (`public/event-cards.css`), chargée par la liste et par l'accueil. Les formes et la jauge des places sont dessinées par `public/shapes.js`, aussi après chaque fragment htmx.
 
-`/cart`, `/events/{id}`, la page d’une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/m3-head`), leur style (`public/m3.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/m3.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
+`/jewels*`, `/cart`, `/events/{id}`, la page d’une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/m3-head`), leur style (`public/m3.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/m3.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
 
 ## htmx
 

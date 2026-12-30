@@ -1,7 +1,7 @@
 // Formes Material 3 Expressive ([data-shape]) et jauge ondulée des places (.wavy). Redessinées pour chaque fragment
 // htmx inséré : les cartes des évènements arrivent après la page, puis se rechargent.
 (function () {
-    var SHAPES = {cookie12: [12, .055], flower: [8, .15], clover4: [4, .2], cookie4: [4, .08], pentagon: [5, .07], sunny: [8, .07]};
+    var SHAPES = {cookie12: [12, .055], flower: [8, .15], clover4: [4, .2], cookie4: [4, .08], pentagon: [5, .07], sunny: [8, .07], circle: [1, 0], cookie9: [9, .06]};
 
     function polygon(name) {
         var n = SHAPES[name][0], a = SHAPES[name][1], points = [];
@@ -39,6 +39,7 @@
         all('.wavy').forEach(wave);
     }
 
+    window.eosaShapes = draw;
     window.eosaWaves = function () { all('.wavy').forEach(wave); };
     addEventListener('resize', window.eosaWaves);
     document.addEventListener('htmx:load', draw);

@@ -18,9 +18,6 @@ import java.util.Map;
  */
 public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Handler {
 
-    private static final String THUMB_ACTIVE = "w-16 h-16 bg-bg-soft rounded-xl border-2 border-primary relative overflow-hidden flex-shrink-0 cursor-pointer";
-    private static final String THUMB_INACTIVE = "w-16 h-16 bg-bg-soft rounded-xl relative overflow-hidden flex-shrink-0 cursor-pointer";
-
     @Override
     public void handle(Context ctx) throws Exception {
         try {
@@ -34,7 +31,9 @@ public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Ha
                 Map<String, Object> image = new HashMap<>();
                 image.put("id", jewel.getImageIds().get(i).value());
                 // La vidéo, quand il y en a une, est affichée en premier : aucune image n'est alors choisie.
-                image.put("thumbClass", i == 0 && !hasVideo ? THUMB_ACTIVE : THUMB_INACTIVE);
+                boolean current = i == 0 && !hasVideo;
+                image.put("current", current);
+                image.put("shape", current ? "cookie9" : "circle");
                 image.put("position", i + 1);
                 images.add(image);
             }
@@ -72,7 +71,8 @@ public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Ha
             model.put("images", images);
             model.put("hasVideo", hasVideo);
             model.put("videoId", hasVideo ? jewel.getVideoId().value() : "");
-            model.put("videoThumbClass", THUMB_ACTIVE);
+            // Une seule photo sans vidéo : pas de vignettes à choisir.
+            model.put("hasThumbs", hasVideo || images.size() > 1);
             model.put("hasMedia", hasImages || hasVideo);
 
             ctx.render("jewel.mustache", model);

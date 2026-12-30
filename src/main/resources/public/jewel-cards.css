@@ -1,0 +1,20 @@
+/* Cartes des bijoux (grilles, fiche et accueil). Jetons : shell.css. Classes préfixées : la feuille vit aussi à côté de Tailwind. */
+.jw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jw{position:relative;min-width:0;background:var(--sc-low);color:var(--on-surface);border-radius:28px;padding:8px;font-family:'GSF',system-ui,sans-serif;font-variation-settings:'ROND' 100;line-height:1.5}
+.jw a{display:flex;flex-direction:column;gap:4px;color:inherit;text-decoration:none;border-radius:22px}
+.jw-photo{display:block;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--sc-highest)}
+.jw-photo img,.jw-photo video,.jw-photo svg{display:block;width:100%;height:100%;object-fit:cover}
+.jw-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 8px;padding:8px 8px 0}
+.jw-name{font-size:1.125rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.jw-price{font-weight:800;color:var(--primary);white-space:nowrap}
+.jw-tagline{font-size:.8125rem;color:var(--on-surface-v);padding:0 8px 8px}
+.jw .jw-play{position:absolute;top:16px;right:16px;width:48px;height:48px;border:0;border-radius:24px;background:var(--surface);color:var(--on-surface);display:grid;place-items:center;cursor:pointer}
+.jw-play .hidden{display:none}
+.jw-skel span{display:block;border-radius:8px;background:var(--sc-highest);animation:jw-pulse 1.5s ease-in-out infinite}
+.jw-skel .jw-photo{border-radius:22px}
+.jw-skel .jw-bar1{height:18px;width:70%;margin:12px 8px 0}
+.jw-skel .jw-bar2{height:12px;width:45%;margin:8px}
+@keyframes jw-pulse{50%{opacity:.5}}
+@media (min-width:600px){.jw-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+@media (min-width:1024px){.jw-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.jw-skel span{animation:none}}
