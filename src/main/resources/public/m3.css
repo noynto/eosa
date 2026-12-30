@@ -219,3 +219,12 @@ details[open]>summary::after{content:'−'}
   .gallery{position:sticky;top:24px}
   .stage{border-radius:48px}
 }
+
+/* Retour de paiement */
+.confirm{display:flex;flex-direction:column;gap:20px;overflow-wrap:anywhere}
+.confirm .mark{align-self:flex-start;width:96px;height:96px;background:var(--tertiary-c);color:var(--on-tertiary-c)}
+.confirm .mark svg{width:48px;height:48px}
+.confirm .display{font-size:clamp(2.5rem,7vw,4rem)}
+.timeline{list-style:none}
+.timeline>li{background:var(--sc);padding:16px 20px;border-radius:6px;display:flex;flex-direction:column}
+.timeline>li:first-child{border-radius:24px 24px 6px 6px}.timeline>li:last-child{border-radius:6px 6px 24px 24px}

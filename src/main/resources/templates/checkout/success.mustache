@@ -1,46 +1,39 @@
-{{> ../partials/header-main}}
+{{> ../partials/m3-head}}
 
-<section class="px-5 md:px-8 py-20 flex flex-col items-center text-center">
+<main id="main">
+    <div class="confirm">
     {{#isCompleted}}
-        <div class="w-16 h-16 rounded-full bg-success flex items-center justify-center mb-6">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-        </div>
-        <h1 class="font-serif text-4xl font-normal mb-3">Merci pour votre commande !</h1>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm mb-3">
-            Votre paiement a bien été reçu. Vous allez recevoir un e-mail de confirmation.
-        </p>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm mb-8">
-            Numéro de commande : <strong class="text-primary font-medium">{{orderNumber}}</strong>
-        </p>
+        <span class="shape mark" data-shape="cookie9" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+        <h1 class="display">Commande confirmée</h1>
+        <p>Merci ! Commande n° <b>{{orderNumber}}</b>. Votre paiement a bien été reçu, vous allez recevoir un e-mail de confirmation.</p>
         {{#hasItems}}
-            <div class="bg-bg-soft rounded-2xl px-6 py-5 mb-8 text-left w-full max-w-sm">
-                <div class="text-xs text-muted mb-3">Récapitulatif</div>
+        <section class="stack" aria-labelledby="recap">
+            <h2 class="title" id="recap">Récapitulatif</h2>
+            <div class="list">
                 {{#items}}
-                    <div class="flex justify-between items-baseline py-2 border-b border-bg-border last:border-0">
-                        <span class="text-sm">{{name}} × {{quantity}}</span>
-                        <span class="text-sm font-medium">{{lineTotal}} €</span>
-                    </div>
+                <div><span>{{name}} × {{quantity}}</span><span>{{lineTotal}} €</span></div>
                 {{/items}}
             </div>
+        </section>
         {{/hasItems}}
+        <section class="stack" aria-labelledby="next">
+            <h2 class="title" id="next">Et maintenant ?</h2>
+            <ol class="list timeline">
+                <li><b>1. Fabrication</b><span>48 heures ouvrées au plus, à la main à Nancy</span></li>
+                <li><b>2. Expédition</b><span>Sous 24 heures ouvrées, avec un e-mail de suivi</span></li>
+                <li><b>3. Livraison</b><span>À domicile, par Mondial Relay</span></li>
+            </ol>
+        </section>
+        <p class="muted">Un souci avec votre commande ? <a href="/contact">Écrivez-nous</a>, nous répondons sous 48 h.</p>
+        <a class="btn filled" href="/jewels">Continuer mes achats</a>
     {{/isCompleted}}
     {{^isCompleted}}
-        <div class="w-16 h-16 rounded-full bg-error flex items-center justify-center mb-6">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </div>
-        <h1 class="font-serif text-4xl font-normal mb-3">Paiement non confirmé</h1>
-        <p class="text-sm text-secondary leading-relaxed max-w-sm mb-8">
-            {{#isExpired}}
-                Cette session de paiement a expiré.
-            {{/isExpired}}
-            {{^isExpired}}
-                Le paiement n'a pas abouti.
-            {{/isExpired}}
-        </p>
+        <h1 class="headline">Commande non confirmée</h1>
+        <p>Nous n'avons pas pu confirmer votre paiement. Votre panier est conservé.</p>
+        <p>Si le montant a été débité, ne payez pas une seconde fois : <a href="/contact">écrivez-nous</a>, nous répondons sous 48 h.</p>
+        <a class="btn filled" href="/cart">Retourner au panier</a>
     {{/isCompleted}}
-    <a href="/jewels" class="bg-primary text-accent px-8 py-3.5 rounded-full text-sm font-medium hover:bg-primary-dark transition-colors">
-        Continuer mes achats
-    </a>
-</section>
+    </div>
+</main>
 
-{{> ../partials/footer-main}}
+{{> ../partials/m3-foot}}
