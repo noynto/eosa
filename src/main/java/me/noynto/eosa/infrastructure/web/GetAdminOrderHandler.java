@@ -6,6 +6,7 @@ import me.noynto.eosa.application.ReadOrder;
 import me.noynto.eosa.order.OrderState;
 import me.noynto.eosa.shared.OrderId;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +33,9 @@ public record GetAdminOrderHandler(
         model.put("title", "Commande " + order.getNumber());
         model.put("number", order.getNumber());
         model.put("state", OrderFormat.state(order.getState()));
+        model.put("stateCode", order.getState().name());
+        model.put("hasSteps", order.getState() != OrderState.CANCELLED);
+        model.put("steps", steps(order.getState(), order.isHandDelivery()));
         model.put("paidAt", OrderFormat.dateTime(order.getPaidAt()));
         model.put("showCraftingDeadline", order.getState() == OrderState.PAID);
         model.put("craftingDeadline", OrderFormat.dateTime(result.craftingDeadline()));
@@ -138,6 +142,22 @@ public record GetAdminOrderHandler(
         model.put("shippingAmount", OrderFormat.amount(order.getShippingAmount()));
         model.put("totalAmount", OrderFormat.amount(order.getTotalAmount()));
         ctx.render("admin/order.mustache", model);
+    }
+
+    /** Les étapes de la commande, pour la barre d'avancement ; une remise en main propre n'a pas d'expédition. */
+    private static List<Map<String, Object>> steps(OrderState state, boolean handDelivery) {
+        List<OrderState> path = handDelivery
+                ? List.of(OrderState.PAID, OrderState.CRAFTED, OrderState.DELIVERED)
+                : List.of(OrderState.PAID, OrderState.CRAFTED, OrderState.SHIPPED, OrderState.DELIVERED);
+        List<String> labels = handDelivery
+                ? List.of("Payée", "Fabriquée", "Remise")
+                : List.of("Payée", "Fabriquée", "Expédiée", "Livrée");
+        int reached = path.indexOf(state);
+        List<Map<String, Object>> steps = new ArrayList<>();
+        for (int i = 0; i < path.size(); i++) {
+            steps.add(Map.of("label", labels.get(i), "done", i <= reached, "current", i == reached));
+        }
+        return steps;
     }
 
     /** « Envoyé le 12 nov. 2026 à 10 h 15 » ou « Pas encore envoyé ». */

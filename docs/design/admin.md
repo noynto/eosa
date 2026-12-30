@@ -1,13 +1,48 @@
 # Design system : l'administration
 
-L'administration applique les [fondations](foundations.md) avec un niveau d'expression **excellent** au sens de Material 3 Expressive : les composants et motifs Material, des états d'interaction complets et la couleur de la marque comme couleur principale, toujours sans composant JavaScript. Les formes qui se transforment et les animations à ressort (niveau « transformationnel ») sont exclues. C'est un outil de travail : clarté, densité raisonnable et rapidité d'action priment.
+L'administration applique les [fondations](foundations.md) avec la méthode Material 3, sans bibliothèque de composants. C'est un outil de travail : une charge mentale faible, la clarté et la rapidité d'action priment sur l'expression.
 
-## Composants Material et leur équivalent
+Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres » et les commandes sont migrés ; le catalogue, les évènements, les collaborateurs, les codes de promotion, les cartes cadeau, les vidéos et la connexion sont encore en Tailwind.
+
+## Une page, une tâche
+
+- Une liste a sa page ; toucher un élément ouvre **sa** page. Jamais la liste et le détail sur le même écran, même sur ordinateur.
+- Une ligne de liste ne porte que ce qui permet de choisir : photo, nom, personne, échéance. L'état et le numéro n'apparaissent que quand la liste les mêle (« Toutes », recherche).
+- La recherche est repliée derrière une loupe.
+- La page d'un élément commence par l'action à faire maintenant ; le rare (e-mails, paiement, annulation) est replié dans un `details`.
+- Le tableau de bord ne montre que ce qui demande un geste (alerte et « À faire »). Les chiffres du mois et les offres sont sur la page « Chiffres ».
+
+## Socle
+
+| Fichier | Rôle |
+|---|---|
+| `partials/admin-nav`, `partials/admin-end` | Navigation commune à toutes les pages : rail complet et groupé (grand écran), rail court (écran moyen), barre du bas et panneau « Plus » (mobile), boîte de confirmation |
+| `public/admin-shell.css`, `public/admin-shell.js` | Style et script de cette navigation : rubrique active (`aria-current`), pastille des commandes à traiter, confirmation de `hx-confirm` (`data-ok` nomme le bouton, `data-danger` le signale), loupe |
+| `partials/admin-head`, `partials/admin-foot` | Page migrée : `shell.css`, `m3.css`, `admin-shell.css`, `admin.css`, sans Tailwind ; thème clair ou sombre selon le système |
+| `public/admin.css` | Composants des pages migrées |
+| `partials/header-admin`, `partials/footer-admin` | Page pas encore migrée : même navigation, contenu en Tailwind, thème clair imposé |
+
+`m3.css` porte des règles globales : ne pas reprendre ses noms de classes (`.confirm`, `.list`, `.line`, `.total`, `.field`, `.heading`) pour autre chose.
+
+## Composants des pages migrées
+
+| Composant | Classe | Règles |
+|---|---|---|
+| Titre de page | `.head` + `.headline` | Retour (`.icon-btn`) à gauche sur la page d'un élément |
+| Boutons | `.btn` de `m3.css`, `.big-btn` | Un seul bouton principal par écran |
+| Choix d'une liste | `.seg` | Des liens ; le choix courant a `aria-current="page"` |
+| Liste | `.items` > `.item` | Toute la ligne est le lien |
+| Tâche à faire | `.todo` + forme de `shapes.js` | Le nombre dans la forme, le libellé et l'échéance à côté |
+| État | `.state` | Information, jamais une action |
+| Étapes | `.steps-bar` | Où en est la commande |
+| Bloc | `.card`, `details.card` | Un bloc, un sujet |
+| Refus | `.msg.error` | Sous le formulaire, réponse 422 |
+| Attente | `.skel` | À la forme du contenu attendu |
+
+## Composants des pages pas encore migrées
 
 | Composant Material | Équivalent dans l'administration | Règles |
 |---|---|---|
-| Navigation drawer / rail | Colonne latérale (`aside`, ordinateur) + barre d'onglets défilante (mobile) dans `header-admin` | Rubriques groupées sous un surtitre (« Catalogue », « Ateliers ») ; rubrique active à signaler (`bg-bg-soft text-primary`) |
-| Top app bar | En-tête : logo, mention « Admin », lien « Voir le site » | Toujours visible, sans action métier |
 | Filled button | `bg-primary text-accent rounded-lg px-4 py-2.5 text-sm font-medium`, survol `bg-primary-dark` | Action principale d'un écran ou d'un bloc : une seule par bloc |
 | Outlined button | `border border-bg-border rounded-lg text-secondary`, survol `border-secondary` | Action secondaire (« Archiver ce lieu ») |
 | Text button | Lien souligné `text-secondary underline underline-offset-4` | Action discrète dans une ligne de liste (« Annuler ») |
@@ -15,7 +50,7 @@ L'administration applique les [fondations](foundations.md) avec un niveau d'expr
 | Card | Bloc `bg-bg border border-bg-border rounded-xl p-5` | Un bloc = un sujet = son propre formulaire et son enregistrement (comme les fiches bijou et lieu) |
 | List | Lignes `py-3 border-b border-bg-border last:border-0` | Texte principal `text-sm font-medium`, secondaire `text-xs text-secondary`, actions à droite (en dessous sur mobile) |
 | Text field (outlined) | `bg-bg-soft border rounded-lg px-3 py-2.5 text-sm`, étiquette `text-xs text-secondary` au-dessus | Contour au jeton `outline`, focus visible, message d'erreur dessous |
-| Dialog | Fenêtre modale (`fixed inset-0 bg-primary/30`) pour créer un élément ; boîte de confirmation de `footer-admin` pour `hx-confirm` | Titre, contenu court, actions alignées à droite (annuler à gauche de confirmer) |
+| Dialog | Fenêtre modale (`fixed inset-0 bg-primary/30`) pour créer un élément ; boîte de confirmation d'`admin-end` pour `hx-confirm` | Titre, contenu court, actions alignées à droite (annuler à gauche de confirmer) |
 | Snackbar | Message court dans le bloc concerné (« Sauvegardé ») | `role="status"`, couleur `success` ; une erreur reste affichée en `error` avec `role="alert"` |
 | Chip / Badge | Pastille `rounded-full border text-xs px-2` (« Archivé », « Annulée ») | Information d'état, jamais une action |
 | Progress indicator | Squelette `animate-pulse` | À la forme des lignes ou cartes attendues |

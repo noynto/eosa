@@ -1,0 +1,35 @@
+/* Navigation de l'administration, par-dessus shell.css. Aussi chargée par les pages encore en Tailwind : aucune
+   règle globale ici. */
+.rail,.bar,.top,.sheet,.adm-confirm{font-family:'GSF',system-ui,sans-serif;color:var(--on-surface);line-height:1.5;font-variation-settings:'ROND' 100}
+.rail svg,.bar svg,.sheet-nav svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wide-rail,.sheet-nav{display:flex;flex-direction:column;gap:2px}
+.rail.wide-rail{width:248px;align-items:stretch;padding:16px 12px;gap:2px}
+.wide-rail .logo{padding:0 12px;font-size:2rem;flex:none}
+.group-name{font-size:.75rem;font-weight:800;color:var(--on-surface-v);margin:0;padding:14px 16px 4px}
+.wide-rail a:not(.logo),.sheet-nav a{display:flex;align-items:center;gap:12px;min-height:44px;flex:none;padding:0 16px;border-radius:22px;font-weight:600;font-size:.875rem;text-decoration:none;color:var(--on-surface-v)}
+.wide-rail a:not(.logo):hover,.sheet-nav a:hover{background:var(--sc-highest)}
+.wide-rail a[aria-current=page],.sheet-nav a[aria-current=page]{background:var(--secondary-c);color:var(--on-secondary-c);font-weight:800}
+.rail.narrow-rail{display:none}
+.bar button{border:0;background:none;cursor:pointer;font-family:inherit}
+.count-badge{margin-left:auto;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--primary);color:var(--on-primary);font-size:.6875rem;font-weight:800;line-height:20px;text-align:center}
+.count-badge[hidden]{display:none}
+.nav-item .count-badge{position:absolute;top:-4px;right:4px}
+.shell{margin-left:248px}
+.top{max-width:1120px}
+.top .logo{display:none}
+.admin-tag{background:var(--primary);color:var(--on-primary);border-radius:8px;padding:2px 10px;font-size:.75rem;font-weight:800}
+.see-site{margin-left:auto}
+.adm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border:1px solid transparent;border-radius:24px;font:700 .875rem 'GSF',system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.adm-btn.filled{background:var(--primary);color:var(--on-primary)}
+.adm-btn.filled.danger{background:var(--error);color:var(--on-error)}
+.adm-btn.tonal{background:var(--secondary-c);color:var(--on-secondary-c)}
+.adm-btn.outlined{border-color:var(--outline);background:transparent;color:inherit}
+.rail :focus-visible,.bar :focus-visible,.top :focus-visible,.sheet :focus-visible,.adm-confirm :focus-visible{outline:3px solid var(--on-surface);outline-offset:2px}
+.sheet{width:100%;max-width:100%;max-height:80vh;margin:auto 0 0;padding:16px 16px 24px;border:0;border-radius:32px 32px 0 0;background:var(--sc-low)}
+.sheet form{display:flex;justify-content:flex-end;margin:0}
+.adm-confirm{width:min(460px,calc(100vw - 24px));margin:auto;padding:28px;border:0;border-radius:36px;background:var(--sc)}
+.adm-confirm p{margin:0 0 20px;font-size:1.125rem;font-weight:700}
+.adm-confirm-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.sheet::backdrop,.adm-confirm::backdrop{background:rgb(40 5 3/.45)}
+@media (max-width:839px){.shell{margin-left:104px}.rail.wide-rail{display:none}.rail.narrow-rail{display:flex}.narrow-rail button{border:0;background:none;cursor:pointer;font-family:inherit;color:var(--on-surface-v)}}
+@media (max-width:599px){.shell{margin-left:0}.rail.narrow-rail{display:none}.top .logo{display:inline-flex}}

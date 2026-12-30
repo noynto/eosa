@@ -355,14 +355,6 @@ public class Bootstrap {
         ReadDashboardTodo readDashboardTodo = new ReadDashboardTodo(orderProvider, clock);
         ReadDashboardAlerts readDashboardAlerts = new ReadDashboardAlerts(orderProvider, giftCardProvider, clock);
         ReadDashboardMonth readDashboardMonth = new ReadDashboardMonth(orderProvider, clock);
-        ReadDashboardLatestOrders readDashboardLatestOrders = new ReadDashboardLatestOrders(orderProvider);
-        ReadDashboardEvents readDashboardEvents = new ReadDashboardEvents(
-            eventProvider,
-            collaboratorProvider,
-            eventBookingProvider,
-            eventWaitlistEntryProvider,
-            clock
-        );
         ReadDashboardOffers readDashboardOffers = new ReadDashboardOffers(
             giftCardProvider,
             promoCodeProvider,
@@ -1054,15 +1046,11 @@ public class Bootstrap {
             });
             javalinConfig.routes.before(SecureRequestHandler.of(properties.adminBaseUrl()));
             javalinConfig.routes.get("/", new GetAdminDashboardHandler(clock));
+            javalinConfig.routes.get("/figures", new GetAdminFiguresHandler());
             // Les blocs du tableau de bord, chargés par htmx : un cas d'usage par bloc.
             javalinConfig.routes.get("/dashboard/alerts", new GetAdminDashboardAlertsHandler(readDashboardAlerts));
             javalinConfig.routes.get("/dashboard/todo", new GetAdminDashboardTodoHandler(readDashboardTodo));
             javalinConfig.routes.get("/dashboard/month", new GetAdminDashboardMonthHandler(readDashboardMonth));
-            javalinConfig.routes.get("/dashboard/orders", new GetAdminDashboardOrdersHandler(readDashboardLatestOrders));
-            javalinConfig.routes.get(
-                "/dashboard/events",
-                new GetAdminDashboardEventsHandler(readDashboardEvents, clock)
-            );
             javalinConfig.routes.get("/dashboard/offers", new GetAdminDashboardOffersHandler(readDashboardOffers));
             javalinConfig.routes.get(
                 "/images/{id}",

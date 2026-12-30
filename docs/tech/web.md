@@ -50,9 +50,10 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 |---|---|---|
 | GET/POST | `/sign-in` | Connexion (pose le cookie `identity-session-id`) |
 | GET | `/` | Tableau de bord : une coquille dont chaque bloc se charge par htmx, avec son propre cas d'usage |
-| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/orders`, `/dashboard/events`, `/dashboard/offers` | Blocs du tableau de bord (fragments htmx) : e-mails non partis (204 quand tout va bien), à faire (fabriquer, expédier, suivre), chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues), dernières commandes, prochains ateliers, cartes cadeau, codes de promotion et catalogue |
+| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/offers` | Fragments htmx : e-mails non partis (204 quand tout va bien) et à faire (fabriquer, expédier, suivre) pour le tableau de bord ; chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues) puis cartes cadeau, codes de promotion et catalogue pour « Chiffres » |
+| GET | `/figures` | Page « Chiffres » |
 | * | `/jewels*`, `/metal-colors*`, `/charms*` | Catalogue ; `PATCH /jewels/{id}/name` renomme un bijou (nom non vide, espaces retirés ; le titre de la fiche est remplacé par `hx-swap-oob`) ; `PATCH /jewels/{id}/published-at` corrige la date de publication d'un bijou déjà publié (un jour, jamais dans le futur) ; `POST` et `DELETE /jewels/{id}/video` envoient (multipart, MP4 en H.264 de 8 Mo au plus) ou retirent la vidéo d'un bijou |
-| GET | `/orders`, `/orders/{id}`, `/orders/badge` | Commandes : liste filtrée (état, recherche), détail, pastille « à fabriquer » du menu (fragment htmx) |
+| GET | `/orders`, `/orders/{id}`, `/orders/badge` | Commandes : liste filtrée (état, recherche), détail, pastille « à traiter » du menu (à fabriquer et à expédier) (fragment htmx) |
 | POST | `/orders/{id}/craft` | « Pièce fabriquée » : crée l'étiquette Mondial Relay (poids et dimensions du colis saisis) et passe la commande à fabriquée ; en cas d'échec, message en fragment (422) et la commande reste à fabriquer |
 | POST | `/orders/{id}/craft-hand-delivery`, `/orders/{id}/hand-over` | Remise en main propre : « Pièce fabriquée, remise en main propre » (fabriquée sans étiquette ni e-mail) puis « Remise effectuée » (fabriquée → livrée, sans expédition) ; en cas de refus, message en fragment (422) |
 | POST | `/orders/{id}/ship`, `/orders/{id}/deliver` | « Colis remis » (fabriquée → expédiée, e-mail de suivi à la cliente) et « Livrée » (expédiée → livrée) ; en cas de refus, message en fragment (422) |
@@ -85,10 +86,10 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Les modèles passés à `ctx.render(...)` sont des `Map<String, Object>` construites à la main dans chaque handler, sans classe de vue.
 - Mustache n'a pas de logique : tout ce qui se calcule (dates en français, comparaisons, pluriels, classes CSS conditionnelles) est préparé en Java avant le rendu.
 - Un `{{> partial}}` se résout depuis le dossier du template qui l'inclut : un template de `admin/` écrit `{{> ../partials/header-admin}}`.
-- Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
+- Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `admin-head`, `admin-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
 - Les templates de la boutique reçoivent `currentYear` (l'année de l'horloge, fuseau de Paris) pour le pied de page, ajoutée à chaque modèle par le `FileRenderer` de `Bootstrap`.
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
-- Les styles sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque).
+- Les pages de l'administration pas encore migrées sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque) ; les autres ont leurs feuilles (voir [administration](../design/admin.md#socle)).
 
 ## Socle des pages publiques
 
@@ -105,9 +106,9 @@ Toutes les pages publiques ont leur propre en-tête (`partials/m3-head`), leur s
 ## htmx
 
 - **Fragments** : une liste charge chaque carte par `hx-get=".../card" hx-trigger="load"` ; une carte peut se recharger d'elle-même (`hx-trigger="every 30s"`, cartes des sessions).
-- **Réponses de l'administration** : succès → `HX-Redirect` (aller sur une page) ou `HX-Refresh` (recharger) ; refus métier → statut 422 avec le fragment `partials/inline-error` rendu par `InlineError.render(ctx, e)`, affiché dans la cible (`hx-target`). Jamais de message concaténé dans du HTML en Java (voir [sécurité](security.md)). La configuration `htmx.config.responseHandling` de `header-admin` laisse afficher les réponses 422.
+- **Réponses de l'administration** : succès → `HX-Redirect` (aller sur une page) ou `HX-Refresh` (recharger) ; refus métier → statut 422 avec le fragment `partials/inline-error` rendu par `InlineError.render(ctx, e)`, affiché dans la cible (`hx-target`). Jamais de message concaténé dans du HTML en Java (voir [sécurité](security.md)). La configuration `htmx.config.responseHandling` de `public/admin-shell.js` laisse afficher les réponses 422.
 - **Appels complémentaires** : le handler d'une page n'appelle qu'un cas d'usage ; les informations d'un autre cas d'usage se chargent par un fragment htmx (voir [architecture](architecture.md#pages-composées-avec-htmx)).
-- **Confirmations** : `hx-confirm` ouvre la boîte de dialogue maison de `footer-admin` au lieu du `confirm()` du navigateur.
+- **Confirmations** : `hx-confirm` ouvre la boîte de dialogue maison d'`admin-end` au lieu du `confirm()` du navigateur.
 - **Formulaires publics** (réservation et liste d'attente d'une session) : envoyés par htmx (`hx-post`, `hx-target` sur leur bloc, `hx-swap="outerHTML"`). Un refus s'affiche sous le formulaire (`#form-error`, statut 422 et en-têtes `HX-Retarget` / `HX-Reswap` posés par `EventFormResponse`), et ce qui a été saisi reste en place ; un succès remplace le formulaire par sa confirmation. Le site a besoin de JavaScript pour s'afficher (Tailwind est compilé dans le navigateur), mais le formulaire garde `method="post"` : sans htmx, la même réponse arrive sur une page simple (`event-form-result`) avec un lien de retour. La page d'une session déclare `htmx.config.responseHandling` pour accepter les 422, comme l'administration.
 
 ## Liens envoyés par e-mail
