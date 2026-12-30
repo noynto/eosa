@@ -62,7 +62,7 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 | GET | `/orders/{id}/label` | PDF de l'étiquette (redirection vers l'adresse protégée du transporteur), commande fabriquée ou expédiée ; ne modifie rien |
 | * | `/promo-codes*` | Codes de promotion : en cours ou terminés (`?when=past`), création en deux étapes (`/promo-codes/new`), page d'un code, ses usages (`/promo-codes/{id}/usages`), une page par groupe de règles (`/promo-codes/{id}/edit/{discount,validity,limits}`, `PATCH`), activation et désactivation (`POST .../activate`, `.../deactivate`), suppression d'un code jamais utilisé (`DELETE`) |
 | * | `/collections*` | Collections : liste, création (`/collections/new`), récapitulatif, une page par partie (`/collections/{id}/edit/{info,media,jewels}`), modification (`PATCH`), vidéo et affiche (`POST .../media`, multipart, MP4 en H.264 de 8 Mo au plus), bijoux (`PATCH .../jewels`), publication et archivage (`POST .../publish`, `.../archive` ; la publication publie les bijoux en brouillon et est refusée si l'un est incomplet), suppression d'une collection non publiée (`DELETE`) ; `GET .../jewels` est le fragment htmx de la liste à cocher |
-| * | `/page-videos/{events,home,story}` | Vidéo d'une page (ateliers, section « Fabrication » de l'accueil, histoire) : consultation, envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
+| * | `/page-videos/{events,home,story}` | Vidéo d'une page (évènements, section « Fabrication » de l'accueil, histoire) : consultation, pages d'envoi (`.../add` pour l'accueil, `.../video`, `.../poster`), envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
 | GET | `/videos/{id}` | Vidéo d'une collection, par plage (même handler que la boutique), pour l'aperçu de la fiche |
 | * | `/gift-cards*` | Cartes cadeau : actives ou terminées (`?when=past`), carte offerte (`/gift-cards/new`, `POST`), page d'une carte, sous-pages `/gift-cards/{id}/{use,restore,journal,orders,recipient}`, recrédit (`POST .../restore`), débit à un évènement (`POST .../event`) et annulation (`POST .../void`) |
 | * | `/collaborators*` | Collaborateurs : liste, création (`/collaborators/new`), récapitulatif, une page par information (`/collaborators/{id}/edit/{info,address,contact,defaults,photo,account}`), `PATCH` (identité, `contact`, `defaults`, `stripe-account`), photo, archivage |
@@ -88,7 +88,7 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `admin-head`, `admin-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
 - Les templates de la boutique reçoivent `currentYear` (l'année de l'horloge, fuseau de Paris) pour le pied de page, ajoutée à chaque modèle par le `FileRenderer` de `Bootstrap`.
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
-- Les pages de l'administration pas encore migrées sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque) ; les autres ont leurs feuilles (voir [administration](../design/admin.md#socle)).
+- Les pages de l'administration ont leurs propres feuilles, sans Tailwind (voir [administration](../design/admin.md#socle)).
 
 ## Socle des pages publiques
 

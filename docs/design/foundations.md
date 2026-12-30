@@ -10,6 +10,8 @@ Principes :
 
 **Boutique passée au socle Material 3** : les pages publiques prennent leurs couleurs et la police Google Sans Flex de `public/shell.css`. Les tableaux ci-dessous décrivent `tailwind.config.js`, qui reste la référence des pages de l’administration pas encore [migrées](admin.md).
 
+**Tailwind n'est plus utilisé** : l'administration est elle aussi passée au socle de `public/shell.css`. Les tableaux et règles ci-dessous qui citent `tailwind.config.js` restent à réécrire, et ses fichiers à retirer.
+
 ## Couleurs
 
 Chaque couleur a un rôle Material ; on choisit une couleur par son rôle, jamais par son apparence.

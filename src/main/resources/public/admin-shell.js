@@ -140,6 +140,15 @@
             .then(function () { button.textContent = button.getAttribute('data-copied') || 'Lien copié'; });
     });
 
+    // Le champ de fichier est invisible : le nom choisi s'écrit dans sa zone, pour les envois en plusieurs champs.
+    document.addEventListener('change', function (event) {
+        var zone = event.target.type === 'file' && event.target.closest('.file.drop');
+        if (!zone) return;
+        var note = zone.querySelector('[data-picked]');
+        var file = event.target.files[0];
+        note.textContent = file ? file.name : note.getAttribute('data-picked');
+    });
+
     // Message de réussite (data-done) : gardé le temps du changement de page, ou montré tout de suite.
     var timer;
     function snack(text) {

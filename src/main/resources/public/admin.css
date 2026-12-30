@@ -121,6 +121,17 @@ details.card>summary::after{content:'▾'}details.card[open]>summary::after{cont
 .wizard-step legend{margin-bottom:16px;padding:0}.wizard-step legend .help{display:block}
 .card .stack{gap:12px}
 
+/* Vidéos des pages et connexion */
+.file.drop{flex-direction:column;gap:6px;min-height:160px;overflow-wrap:anywhere}
+.file.drop small{font-weight:600;color:var(--on-surface-v)}
+main.sign-in{max-width:960px;min-height:100vh;display:grid;gap:48px;align-content:center;align-items:center;padding-top:24px;padding-bottom:24px}
+.wordmark{font-family:'Bagel Fat One',cursive;font-size:2.5rem;line-height:1;color:var(--primary)}
+.sign-in-photo{display:none;width:100%;height:560px;object-fit:cover;border-radius:48px 160px 48px 48px}
+.password{position:relative}
+.password input{padding-right:104px}
+.password button{position:absolute;right:8px;top:50%;translate:0 -50%;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--sc-highest);font:inherit;font-weight:800;font-size:.8125rem;color:inherit;cursor:pointer}
+@media (min-width:840px){main.sign-in{grid-template-columns:repeat(2,minmax(0,1fr))}.sign-in-photo{display:block}}
+
 @media (max-width:839px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:600px){.photos{grid-template-columns:repeat(3,minmax(0,1fr))}.snack{bottom:24px}}
 @media (max-width:599px){main.admin{padding:8px 16px 96px}.search{flex-direction:column}.search .btn{width:100%}}

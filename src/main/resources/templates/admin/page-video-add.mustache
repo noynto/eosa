@@ -1,0 +1,14 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="{{path}}" aria-label="Retour">←</a><h1 class="headline">Ajouter la vidéo</h1></div>
+</div>
+<p class="help">Gardez le sujet au centre : l'image est recadrée.</p>
+<form class="stack" hx-post="{{path}}" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type=submit]" hx-target="#form-error" hx-swap="innerHTML" data-done="Vidéo en ligne">
+    <label class="file drop"><span>1. Choisir la vidéo</span><small data-picked="MP4 (H.264), 8 Mo au plus, sans son">MP4 (H.264), 8 Mo au plus, sans son</small><input type="file" name="video" accept="video/mp4" required></label>
+    <label class="file drop"><span>2. Choisir l'affiche</span><small data-picked="L'image montrée avant la lecture">L'image montrée avant la lecture</small><input type="file" name="poster" accept="image/jpeg,image/png,image/webp,image/avif" required></label>
+    <p class="help">Les personnes qu'on reconnaît à l'image doivent avoir donné leur accord.</p>
+    <p class="sending" role="status">Envoi en cours… Gardez la page ouverte.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Mettre en ligne</button>
+</form>
+{{> ../partials/admin-foot}}

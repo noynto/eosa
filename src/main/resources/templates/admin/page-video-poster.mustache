@@ -1,0 +1,12 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="{{path}}" aria-label="Retour">←</a><h1 class="headline">Remplacer l'affiche</h1></div>
+</div>
+{{#posterId}}<img class="wide-img" src="/images/{{posterId}}" alt="Affiche actuelle">{{/posterId}}
+<form class="stack upload" hx-post="{{path}}" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Affiche remplacée">
+    <label class="file drop"><span>Choisir la nouvelle affiche</span><small data-picked="JPEG, PNG, WebP ou AVIF">JPEG, PNG, WebP ou AVIF</small><input type="file" name="poster" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+    <p class="sending" role="status">Envoi en cours… Gardez la page ouverte.</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">Elle est envoyée dès que vous la choisissez.</p>
+{{> ../partials/admin-foot}}

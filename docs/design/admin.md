@@ -2,7 +2,7 @@
 
 L'administration applique les [fondations](foundations.md) avec la méthode Material 3, sans bibliothèque de composants. C'est un outil de travail : une charge mentale faible, la clarté et la rapidité d'action priment sur l'expression.
 
-Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres », les commandes, le catalogue (bijoux, collections, couleurs de métal, breloques), les évènements, les collaborateurs, les codes de promotion et les cartes cadeau sont migrés ; les vidéos et la connexion sont encore en Tailwind.
+Toute l'administration est en Material 3 Expressive : aucune page ne charge plus Tailwind.
 
 ## Une page, une tâche
 
@@ -12,6 +12,8 @@ Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmati
 - La page d'un bijou ou d'une collection est un récapitulatif : chaque ligne ouvre la page d'une seule information, avec un seul bouton « Enregistrer » qui ramène au récapitulatif. En haut, ce qu'il reste à faire avant de publier.
 - La page d'un code met en tête la remise et « Copier le code » ; celle d'une carte cadeau, le solde et « Utiliser à un évènement ». Les listes des codes et des cartes séparent ce qui sert encore de ce qui est terminé (`?when=past`) ; la liste des cartes se filtre à la saisie (`data-find`), par la fin du code, le code entier ou l'e-mail.
 - Une confirmation qui engage un montant le reprend : `data-fill` remplace `{champ}` dans la question de `hx-confirm` par la saisie.
+- Un fichier part dès qu'il est choisi (`.upload`) ; quand une page en demande deux (vidéo et affiche de l'accueil), un bouton les envoie ensemble et chaque zone affiche le nom choisi (`.file.drop`).
+- La connexion (`sign-in.mustache`) a sa propre page, sans navigation.
 - Un état se change par un bouton qui nomme l'action (« Publier », « Archiver »), jamais par une liste déroulante.
 - Un élément se crée sur sa propre page (`/jewels/new`…), pas dans une fenêtre. Un évènement se crée en trois étapes (`data-wizard`), pré-remplies avec les habitudes du collaborateur.
 - La page d'un évènement met en tête ce qui compte selon le moment : les inscrites avant, le pointage pendant, le versement après. Le pointage a sa page, avec « Présente » et « Absente » sur chaque nom.
@@ -24,13 +26,12 @@ Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmati
 |---|---|
 | `partials/admin-nav`, `partials/admin-end` | Navigation commune à toutes les pages : rail complet et groupé (grand écran), rail court (écran moyen), barre du bas et panneau « Plus » (mobile), boîte de confirmation |
 | `public/admin-shell.css`, `public/admin-shell.js` | Style et script de cette navigation : rubrique active (`aria-current`), pastille des commandes à traiter, confirmation de `hx-confirm` (`data-ok` nomme le bouton, `data-danger` le signale), loupe |
-| `partials/admin-head`, `partials/admin-foot` | Page migrée : `shell.css`, `m3.css`, `admin-shell.css`, `admin.css`, sans Tailwind ; thème clair ou sombre selon le système |
-| `public/admin.css` | Composants des pages migrées |
-| `partials/header-admin`, `partials/footer-admin` | Page pas encore migrée : même navigation, contenu en Tailwind, thème clair imposé |
+| `partials/admin-head`, `partials/admin-foot` | Chaque page : `shell.css`, `m3.css`, `admin-shell.css`, `admin.css`, thème clair ou sombre selon le système |
+| `public/admin.css` | Composants des pages |
 
 `m3.css` porte des règles globales : ne pas reprendre ses noms de classes (`.confirm`, `.list`, `.line`, `.total`, `.field`, `.heading`) pour autre chose.
 
-## Composants des pages migrées
+## Composants des pages
 
 | Composant | Classe | Règles |
 |---|---|---|

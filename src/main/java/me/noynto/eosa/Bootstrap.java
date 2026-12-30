@@ -1329,7 +1329,10 @@ public class Bootstrap {
                 "/events",
                 new CreateEventHandler(createEvent)
             );
-            javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo));
+            javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/add", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-add.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/video", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-video.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/poster", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-poster.mustache"));
             javalinConfig.routes.post("/page-videos/{page}", new UploadPageVideoHandler(uploadPageVideo));
             javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
             // Avant « /events/{id} » : « new » ne doit pas être pris pour un identifiant.

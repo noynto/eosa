@@ -1,4 +1,4 @@
-/* Navigation de l'administration, par-dessus shell.css. Aussi chargée par les pages encore en Tailwind : aucune
+/* Navigation de l'administration, par-dessus shell.css : aucune
    règle globale ici. */
 .rail,.bar,.top,.sheet,.adm-confirm{font-family:'GSF',system-ui,sans-serif;color:var(--on-surface);line-height:1.5;font-variation-settings:'ROND' 100}
 .rail svg,.bar svg,.sheet-nav svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
