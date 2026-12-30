@@ -20,7 +20,8 @@ public record UpdatePromoCodeHandler(UpdatePromoCode updatePromoCode) implements
                     form.maxUses(),
                     form.minimumAmount()
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/promo-codes/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

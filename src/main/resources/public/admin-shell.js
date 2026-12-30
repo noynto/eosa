@@ -43,7 +43,12 @@
         if (elt.tagName === 'FORM' && !elt.reportValidity()) return;
         var dialog = document.getElementById('confirm-dialog');
         var ok = document.getElementById('confirm-dialog-ok');
-        document.getElementById('confirm-dialog-question').textContent = event.detail.question;
+        // data-fill : « {champ} » dans la question reprend ce qui est saisi dans le formulaire.
+        var question = event.detail.question;
+        if (elt.hasAttribute('data-fill')) {
+            question = question.replace(/\{(\w+)\}/g, function (all, name) { return elt.elements[name].value.trim(); });
+        }
+        document.getElementById('confirm-dialog-question').textContent = question;
         ok.textContent = elt.getAttribute('data-ok') || 'Confirmer';
         ok.classList.toggle('danger', elt.hasAttribute('data-danger'));
         dialog.returnValue = '';
@@ -60,6 +65,24 @@
             form.hidden = !form.hidden;
             button.setAttribute('aria-expanded', String(!form.hidden));
             if (!form.hidden) form.querySelector('input').focus();
+        });
+    });
+
+    // Filtre une liste à la saisie ; un code complet retrouve sa carte par ses derniers caractères.
+    all('[data-find]').forEach(function (input) {
+        var list = document.getElementById(input.getAttribute('data-find'));
+        var none = document.getElementById(list.id + '-none');
+        input.addEventListener('input', function () {
+            var query = input.value.trim().toLowerCase();
+            var found = 0;
+            Array.prototype.forEach.call(list.children, function (row) {
+                var end = (row.dataset.codeEnd || '').toLowerCase();
+                var match = row.textContent.toLowerCase().indexOf(query) >= 0
+                    || (end !== '' && query.length > end.length && query.slice(-end.length) === end);
+                row.hidden = !match;
+                if (match) found++;
+            });
+            none.hidden = found > 0;
         });
     });
 
@@ -114,7 +137,7 @@
         var button = event.target.closest('[data-copy]');
         if (!button) return;
         navigator.clipboard.writeText(document.getElementById(button.getAttribute('data-copy')).textContent.trim())
-            .then(function () { button.textContent = 'Lien copié'; });
+            .then(function () { button.textContent = button.getAttribute('data-copied') || 'Lien copié'; });
     });
 
     // Message de réussite (data-done) : gardé le temps du changement de page, ou montré tout de suite.

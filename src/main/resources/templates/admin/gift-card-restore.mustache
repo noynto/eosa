@@ -1,0 +1,12 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/gift-cards/{{giftCardId}}" aria-label="Retour">←</a><h1 class="headline">Recréditer</h1></div>
+</div>
+<p class="help">Après l'annulation d'une commande payée en partie avec la carte (le remboursement Stripe ne rend pas sa part), ou pour corriger un débit.</p>
+<form class="stack" hx-post="/gift-cards/{{giftCardId}}/restore" hx-confirm="Recréditer cette carte de {amount} € ?" data-ok="Recréditer" data-fill hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Carte recréditée">
+    <div class="field price-field"><label for="amount">Montant (€)</label><input id="amount" name="amount" value="" type="text" inputmode="decimal" required></div>
+    <div class="field"><label for="reason">Motif</label><input id="reason" name="reason" value="" type="text" required maxlength="200" placeholder="ex. Commande EOSA-2026-0009 annulée"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Recréditer</button>
+</form>
+{{> ../partials/admin-foot}}

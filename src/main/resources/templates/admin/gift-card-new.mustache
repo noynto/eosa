@@ -1,0 +1,14 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/gift-cards" aria-label="Retour">←</a><h1 class="headline">Offrir une carte</h1></div>
+</div>
+<p class="help">Sans paiement : geste commercial ou lot de concours. Elle est envoyée par e-mail dans les 5 minutes.</p>
+<form class="stack" hx-post="/gift-cards" hx-confirm="Offrir une carte de {amount} € à {recipientEmail} ?" data-ok="Offrir la carte" data-fill hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Carte offerte">
+    <div class="field price-field"><label for="amount">Montant (€)</label><input id="amount" name="amount" value="" type="text" inputmode="decimal" required></div>
+    <div class="field"><label for="recipientEmail">E-mail de la personne qui la reçoit</label><input id="recipientEmail" name="recipientEmail" value="" type="email" required maxlength="200"></div>
+    <div class="field"><label for="recipientFirstName">Prénom (facultatif)</label><input id="recipientFirstName" name="recipientFirstName" value="" type="text" maxlength="200"></div>
+    <div class="field"><label for="reason">Motif (écrit dans le journal)</label><input id="reason" name="reason" value="" type="text" required maxlength="200" placeholder="ex. Lot du concours de janvier"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Offrir la carte</button>
+</form>
+{{> ../partials/admin-foot}}

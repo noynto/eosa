@@ -1,0 +1,10 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/gift-cards/{{giftCardId}}" aria-label="Retour">←</a><h1 class="headline">Bénéficiaire</h1></div>
+</div>
+<dl class="card kv">
+    {{#buyerFirstName}}<dt>Prénom</dt><dd>{{buyerFirstName}}</dd>{{/buyerFirstName}}
+    {{#buyerEmail}}<dt>E-mail</dt><dd>{{buyerEmail}}</dd>{{/buyerEmail}}
+    <dt>Créée le</dt><dd>{{createdAt}}</dd>
+</dl>
+{{> ../partials/admin-foot}}

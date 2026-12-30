@@ -1,0 +1,12 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/promo-codes/{{promoCodeId}}" aria-label="Retour">←</a><h1 class="headline">Usages</h1></div>
+</div>
+<p class="muted">{{code}} · {{totalDiscount}} de remise. Une commande annulée garde son usage.</p>
+<ul class="items">
+    {{#orders}}
+    <li><a class="item" href="/orders/{{id}}"><span class="mid"><b>{{number}}</b><span>{{paidAt}} · −{{discount}}</span><span>Total {{total}}</span></span><span class="state {{stateStyle}}">{{state}}</span></a></li>
+    {{/orders}}
+</ul>
+{{^hasOrders}}<div class="empty"><p>Aucune commande n'a encore utilisé ce code.</p></div>{{/hasOrders}}
+{{> ../partials/admin-foot}}

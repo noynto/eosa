@@ -2,7 +2,7 @@
 //
 // Bump VERSION whenever this file changes, or whenever a precached file (PRECACHE below, like
 // offline.html) changes: the new worker then replaces the old one and deletes its caches.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const STATIC_CACHE = `eosa-admin-static-${VERSION}`;
 const IMAGE_CACHE = `eosa-admin-images-${VERSION}`;
 const OFFLINE_URL = '/offline.html';

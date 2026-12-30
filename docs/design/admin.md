@@ -2,7 +2,7 @@
 
 L'administration applique les [fondations](foundations.md) avec la méthode Material 3, sans bibliothèque de composants. C'est un outil de travail : une charge mentale faible, la clarté et la rapidité d'action priment sur l'expression.
 
-Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres », les commandes, le catalogue (bijoux, collections, couleurs de métal, breloques), les évènements et les collaborateurs sont migrés ; les codes de promotion, les cartes cadeau, les vidéos et la connexion sont encore en Tailwind.
+Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmation), le tableau de bord, « Chiffres », les commandes, le catalogue (bijoux, collections, couleurs de métal, breloques), les évènements, les collaborateurs, les codes de promotion et les cartes cadeau sont migrés ; les vidéos et la connexion sont encore en Tailwind.
 
 ## Une page, une tâche
 
@@ -10,6 +10,8 @@ Elle migre vers Material 3 Expressive par lots. Le socle (navigation, confirmati
 - Une ligne de liste ne porte que ce qui permet de choisir : photo, nom, personne, échéance. L'état et le numéro n'apparaissent que quand la liste les mêle (« Toutes », recherche).
 - La recherche est repliée derrière une loupe.
 - La page d'un bijou ou d'une collection est un récapitulatif : chaque ligne ouvre la page d'une seule information, avec un seul bouton « Enregistrer » qui ramène au récapitulatif. En haut, ce qu'il reste à faire avant de publier.
+- La page d'un code met en tête la remise et « Copier le code » ; celle d'une carte cadeau, le solde et « Utiliser à un évènement ». Les listes des codes et des cartes séparent ce qui sert encore de ce qui est terminé (`?when=past`) ; la liste des cartes se filtre à la saisie (`data-find`), par la fin du code, le code entier ou l'e-mail.
+- Une confirmation qui engage un montant le reprend : `data-fill` remplace `{champ}` dans la question de `hx-confirm` par la saisie.
 - Un état se change par un bouton qui nomme l'action (« Publier », « Archiver »), jamais par une liste déroulante.
 - Un élément se crée sur sa propre page (`/jewels/new`…), pas dans une fenêtre. Un évènement se crée en trois étapes (`data-wizard`), pré-remplies avec les habitudes du collaborateur.
 - La page d'un évènement met en tête ce qui compte selon le moment : les inscrites avant, le pointage pendant, le versement après. Le pointage a sa page, avec « Présente » et « Absente » sur chaque nom.

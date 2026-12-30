@@ -1206,10 +1206,10 @@ public class Bootstrap {
                 "/promo-codes",
                 new CreatePromoCodeHandler(createPromoCode)
             );
-            javalinConfig.routes.get(
-                "/promo-codes/{id}",
-                new GetAdminPromoCodeHandler(readPromoCode, clock)
-            );
+            javalinConfig.routes.get("/promo-codes/new", new GetAdminFormHandler("admin/promo-code-new.mustache", "Nouveau code"));
+            javalinConfig.routes.get("/promo-codes/{id}", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code.mustache"));
+            javalinConfig.routes.get("/promo-codes/{id}/usages", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code-usages.mustache"));
+            javalinConfig.routes.get("/promo-codes/{id}/edit/{section}", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code-edit.mustache"));
             javalinConfig.routes.patch(
                 "/promo-codes/{id}",
                 new UpdatePromoCodeHandler(updatePromoCode)
@@ -1234,10 +1234,13 @@ public class Bootstrap {
                 "/gift-cards",
                 new IssueGiftCardHandler(issueGiftCardByAdmin)
             );
-            javalinConfig.routes.get(
-                "/gift-cards/{id}",
-                new GetAdminGiftCardHandler(readGiftCard, clock)
-            );
+            javalinConfig.routes.get("/gift-cards/new", new GetAdminFormHandler("admin/gift-card-new.mustache", "Offrir une carte"));
+            javalinConfig.routes.get("/gift-cards/{id}", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/use", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-use.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/restore", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-restore.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/journal", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-journal.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/orders", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-orders.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/recipient", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-recipient.mustache"));
             javalinConfig.routes.post(
                 "/gift-cards/{id}/void",
                 new VoidGiftCardHandler(voidGiftCard)
