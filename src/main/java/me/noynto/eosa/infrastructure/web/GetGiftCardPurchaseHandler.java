@@ -7,7 +7,8 @@ public record GetGiftCardPurchaseHandler(GiftCardPurchasePage page) implements H
 
     @Override
     public void handle(Context ctx) {
-        page.render(ctx, null, null, null, null, null);
+        // 50 € coché à l'arrivée : l'aperçu de la carte montre un montant.
+        page.render(ctx, null, "50", null, null, null);
     }
 
 }

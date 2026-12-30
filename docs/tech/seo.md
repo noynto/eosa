@@ -8,9 +8,9 @@ Ce que le site fait pour être bien compris par les moteurs de recherche, les r�
 |---|---|---|
 | `robots.txt` | `Bootstrap` | Exclut le panier, le paiement et les pages des liens d'e-mail ; indique le sitemap |
 | `sitemap.xml` | `GetSitemapHandler`, cas d'usage `ReadSitemap` | Pages fixes, bijoux publiés, sessions d'atelier pas encore terminées |
-| Titre, description, URL canonique | `partials/header-main` | Renseignés par chaque handler (`title`, `description`, `canonicalUrl`) |
-| Partage (Open Graph, Twitter) | `partials/header-main` | Image (`ogImageUrl`), langue `fr_FR`, grande image sur X |
-| Données structurées | `partials/header-main`, `JsonLd` | Voir ci-dessous |
+| Titre, description, URL canonique | `partials/m3-head` | Renseignés par chaque handler (`title`, `description`, `canonicalUrl`) |
+| Partage (Open Graph, Twitter) | `partials/m3-head` | Image (`ogImageUrl`), langue `fr_FR`, grande image sur X |
+| Données structurées | `partials/m3-head`, `JsonLd` | Voir ci-dessous |
 | Pages privées non indexées | `noindex` | Liens d'e-mail, page « demande envoyée », sessions terminées, connexion |
 
 ### Données structurées (schema.org)

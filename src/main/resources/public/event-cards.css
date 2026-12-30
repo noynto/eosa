@@ -1,0 +1,24 @@
+/* Cartes des évènements (liste et accueil). Jetons : shell.css. Classes préfixées : la feuille vit aussi à côté de Tailwind. */
+.ev-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}
+.ev{background:var(--sc);color:var(--on-surface);border-radius:36px;padding:12px;display:flex;flex-direction:column;font-family:'GSF',system-ui,sans-serif;font-variation-settings:'ROND' 100;line-height:1.5}
+.ev-photo{position:relative;display:block;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:var(--sc-highest)}
+.ev-photo img{width:100%;height:100%;object-fit:cover}
+.ev-date{position:absolute;left:12px;top:12px;width:76px;height:76px;display:grid;place-content:center;text-align:center;line-height:1;background:var(--primary);color:var(--on-primary)}
+.ev-date b{font-size:1.75rem;font-weight:800}.ev-date small{font-size:.75rem;font-weight:800;text-transform:uppercase}
+.ev-body{display:flex;flex-direction:column;flex:1;gap:4px;padding:16px 12px 8px}
+.ev-label{font-size:.8125rem;font-weight:700;color:var(--on-surface-v)}
+.ev-name{font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.ev-name a{display:inline-block;padding:8px 0;margin:-8px 0}
+.ev-meta{font-size:.875rem;color:var(--on-surface-v)}
+.ev-foot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:.875rem}
+.ev .wavy{width:100%;height:16px;display:block;overflow:visible}
+.ev .wavy path{fill:none;stroke-width:6;stroke-linecap:round}
+.ev .wavy .on{stroke:var(--primary)}.ev .wavy .off{stroke:var(--outline)}
+.ev a{color:inherit;text-decoration:none}
+.ev a.ev-btn{color:var(--on-secondary-c)}.ev a.ev-btn.outlined{color:inherit}
+.ev-btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 20px;border-radius:24px;font-weight:700;text-align:center;background:var(--secondary-c);color:var(--on-secondary-c);transition:border-radius .35s cubic-bezier(.34,1.4,.5,1)}
+.ev-btn:active{border-radius:12px}
+.ev-btn.outlined{background:none;color:inherit;border:1px solid var(--outline)}
+.ev-loading{min-height:26rem;animation:ev-pulse 1.4s ease-in-out infinite}
+@keyframes ev-pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.ev-loading{animation:none}.ev-btn{transition:none}}

@@ -1,6 +1,26 @@
 # Design system : la boutique
 
-La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. **Exception** : la page d'un évènement et celle d'une réservation suivent Material 3 Expressive (voir [collaborations](../specs/workshop-collaboration.md)). C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
+La boutique applique les [fondations](foundations.md) avec un niveau d'expression **fondamental** au sens de Material 3 Expressive : les jetons, les états et l'accessibilité, mais ni formes qui se transforment, ni couleurs vives, ni animations à ressort. La boutique passe **progressivement à Material 3 Expressive** (voir ci-dessous) ; les motifs Tailwind décrits plus bas datent d'avant ce passage. C'est la vitrine d'un artisan bijoutier : les photos des bijoux et des lieux sont le sujet, l'interface s'efface derrière elles.
+
+## Passage à Material 3 Expressive
+
+| Étape | Pages | État |
+|---|---|---|
+| Socle | Navigation, panier en haut à droite, bannière de livraison, pied de page, couleurs et police | en place |
+| Évènements | Liste, cartes (liste et accueil), page d'un évènement, réservation | en place |
+| Achat | Panier, retour de paiement (commande et carte cadeau) | en place |
+| Bijoux | Fiche et grilles (les cartes servent aussi à l'accueil) | en place |
+| Accueil | Toute la page | en place |
+| Autres pages | Carte cadeau (achat et carte reçue), histoire, questions, contact, livraison, retours, pages légales | en place |
+
+- **Socle** (`public/shell.css`, `public/shell.js`, `partials/shell-top` et `shell-bottom`) : commun à toutes les pages publiques. Cinq destinations (Boutique, Bijoux, Évènements, Cadeau, Histoire) : rail à gauche à partir de 600 px, barre en bas en dessous. Colliers et Bracelets sont dans le pied de page.
+- **Pages en Material 3** (`partials/m3-head`, `public/m3.css`) : sans Tailwind, thèmes clair et sombre.
+- **Toutes les pages publiques** sont passées à Material 3 : Tailwind ne sert plus qu'à l'administration.
+- **Grilles de bijoux** : filtres Tous / Colliers / Bracelets (des liens vers les trois pages), 2, 3 puis 4 colonnes ; message dédié pour une catégorie vide et pour une carte qui ne se charge pas. La carte (`partials/jewel-card`, `public/jewel-cards.css`) est la même sur les grilles, la fiche et l'accueil.
+- **Accueil** : hero en deux panneaux (texte, puis vidéo de la collection ou photo), tuiles « Nos univers », bande « Fabrication » quand il y a une vidéo, nouveautés, bandes « carte cadeau » et « atelier de Nancy », puis les prochains évènements. Ces règles remplacent, pour cette page, les motifs « Hero de l'accueil », « Bande éditoriale » et « En-tête de section » ci-dessous.
+- **Aide et pages légales** : une colonne de lecture, avec des onglets entre les pages d'un même groupe (`partials/nav-help`, `nav-legal`) ; les questions fréquentes sont repliées et rangées par thème.
+- **Carte cadeau** : aperçu qui suit le montant, erreurs sous chaque champ et récapitulatif en haut (`public/gift-card.js`) ; la carte reçue s'imprime sur fond clair.
+- **Fiche d'un bijou** : galerie avec bouton d'agrandissement (ou de lecture pour la vidéo) et vignettes, métal en boutons groupés, breloques en cartes, « Ajouter au panier » avec le prix total. Sous 600 px, ce bouton reste fixé au-dessus de la barre de navigation ; deux colonnes à partir de 1024 px. Ces règles remplacent, pour ces pages, les motifs « Image agrandie », « Choix d'une option » et « Carte » ci-dessous.
 
 ## Ce qu'on prend à Material, ce qu'on laisse
 

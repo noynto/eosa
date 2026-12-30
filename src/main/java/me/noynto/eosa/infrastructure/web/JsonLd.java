@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Structured data (schema.org) for search engines, written in the {@code <head>} by {@code header-main} from the
+ * Structured data (schema.org) for search engines, written in the {@code <head>} by {@code m3-head} from the
  * {@code jsonLd} entry of the model.
  * <p>
  * Gson escapes {@code <}, {@code >}, {@code &}, {@code =} and {@code '} as {@code <}…: the JSON can be written

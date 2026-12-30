@@ -18,7 +18,7 @@ import java.util.Map;
  */
 public class MailTemplates {
 
-    private static final String LOGO_PATH = "/mail/logo.png";
+    private static final String LOGO_PATH = "/mail/logo-transparent.png";
 
     private final MustacheFactory mustacheFactory = new DefaultMustacheFactory("templates");
     private final String baseUrl;

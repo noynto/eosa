@@ -1,34 +1,31 @@
-{{> partials/header-main}}
+{{> partials/m3-head}}
 
-<div class="px-5 md:px-8 py-12 max-w-3xl mx-auto">
-
-    <h1 class="font-serif text-4xl font-normal mb-10">Livraison</h1>
-
-    <div class="flex flex-col gap-10 text-sm text-secondary leading-relaxed">
+<main id="main" class="wide">
+<div class="column prose">
+    <h1 class="headline">Livraison</h1>
+    {{> partials/nav-help}}
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Zone de livraison</h2>
+            <h2 class="title">Zone de livraison</h2>
             <p>Nous livrons actuellement en France, en Belgique et au Luxembourg.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Transporteur et délais</h2>
+            <h2 class="title">Transporteur et délais</h2>
             <p>Chaque pièce est fabriquée à la commande dans notre atelier à Nancy. Comptez 48 heures ouvrées au maximum pour la fabrication, puis 24 heures ouvrées pour l'expédition, soit un envoi sous 72 heures ouvrées au plus après validation du paiement (hors week-ends et jours fériés).</p>
-            <p class="mt-3">Votre colis est ensuite livré à domicile par <strong class="text-primary font-medium">Mondial Relay</strong>.</p>
+            <p>Votre colis est ensuite livré à domicile par <strong>Mondial Relay</strong>.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Suivi de commande</h2>
+            <h2 class="title">Suivi de commande</h2>
             <p>Vous recevez un e-mail de confirmation dès le paiement. Quand votre colis est remis au transporteur, un second e-mail vous donne son numéro de suivi et un lien pour suivre sa livraison.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Frais de livraison</h2>
+            <h2 class="title">Frais de livraison</h2>
             <p>Les frais de livraison s'élèvent à {{shippingAmount}} € et sont offerts dès {{freeThreshold}} € d'achat. Le montant est calculé automatiquement dans votre panier.</p>
         </section>
-
-    </div>
-
 </div>
+</main>
 
-{{> partials/footer-main}}
+{{> partials/m3-foot}}

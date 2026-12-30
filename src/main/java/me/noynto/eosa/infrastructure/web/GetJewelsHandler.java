@@ -22,7 +22,14 @@ public record GetJewelsHandler(
         var jewelIds = readJewelIds.handle(new ReadJewelIds.Query(Set.of(JewelState.PUBLISHED), categories)).jewelIds();
         Map<String, Object> model = new HashMap<>();
         model.put("title", "Eosa — " + title);
-        model.put("heading", title);
+        boolean isNecklaces = categories.equals(Set.of(JewelCategory.NECKLACE));
+        boolean isBracelets = categories.equals(Set.of(JewelCategory.BRACELET));
+        model.put("isAll", categories.isEmpty());
+        model.put("isNecklaces", isNecklaces);
+        model.put("isBracelets", isBracelets);
+        model.put("heading", isNecklaces ? "Colliers" : isBracelets ? "Bracelets" : "Nos bijoux");
+        model.put("emptyTitle", "Les " + (isNecklaces ? "colliers" : isBracelets ? "bracelets" : "bijoux") + " arrivent bientôt");
+        model.put("hasJewels", !jewelIds.isEmpty());
         model.put("description", title + " — bijoux faits main à Nancy, en matières nobles, conçus pour durer.");
         model.put("ogImageUrl", baseUrl + "/hero.webp");
         model.put("canonicalUrl", baseUrl + ctx.path());

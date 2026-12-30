@@ -1,4 +1,4 @@
-{{> partials/event-header.html.mustache}}
+{{> partials/header.html.mustache}}
                 <tr>
                     <td class="pad" style="padding:0 32px 4px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:700;color:#534342;">{{label}}</td>
                 </tr>
@@ -40,4 +40,4 @@
                 <tr>
                     <td class="pad" style="padding:0 32px 16px 32px;font-family:'Google Sans Flex','DM Sans',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#534342;">{{#refundable}}Un empêchement ? <a href="{{cancelUrl}}" style="color:#904A46;font-weight:700;text-decoration:underline;">Annuler ma réservation</a> jusqu’au {{cancellationDeadline}}.{{#paid}} Au-delà, le montant versé reste acquis.{{/paid}} Vous avez une carte cadeau EOSA ? Elle règle aussi le montant sur place.{{/refundable}}{{^refundable}}Le délai d’annulation était déjà passé à la réservation. Un empêchement ? Prévenez-nous sur <a href="https://ig.me/m/eosa.bijoux" style="color:#904A46;font-weight:700;text-decoration:underline;">Instagram</a>.{{/refundable}}</td>
                 </tr>
-{{> partials/event-footer.html.mustache}}
+{{> partials/footer.html.mustache}}

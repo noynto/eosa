@@ -1,133 +1,118 @@
-{{> partials/header-main}}
+{{> partials/m3-head}}
+<link rel="stylesheet" href="/jewel-cards.css">
+<script src="/videos.js" defer></script>
 
-<nav class="px-5 md:px-8 py-3.5 text-xs text-muted border-b border-bg-border">
-    <a href="/" class="hover:text-secondary transition-colors">Boutique</a><span class="mx-1.5">›</span><a href="/jewels" class="hover:text-secondary transition-colors">Bijoux</a><span class="mx-1.5">›</span><span class="text-primary">{{name}}</span>
-</nav>
+<main id="main" class="wide jewel-page">
+    <nav class="crumbs" aria-label="Fil d'Ariane">
+        <a href="/">Boutique</a><span aria-hidden="true">›</span><a href="/jewels">Bijoux</a><span aria-hidden="true">›</span><span aria-current="page">{{name}}</span>
+    </nav>
 
-<section class="px-5 md:px-8 pt-6 pb-12 grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-10">
-
-    <div class="min-w-0 flex flex-col-reverse md:flex-row gap-3.5">
-        <div class="flex md:flex-col gap-2.5 overflow-x-auto md:overflow-visible">
-            {{^hasMedia}}
-                <div class="w-16 h-16 bg-bg-soft rounded-xl border-2 border-primary relative overflow-hidden flex-shrink-0">
-                    <svg viewBox="0 0 64 64" class="w-full h-full">
-                        <circle cx="32" cy="32" r="20" fill="#B8A88E" opacity="0.4"/>
+    <div class="product">
+        <div class="gallery">
+            <div class="stage">
+                {{#hasVideo}}
+                    <div id="main-video" data-video-box>
+                        <video muted loop playsinline preload="none" {{#hasImages}}poster="/images/{{mainImageId}}"{{/hasImages}}
+                               aria-label="{{name}} en vidéo">
+                            <source src="/videos/{{videoId}}" type="video/mp4">
+                        </video>
+                        <button type="button" class="fab" data-video-toggle data-name="{{name}}" aria-label="Lire la vidéo {{name}}">
+                            {{> partials/video-toggle-icons}}
+                        </button>
+                    </div>
+                {{/hasVideo}}
+                {{#hasImages}}
+                    <img id="main-image" src="/images/{{mainImageId}}" alt="{{name}}"{{#hasVideo}} class="hidden"{{/hasVideo}}>
+                    <button type="button" id="zoom-open" class="fab{{#hasVideo}} hidden{{/hasVideo}}" aria-haspopup="dialog" aria-label="Agrandir la photo">
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+                    </button>
+                {{/hasImages}}
+                {{^hasMedia}}
+                    <svg viewBox="0 0 400 400" aria-hidden="true">
+                        <ellipse cx="200" cy="280" rx="120" ry="16" fill="#775546" opacity="0.2"/>
+                        <circle cx="200" cy="180" r="80" fill="#B8A88E" opacity="0.3"/>
                     </svg>
-                </div>
-            {{/hasMedia}}
-            {{#hasVideo}}
-                <button type="button" data-thumb="video" aria-label="Voir la vidéo" aria-pressed="true" class="{{videoThumbClass}}">
-                    {{#hasImages}}<img src="/images/{{mainImageId}}" class="w-full h-full object-cover" alt="">{{/hasImages}}
-                    <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                        <span class="w-7 h-7 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                        </span>
-                    </span>
-                </button>
-            {{/hasVideo}}
-            {{#images}}
-                <button type="button" data-thumb="/images/{{id}}" aria-label="Voir la photo {{position}}" class="{{thumbClass}}">
-                    <img src="/images/{{id}}" class="w-full h-full object-cover" alt="">
-                </button>
-            {{/images}}
+                {{/hasMedia}}
+            </div>
+            {{#hasThumbs}}
+            <div class="thumbs">
+                {{#hasVideo}}
+                    <button type="button" data-thumb="video" aria-label="Voir la vidéo" aria-pressed="true">
+                        {{#hasImages}}<img src="/images/{{mainImageId}}" alt="" data-shape="cookie9">{{/hasImages}}
+                        <span class="over" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                    </button>
+                {{/hasVideo}}
+                {{#images}}
+                    <button type="button" data-thumb="/images/{{id}}" aria-label="Voir la photo {{position}}" aria-pressed="{{current}}">
+                        <img src="/images/{{id}}" alt="" data-shape="{{shape}}">
+                    </button>
+                {{/images}}
+            </div>
+            {{/hasThumbs}}
         </div>
 
-        <div class="flex-1 bg-bg-soft aspect-square rounded-3xl relative overflow-hidden">
-            {{#hasVideo}}
-                <div id="main-video" data-video-box class="absolute inset-0">
-                    <video muted loop playsinline preload="none" {{#hasImages}}poster="/images/{{mainImageId}}"{{/hasImages}}
-                           aria-label="{{name}} en vidéo" class="w-full h-full object-cover">
-                        <source src="/videos/{{videoId}}" type="video/mp4">
-                    </video>
-                    <button type="button" data-video-toggle data-name="{{name}}" aria-label="Lire la vidéo {{name}}"
-                            class="absolute bottom-4 right-4 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors">
-                        {{> partials/video-toggle-icons}}
+        <div class="info">
+            <span class="tag">Pierres naturelles</span>
+            <h1 class="display">{{name}}</h1>
+            {{#tagline}}<p class="tagline muted">{{tagline}}</p>{{/tagline}}
+            <p class="price">{{price}} €</p>
+
+            <form id="buy-form" class="stack" hx-post="/cart/items/{{jewelId}}" hx-swap="none" hx-disabled-elt="#add">
+                <!-- Les options sont les mêmes pour tous les bijoux : elles se chargent à part, dans le formulaire. -->
+                <div hx-get="/customization/metal-colors" hx-trigger="load" hx-swap="outerHTML" class="skel" aria-busy="true"></div>
+                <div hx-get="/customization/charms" hx-trigger="load" hx-swap="outerHTML" class="skel" aria-busy="true"></div>
+                <div class="buy">
+                    <!-- La sélection et son prix : rechargés à chaque changement d'un choix du formulaire. Au chargement, le
+                         serveur prend la première couleur de métal, comme le formulaire qui la coche. -->
+                    <p class="muted selection" hx-get="/jewels/{{jewelId}}/selection" hx-trigger="load, change from:closest form"
+                       hx-include="closest form" hx-swap="innerHTML" hx-disabled-elt="this" aria-live="polite"></p>
+                    <p class="err-msg" id="add-error" role="alert" hidden>L'ajout au panier a échoué. Réessayez.</p>
+                    <button id="add" type="submit" class="btn filled">
+                        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 3 7v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7l-3-4zM3 7h18M16 11a4 4 0 0 1-8 0"/></svg>
+                        <span>Ajouter au panier · <span id="buy-total">{{price}} €</span></span>
                     </button>
                 </div>
-            {{/hasVideo}}
-            {{#hasImages}}
-                <img id="main-image" src="/images/{{mainImageId}}" class="w-full h-full object-cover cursor-zoom-in{{#hasVideo}} hidden{{/hasVideo}}" alt="{{name}}">
-            {{/hasImages}}
-            {{^hasMedia}}
-                <svg viewBox="0 0 400 400" class="w-full h-full">
-                    <ellipse cx="200" cy="280" rx="120" ry="16" fill="#775546" opacity="0.2"/>
-                    <circle cx="200" cy="180" r="80" fill="#B8A88E" opacity="0.3"/>
-                </svg>
-            {{/hasMedia}}
-            {{#hasImages}}
-            <!-- Agrandit l'image affichée ; sans photo, il n'y a rien à agrandir. -->
-            <button type="button" id="zoom-open" aria-haspopup="dialog"
-                    class="absolute bottom-4 right-4 bg-bg px-3.5 min-h-11 rounded-full text-xs text-primary inline-flex items-center gap-1.5 hover:bg-bg-soft transition-colors{{#hasVideo}} hidden{{/hasVideo}}">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#601414" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M11 8v6M8 11h6"/></svg>
-                Zoom
-            </button>
-            {{/hasImages}}
+            </form>
+            <script>
+                (function () {
+                    var form = document.getElementById('buy-form');
+                    var error = document.getElementById('add-error');
+                    ['htmx:beforeRequest', 'htmx:responseError', 'htmx:sendError'].forEach(function (name) {
+                        form.addEventListener(name, function (event) {
+                            if (event.detail.elt === form) error.hidden = name === 'htmx:beforeRequest';
+                        });
+                    });
+                })();
+            </script>
+
+            <ul class="reassure muted">
+                <li hx-get="/shipping/info" hx-trigger="load" hx-swap="innerHTML"></li>
+                <li>Retours gratuits sous 14 jours</li>
+                <li>Fait main dans notre atelier à Nancy</li>
+            </ul>
+
+            <details>
+                <summary>Matières et entretien</summary>
+                <div class="list">
+                    <div><span class="muted">Matière</span><span>Perles et pierres non précieuses</span></div>
+                    <div><span class="muted">Fil</span><span>Câble tressé, gaine nylon</span></div>
+                    <div><span class="muted">Métal</span><span>Acier inoxydable</span></div>
+                    <div><span class="muted">Fermoir</span><span>Acier inoxydable</span></div>
+                    <div><span class="muted">Entretien</span><span>Eau claire, séchage doux</span></div>
+                </div>
+            </details>
         </div>
     </div>
 
-    <div class="flex flex-col gap-6 pt-2">
-        <div>
-            <h1 class="font-serif text-4xl font-normal leading-tight mb-1.5">{{name}}</h1>
-            <div class="text-sm text-secondary mb-3.5">{{tagline}}</div>
-            <div class="flex items-baseline gap-3">
-                <span class="font-serif text-3xl">{{price}} €</span>
-
-            </div>
-        </div>
-
-        <form hx-post="/cart/items/{{jewelId}}" hx-swap="none" class="flex flex-col gap-6">
-            <!-- Les options sont les mêmes pour tous les bijoux : elles se chargent à part, dans le formulaire. -->
-            <div hx-get="/customization/metal-colors" hx-trigger="load" hx-swap="outerHTML" class="flex flex-col gap-2">
-                <div class="w-28 h-3 rounded-full bg-bg-soft animate-pulse"></div>
-                <div class="flex gap-2.5">
-                    <div class="w-10 h-10 rounded-full bg-bg-soft animate-pulse"></div>
-                    <div class="w-10 h-10 rounded-full bg-bg-soft animate-pulse"></div>
-                    <div class="w-10 h-10 rounded-full bg-bg-soft animate-pulse"></div>
-                </div>
-            </div>
-            <div hx-get="/customization/charms" hx-trigger="load" hx-swap="outerHTML" class="flex flex-col gap-2">
-                <div class="w-36 h-3 rounded-full bg-bg-soft animate-pulse"></div>
-                <div class="flex gap-2">
-                    <div class="w-28 h-8 rounded-full bg-bg-soft animate-pulse"></div>
-                    <div class="w-24 h-8 rounded-full bg-bg-soft animate-pulse"></div>
-                </div>
-            </div>
-            <!-- La sélection et son prix : rechargés à chaque changement d'un choix du formulaire. Au chargement, le
-                 serveur prend la première couleur de métal, comme le formulaire qui la coche. -->
-            <div hx-get="/jewels/{{jewelId}}/selection" hx-trigger="load, change from:closest form" hx-include="closest form"
-                 hx-swap="innerHTML" aria-live="polite"
-                 class="bg-bg-soft rounded-2xl px-5 py-4 flex items-center justify-between gap-4 min-h-16">
-                <div class="w-40 h-3 rounded-full bg-bg-border animate-pulse"></div>
-            </div>
-            <button type="submit" class="w-full bg-primary text-accent py-4 rounded-full text-sm font-medium hover:bg-primary-dark transition-colors">Ajouter au panier</button>
-        </form>
-
-        <div class="bg-bg-soft px-5 py-4 rounded-2xl flex flex-col gap-2.5 text-sm text-secondary">
-            <div hx-get="/shipping/info" hx-trigger="load" hx-swap="outerHTML" class="flex items-center gap-2.5">
-                <div class="w-4 h-4 rounded bg-bg-border animate-pulse flex-shrink-0"></div>
-                <div class="w-56 h-3 rounded-full bg-bg-border animate-pulse"></div>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#601414" stroke-width="2"><path d="M20 12V8H4v10h16v-3"/><path d="M16 11h6"/><path d="m19 8-3 3 3 3"/></svg>
-                Retours gratuits sous 14 jours
-            </div>
-            <div class="flex items-center gap-2.5">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#601414" stroke-width="2"><path d="M12 2 9 9l-7 1 5 5-1 7 6-3 6 3-1-7 5-5-7-1Z"/></svg>
-                Fait main dans notre atelier à Nancy
-            </div>
-        </div>
-    </div>
-
-</section>
+    <div hx-get="/jewels/{{jewelId}}/related" hx-trigger="load" hx-swap="outerHTML"></div>
+</main>
 
 {{#hasImages}}
-<!-- Image agrandie : fenêtre native, qui se ferme avec Échap, par le bouton ou en cliquant dessus, et rend le focus au bouton « Zoom ». -->
-<dialog id="zoom-dialog" aria-label="{{name}}, image agrandie"
-        class="m-0 p-0 border-0 w-full h-full max-w-none max-h-none bg-primary-dark/95">
-    <img id="zoom-image" src="" alt="{{name}}" class="w-full h-full object-contain p-4 md:p-8 cursor-zoom-out">
-    <button type="button" aria-label="Fermer l'image agrandie"
-            class="absolute top-4 right-4 w-11 h-11 rounded-full bg-bg/80 text-primary inline-flex items-center justify-center hover:bg-bg transition-colors">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+<!-- Image agrandie : fenêtre native, qui se ferme avec Échap, par le bouton ou en cliquant dessus, et rend le focus au bouton « Agrandir ». -->
+<dialog id="zoom-dialog" class="zoom" aria-label="{{name}}, image agrandie">
+    <img id="zoom-image" alt="{{name}}">
+    <button type="button" class="fab" aria-label="Fermer l'image agrandie">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
 </dialog>
 <script>
@@ -147,7 +132,7 @@
 </script>
 {{/hasImages}}
 
-{{#hasMedia}}
+{{#hasThumbs}}
 <script>
     // Galerie : la vignette choisie affiche sa photo, ou la vidéo (qui se met en pause dès qu'elle est masquée).
     (function () {
@@ -165,27 +150,15 @@
                 }
                 if (zoom) zoom.classList.toggle('hidden', showVideo);
                 thumbs.forEach(function (other) {
-                    other.classList.toggle('border-2', other === thumb);
-                    other.classList.toggle('border-primary', other === thumb);
                     other.setAttribute('aria-pressed', other === thumb);
+                    var picture = other.querySelector('img');
+                    if (picture) picture.dataset.shape = other === thumb ? 'cookie9' : 'circle';
                 });
+                window.eosaShapes();
             });
         });
     })();
 </script>
-{{/hasMedia}}
+{{/hasThumbs}}
 
-<section class="px-5 md:px-8 py-10 border-t border-bg-border">
-    <h2 class="font-serif text-2xl font-normal mb-5">Détails</h2>
-    <div class="grid md:grid-cols-2">
-        <div class="py-3.5 border-b border-bg-border md:pr-6 flex justify-between"><span class="text-sm text-secondary">Matière</span><span class="text-sm">Perles et pierres non précieuses</span></div>
-        <div class="py-3.5 border-b border-bg-border md:pl-6 flex justify-between"><span class="text-sm text-secondary">Fil</span><span class="text-sm">Câble tressé, gaine nylon</span></div>
-        <div class="py-3.5 border-b border-bg-border md:pr-6 flex justify-between"><span class="text-sm text-secondary">Métal</span><span class="text-sm">Acier inoxydable</span></div>
-        <div class="py-3.5 border-b border-bg-border md:pl-6 flex justify-between"><span class="text-sm text-secondary">Fermoir</span><span class="text-sm">Acier inoxydable</span></div>
-        <div class="py-3.5 md:border-b-0 md:pr-6 flex justify-between"><span class="text-sm text-secondary">Entretien</span><span class="text-sm">Eau claire, séchage doux</span></div>
-    </div>
-</section>
-
-<div hx-get="/jewels/{{jewelId}}/related" hx-trigger="load" hx-swap="outerHTML"></div>
-
-{{> partials/footer-main}}
+{{> partials/m3-foot}}
