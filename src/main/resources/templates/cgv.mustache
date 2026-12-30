@@ -1,94 +1,91 @@
-{{> partials/header-main}}
+{{> partials/m3-head}}
 
-<div class="px-5 md:px-8 py-12 max-w-3xl mx-auto">
-
-    <h1 class="font-serif text-4xl font-normal mb-10">Conditions générales de vente</h1>
-
-    <div class="flex flex-col gap-10 text-sm text-secondary leading-relaxed">
+<main id="main" class="wide">
+<div class="column prose">
+    <h1 class="headline">Conditions générales de vente</h1>
+    {{> partials/nav-legal}}
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 1 — Objet</h2>
+            <h2 class="title">Article 1 — Objet</h2>
             <p>Les présentes conditions générales de vente régissent les relations contractuelles entre Eosa (Chloé Nicolas, entreprise individuelle, 37 Rue Joseph Florentin, 54000 Nancy, SIRET 989 791 330 00016) et tout acheteur effectuant un achat sur le site eosa.me. Tout achat implique l'acceptation pleine et entière des présentes CGV.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 2 — Produits</h2>
+            <h2 class="title">Article 2 — Produits</h2>
             <p>Les bijoux proposés sont fabriqués à la main dans notre atelier à Nancy à partir de matières naturelles (pierres, cristaux, métaux précieux). Chaque pièce étant artisanale, de légères variations par rapport aux visuels peuvent exister — elles font partie de leur caractère unique.</p>
-            <p class="mt-3">Les informations de chaque produit (matière, dimensions, prix) sont indiquées sur sa fiche. Chaque pièce est fabriquée à la commande et n'est donc pas tenue en stock ; si Eosa ne peut pas la fabriquer (par exemple une matière indisponible), l'acheteur en est informé dans les meilleurs délais et, s'il le souhaite, remboursé.</p>
+            <p>Les informations de chaque produit (matière, dimensions, prix) sont indiquées sur sa fiche. Chaque pièce est fabriquée à la commande et n'est donc pas tenue en stock ; si Eosa ne peut pas la fabriquer (par exemple une matière indisponible), l'acheteur en est informé dans les meilleurs délais et, s'il le souhaite, remboursé.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 3 — Prix</h2>
+            <h2 class="title">Article 3 — Prix</h2>
             <p>Les prix sont indiqués en euros toutes taxes comprises (TTC). Eosa se réserve le droit de modifier ses prix à tout moment ; les produits sont facturés au tarif en vigueur au moment de la validation de la commande.</p>
-            <p class="mt-3">Les frais de livraison sont offerts dès 60 € d'achat, ce seuil étant apprécié avant l'application d'un éventuel code de promotion. En dessous de ce seuil, ils sont indiqués lors du récapitulatif de commande.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Codes de promotion.</strong> Un code de promotion se saisit dans le panier, avant le paiement. Il donne droit à une remise, en pourcentage ou d'un montant fixe, sur le prix des bijoux commandés, jamais sur les frais de livraison. Un seul code peut être utilisé par commande ; il n'est ni cumulable avec un autre code ni avec une carte cadeau, ni échangeable, ni remboursable en argent. Chaque code peut être soumis à une durée de validité, à un nombre maximal d'utilisations ou à un montant minimum d'achat, indiqués lors de la saisie. En cas d'annulation ou de remboursement d'une commande, l'acheteur est remboursé du montant effectivement payé, remise déduite, et le code n'est pas rétabli.</p>
+            <p>Les frais de livraison sont offerts dès 60 € d'achat, ce seuil étant apprécié avant l'application d'un éventuel code de promotion. En dessous de ce seuil, ils sont indiqués lors du récapitulatif de commande.</p>
+            <p><strong>Codes de promotion.</strong> Un code de promotion se saisit dans le panier, avant le paiement. Il donne droit à une remise, en pourcentage ou d'un montant fixe, sur le prix des bijoux commandés, jamais sur les frais de livraison. Un seul code peut être utilisé par commande ; il n'est ni cumulable avec un autre code ni avec une carte cadeau, ni échangeable, ni remboursable en argent. Chaque code peut être soumis à une durée de validité, à un nombre maximal d'utilisations ou à un montant minimum d'achat, indiqués lors de la saisie. En cas d'annulation ou de remboursement d'une commande, l'acheteur est remboursé du montant effectivement payé, remise déduite, et le code n'est pas rétabli.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 4 — Commandes</h2>
+            <h2 class="title">Article 4 — Commandes</h2>
             <p>La commande est définitivement enregistrée à la réception du paiement. Un e-mail de confirmation est envoyé à l'acheteur. Eosa se réserve le droit d'annuler ou de refuser toute commande en cas d'anomalie, de litige antérieur ou de suspicion de fraude.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 5 — Paiement</h2>
-            <p>Le paiement s'effectue en ligne via <strong class="text-primary font-medium">Stripe</strong>, solution de paiement sécurisée. Toutes les transactions sont chiffrées (SSL/TLS). Eosa ne stocke aucune donnée bancaire — celles-ci sont traitées exclusivement par Stripe conformément à sa propre politique de sécurité (certifiée PCI-DSS).</p>
+            <h2 class="title">Article 5 — Paiement</h2>
+            <p>Le paiement s'effectue en ligne via <strong>Stripe</strong>, solution de paiement sécurisée. Toutes les transactions sont chiffrées (SSL/TLS). Eosa ne stocke aucune donnée bancaire — celles-ci sont traitées exclusivement par Stripe conformément à sa propre politique de sécurité (certifiée PCI-DSS).</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 6 — Livraison</h2>
-            <p>Chaque pièce étant fabriquée à la commande, elle est préparée sous 48 heures ouvrées au maximum, puis expédiée sous 24 heures ouvrées, soit un envoi sous 72 heures ouvrées au plus après la validation du paiement (hors week-ends et jours fériés). Les colis sont livrés à domicile via <strong class="text-primary font-medium">Mondial Relay</strong> en France, en Belgique et au Luxembourg.</p>
-            <p class="mt-3">L'acheteur reçoit un e-mail de confirmation à la validation de sa commande, puis un e-mail d'expédition avec un lien de suivi. Les délais de livraison indiqués sont donnés à titre indicatif et dépendent de l'adresse de livraison.</p>
-            <p class="mt-3">En cas de colis endommagé ou de livraison manquante, l'acheteur doit contacter Eosa dans les 5 jours suivant la date de livraison estimée.</p>
+            <h2 class="title">Article 6 — Livraison</h2>
+            <p>Chaque pièce étant fabriquée à la commande, elle est préparée sous 48 heures ouvrées au maximum, puis expédiée sous 24 heures ouvrées, soit un envoi sous 72 heures ouvrées au plus après la validation du paiement (hors week-ends et jours fériés). Les colis sont livrés à domicile via <strong>Mondial Relay</strong> en France, en Belgique et au Luxembourg.</p>
+            <p>L'acheteur reçoit un e-mail de confirmation à la validation de sa commande, puis un e-mail d'expédition avec un lien de suivi. Les délais de livraison indiqués sont donnés à titre indicatif et dépendent de l'adresse de livraison.</p>
+            <p>En cas de colis endommagé ou de livraison manquante, l'acheteur doit contacter Eosa dans les 5 jours suivant la date de livraison estimée.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 7 — Droit de rétractation</h2>
-            <p>Conformément à l'article L.221-18 du Code de la consommation, l'acheteur dispose d'un délai de <strong class="text-primary font-medium">14 jours calendaires</strong> à compter de la réception pour exercer son droit de rétractation, sans justification ni pénalité.</p>
-            <p class="mt-3">Pour exercer ce droit, l'acheteur doit notifier sa décision par e-mail à <a href="mailto:contact@eosa.me" class="underline hover:text-primary transition-colors">contact@eosa.me</a>, puis retourner le produit dans son état d'origine. Les frais de retour sont à la charge d'Eosa.</p>
-            <p class="mt-3">Le remboursement est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement que celui utilisé lors de l'achat.</p>
+            <h2 class="title">Article 7 — Droit de rétractation</h2>
+            <p>Conformément à l'article L.221-18 du Code de la consommation, l'acheteur dispose d'un délai de <strong>14 jours calendaires</strong> à compter de la réception pour exercer son droit de rétractation, sans justification ni pénalité.</p>
+            <p>Pour exercer ce droit, l'acheteur doit notifier sa décision par e-mail à <a href="mailto:contact@eosa.me">contact@eosa.me</a>, puis retourner le produit dans son état d'origine. Les frais de retour sont à la charge d'Eosa.</p>
+            <p>Le remboursement est effectué dans les 14 jours suivant la réception du retour, par le même moyen de paiement que celui utilisé lors de l'achat.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 8 — Garanties</h2>
+            <h2 class="title">Article 8 — Garanties</h2>
             <p>Les produits bénéficient de la garantie légale de conformité (articles L.217-4 et suivants du Code de la consommation) et de la garantie contre les vices cachés (articles 1641 et suivants du Code civil).</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 9 — Responsabilité</h2>
+            <h2 class="title">Article 9 — Responsabilité</h2>
             <p>Eosa ne saurait être tenu responsable des dommages indirects liés à l'utilisation du site ou des produits. La responsabilité d'Eosa est limitée au montant de la commande concernée.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 10 — Litiges</h2>
-            <p>En cas de litige, une solution amiable sera recherchée en priorité. À défaut, les juridictions françaises compétentes seront saisies. L'acheteur peut également recourir à la plateforme européenne de règlement en ligne des litiges : <a href="https://ec.europa.eu/consumers/odr" class="underline hover:text-primary transition-colors" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>.</p>
+            <h2 class="title">Article 10 — Litiges</h2>
+            <p>En cas de litige, une solution amiable sera recherchée en priorité. À défaut, les juridictions françaises compétentes seront saisies. L'acheteur peut également recourir à la plateforme européenne de règlement en ligne des litiges : <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">ec.europa.eu/consumers/odr</a>.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 11 — Évènements collaboratifs</h2>
-            <p><strong class="text-primary font-medium">Réservation.</strong> Les places aux évènements se réservent en ligne, de une à quatre places par réservation, à partir de {{bookingOpeningDays}} jours avant la date de l'évènement. Après l'envoi du formulaire, les places sont retenues pendant 30 minutes, le temps du paiement : la réservation n'est confirmée qu'une fois le paiement effectué. Sans paiement dans ce délai, les places sont libérées.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Prix et paiement.</strong> Un montant par place, affiché sur la page de l'évènement, est payé en ligne au moment de la réservation, par carte bancaire (paiement sécurisé par Stripe) et, en tout ou partie, par carte cadeau. Ce montant comprend un acompte, déduit du prix du bijou et, lorsque le lieu qui accueille l'évènement propose aussi sa propre activité, le montant de réservation de cette activité, qui n'est pas déduit du prix du bijou. Le bijou (collier ou bracelet, au choix le jour même) se règle sur place, à la fin de l'évènement, au tarif affiché sur la page des évènements, déduction faite de l'acompte le cas échéant. Une carte cadeau peut aussi régler ce complément sur place, dans les conditions de l'article 12. Les prix sont indiqués toutes taxes comprises.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Annulation par la participante.</strong> La réservation peut être annulée, grâce au lien de l'e-mail de confirmation, jusqu'au délai indiqué sur la page de l'évènement et dans l'e-mail de confirmation (72 heures avant le début, sauf mention contraire) : la totalité du montant versé en ligne est alors rendue, par remboursement sur la carte bancaire utilisée (délai de 5 à 10 jours ouvrés selon la banque) et, pour la part réglée par carte cadeau, par recrédit de la carte. Passé ce délai, l'annulation en ligne n'est plus possible et le montant versé reste acquis à Eosa ; la participante peut contacter Eosa sur Instagram (@eosa.bijoux) en expliquant la situation, Eosa décide de la suite.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Absences.</strong> Une participante qui n'est pas arrivée 30 minutes après le début de l'évènement, sans avoir prévenu, est considérée absente : le montant versé en ligne reste acquis à Eosa. Après une absence, la réservation en ligne ne lui est plus proposée pendant un an : elle peut toujours réserver en contactant Eosa.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Annulation par Eosa.</strong> Eosa peut annuler un évènement (empêchement, indisponibilité du lieu partenaire…). Les participantes inscrites et les personnes en liste d'attente sont alors prévenues par e-mail, et les sommes versées en ligne sont intégralement remboursées, quel que soit le délai.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Liste d'attente.</strong> Avant l'ouverture des réservations, ou quand un évènement est complet, il est possible de s'inscrire sur sa liste d'attente. À l'ouverture des réservations, puis chaque fois qu'une place se libère, toutes les personnes en attente sont prévenues en même temps par e-mail, et les places reviennent aux premières qui les réservent.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Rétractation.</strong> Conformément à l'article L.221-28 du Code de la consommation, le droit de rétractation ne s'applique pas aux activités de loisirs fournies à une date déterminée ; les conditions d'annulation ci-dessus s'appliquent à la place.</p>
+            <h2 class="title">Article 11 — Évènements collaboratifs</h2>
+            <p><strong>Réservation.</strong> Les places aux évènements se réservent en ligne, de une à quatre places par réservation, à partir de {{bookingOpeningDays}} jours avant la date de l'évènement. Après l'envoi du formulaire, les places sont retenues pendant 30 minutes, le temps du paiement : la réservation n'est confirmée qu'une fois le paiement effectué. Sans paiement dans ce délai, les places sont libérées.</p>
+            <p><strong>Prix et paiement.</strong> Un montant par place, affiché sur la page de l'évènement, est payé en ligne au moment de la réservation, par carte bancaire (paiement sécurisé par Stripe) et, en tout ou partie, par carte cadeau. Ce montant comprend un acompte, déduit du prix du bijou et, lorsque le lieu qui accueille l'évènement propose aussi sa propre activité, le montant de réservation de cette activité, qui n'est pas déduit du prix du bijou. Le bijou (collier ou bracelet, au choix le jour même) se règle sur place, à la fin de l'évènement, au tarif affiché sur la page des évènements, déduction faite de l'acompte le cas échéant. Une carte cadeau peut aussi régler ce complément sur place, dans les conditions de l'article 12. Les prix sont indiqués toutes taxes comprises.</p>
+            <p><strong>Annulation par la participante.</strong> La réservation peut être annulée, grâce au lien de l'e-mail de confirmation, jusqu'au délai indiqué sur la page de l'évènement et dans l'e-mail de confirmation (72 heures avant le début, sauf mention contraire) : la totalité du montant versé en ligne est alors rendue, par remboursement sur la carte bancaire utilisée (délai de 5 à 10 jours ouvrés selon la banque) et, pour la part réglée par carte cadeau, par recrédit de la carte. Passé ce délai, l'annulation en ligne n'est plus possible et le montant versé reste acquis à Eosa ; la participante peut contacter Eosa sur Instagram (@eosa.bijoux) en expliquant la situation, Eosa décide de la suite.</p>
+            <p><strong>Absences.</strong> Une participante qui n'est pas arrivée 30 minutes après le début de l'évènement, sans avoir prévenu, est considérée absente : le montant versé en ligne reste acquis à Eosa. Après une absence, la réservation en ligne ne lui est plus proposée pendant un an : elle peut toujours réserver en contactant Eosa.</p>
+            <p><strong>Annulation par Eosa.</strong> Eosa peut annuler un évènement (empêchement, indisponibilité du lieu partenaire…). Les participantes inscrites et les personnes en liste d'attente sont alors prévenues par e-mail, et les sommes versées en ligne sont intégralement remboursées, quel que soit le délai.</p>
+            <p><strong>Liste d'attente.</strong> Avant l'ouverture des réservations, ou quand un évènement est complet, il est possible de s'inscrire sur sa liste d'attente. À l'ouverture des réservations, puis chaque fois qu'une place se libère, toutes les personnes en attente sont prévenues en même temps par e-mail, et les places reviennent aux premières qui les réservent.</p>
+            <p><strong>Rétractation.</strong> Conformément à l'article L.221-28 du Code de la consommation, le droit de rétractation ne s'applique pas aux activités de loisirs fournies à une date déterminée ; les conditions d'annulation ci-dessus s'appliquent à la place.</p>
         </section>
 
         <section>
-            <h2 class="font-serif text-xl font-normal text-primary mb-3">Article 12 — Cartes cadeau</h2>
-            <p><strong class="text-primary font-medium">Nature.</strong> Une carte cadeau est un montant à dépenser dans la boutique en ligne d'Eosa ou à ses évènements, en euros, toutes taxes comprises. Elle ne s'utilise pas pour l'achat d'une autre carte cadeau.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Achat.</strong> La carte s'achète en ligne, pour un montant de {{giftCardMinimum}} à {{giftCardMaximum}} €, et se règle par carte bancaire via notre prestataire sécurisé Stripe. Une fois le paiement confirmé, le code de la carte et le lien d'une page à imprimer sont envoyés par e-mail à l'adresse indiquée lors de l'achat, qui sert aussi de reçu. Eosa ne connaît pas la personne à qui la carte est offerte : c'est l'acheteur qui la lui transmet.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Validité.</strong> La carte est valable {{giftCardValidity}} à compter de son achat, le dernier jour étant inclus. Passé ce délai, elle ne peut plus être utilisée et son solde n'est ni reporté ni remboursé.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Utilisation dans la boutique.</strong> Le code se saisit dans le panier, avant le paiement. La carte paie le prix des bijoux, jamais les frais de livraison, qui restent à régler par carte bancaire. Une seule carte peut être utilisée par commande, et elle ne se cumule pas avec un code de promotion. Le solde est utilisable en une ou plusieurs fois : ce qui reste après une commande demeure sur la carte jusqu'à la fin de sa validité. Si le solde ne couvre pas la commande, le reste se règle par carte bancaire. Un solde est parfois laissé de côté pour que le paiement restant ne soit pas inférieur à 0,50 €, minimum accepté par le prestataire de paiement.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Utilisation aux évènements.</strong> Le code se présente sur place, au moment de régler l'évènement. Eosa déduit du solde la part payée par la carte ; si le solde ne couvre pas le tarif, le reste se règle sur place. La carte ne réserve pas de place : la réservation se fait comme prévu à l'article 11.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Carte au porteur.</strong> Toute personne qui détient le code peut utiliser la carte. Eosa ne peut ni remplacer, ni rembourser une carte perdue, volée ou dont le code a été transmis par erreur : le code doit être conservé précieusement.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Pas d'échange ni de remboursement.</strong> La carte n'est ni échangeable, ni remboursable en argent, ni transférable sur une autre carte.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Commande annulée ou remboursée.</strong> Si une commande payée en partie avec une carte cadeau est annulée, la part réglée par carte bancaire est remboursée comme à l'article 7, et la part réglée par la carte cadeau est recréditée sur cette carte par Eosa, tant qu'elle est valable.</p>
-            <p class="mt-3"><strong class="text-primary font-medium">Rétractation.</strong> L'achat d'une carte cadeau à distance ouvre le droit de rétractation de 14 jours décrit à l'article 7, pour la part de la carte qui n'a pas été utilisée.</p>
+            <h2 class="title">Article 12 — Cartes cadeau</h2>
+            <p><strong>Nature.</strong> Une carte cadeau est un montant à dépenser dans la boutique en ligne d'Eosa ou à ses évènements, en euros, toutes taxes comprises. Elle ne s'utilise pas pour l'achat d'une autre carte cadeau.</p>
+            <p><strong>Achat.</strong> La carte s'achète en ligne, pour un montant de {{giftCardMinimum}} à {{giftCardMaximum}} €, et se règle par carte bancaire via notre prestataire sécurisé Stripe. Une fois le paiement confirmé, le code de la carte et le lien d'une page à imprimer sont envoyés par e-mail à l'adresse indiquée lors de l'achat, qui sert aussi de reçu. Eosa ne connaît pas la personne à qui la carte est offerte : c'est l'acheteur qui la lui transmet.</p>
+            <p><strong>Validité.</strong> La carte est valable {{giftCardValidity}} à compter de son achat, le dernier jour étant inclus. Passé ce délai, elle ne peut plus être utilisée et son solde n'est ni reporté ni remboursé.</p>
+            <p><strong>Utilisation dans la boutique.</strong> Le code se saisit dans le panier, avant le paiement. La carte paie le prix des bijoux, jamais les frais de livraison, qui restent à régler par carte bancaire. Une seule carte peut être utilisée par commande, et elle ne se cumule pas avec un code de promotion. Le solde est utilisable en une ou plusieurs fois : ce qui reste après une commande demeure sur la carte jusqu'à la fin de sa validité. Si le solde ne couvre pas la commande, le reste se règle par carte bancaire. Un solde est parfois laissé de côté pour que le paiement restant ne soit pas inférieur à 0,50 €, minimum accepté par le prestataire de paiement.</p>
+            <p><strong>Utilisation aux évènements.</strong> Le code se présente sur place, au moment de régler l'évènement. Eosa déduit du solde la part payée par la carte ; si le solde ne couvre pas le tarif, le reste se règle sur place. La carte ne réserve pas de place : la réservation se fait comme prévu à l'article 11.</p>
+            <p><strong>Carte au porteur.</strong> Toute personne qui détient le code peut utiliser la carte. Eosa ne peut ni remplacer, ni rembourser une carte perdue, volée ou dont le code a été transmis par erreur : le code doit être conservé précieusement.</p>
+            <p><strong>Pas d'échange ni de remboursement.</strong> La carte n'est ni échangeable, ni remboursable en argent, ni transférable sur une autre carte.</p>
+            <p><strong>Commande annulée ou remboursée.</strong> Si une commande payée en partie avec une carte cadeau est annulée, la part réglée par carte bancaire est remboursée comme à l'article 7, et la part réglée par la carte cadeau est recréditée sur cette carte par Eosa, tant qu'elle est valable.</p>
+            <p><strong>Rétractation.</strong> L'achat d'une carte cadeau à distance ouvre le droit de rétractation de 14 jours décrit à l'article 7, pour la part de la carte qui n'a pas été utilisée.</p>
         </section>
-
-    </div>
-
 </div>
+</main>
 
-{{> partials/footer-main}}
+{{> partials/m3-foot}}

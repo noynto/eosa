@@ -44,7 +44,5 @@ body{font-variation-settings:'ROND' 100}
   .foot{grid-template-columns:1.6fr 1fr 1fr;padding:48px 32px 32px}
   .foot>div:first-child{grid-column:auto}
 }
-/* Les titres en serif des pages Tailwind prennent la graisse Material 3 en attendant leur refonte. */
-body .font-serif{font-weight:800;letter-spacing:-.02em}
 /* La pastille du nombre d’articles se pose sur l’icône, sans prendre de ligne dans la grille. */
 .cartbtn .pill>span{position:absolute;inset:0;pointer-events:none}

@@ -85,7 +85,7 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Les modèles passés à `ctx.render(...)` sont des `Map<String, Object>` construites à la main dans chaque handler, sans classe de vue.
 - Mustache n'a pas de logique : tout ce qui se calcule (dates en français, comparaisons, pluriels, classes CSS conditionnelles) est préparé en Java avant le rendu.
 - Un `{{> partial}}` se résout depuis le dossier du template qui l'inclut : un template de `admin/` écrit `{{> ../partials/header-admin}}`.
-- Chaque page inclut son propre en-tête et pied de page (`partials/header-main`, `footer-main`, `header-admin`, `footer-admin`), sans gabarit englobant.
+- Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
 - Les templates de la boutique reçoivent `currentYear` (l'année de l'horloge, fuseau de Paris) pour le pied de page, ajoutée à chaque modèle par le `FileRenderer` de `Bootstrap`.
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
 - Les styles sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque).
@@ -94,13 +94,13 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 
 Toutes les pages publiques partagent la navigation, le panier, la bannière de livraison et le pied de page (`partials/shell-top` et `shell-bottom`, styles et jetons dans `public/shell.css`). La rubrique courante est marquée par `public/shell.js`. La pastille du panier est chargée par htmx (`GET /header/cart-count`), une route hors de `/cart*` qui ne crée jamais de panier.
 
-## Pages en Material 3 (accueil, bijoux, évènements, panier)
+## Pages publiques (Material 3)
 
 Les cartes des bijoux (`partials/jewel-card`, `partials/jewel-card-placeholder`) ont leur feuille (`public/jewel-cards.css`), chargée par les grilles, la fiche et l'accueil.
 
 Les cartes des évènements (`partials/event-card`) ont leur feuille (`public/event-cards.css`), chargée par la liste et par l'accueil. Les formes et la jauge des places sont dessinées par `public/shapes.js`, aussi après chaque fragment htmx.
 
-`/`, `/jewels*`, `/cart`, `/checkout/success`, `/gift-cards/success`, `/events/{id}`, la page d’une réservation, l'annulation et la sortie de la liste d'attente ont leur propre en-tête (`partials/m3-head`), leur style (`public/m3.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/m3.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
+Toutes les pages publiques ont leur propre en-tête (`partials/m3-head`), leur style (`public/m3.css`, jetons Material 3 Expressive, clair et sombre) et leur script (`public/m3.js`) : elles ne chargent pas Tailwind. La réservation est un seul `<form>` découpé en trois étapes par le script (`#etape-1` à `#etape-3`) ; sans JavaScript, tout reste visible et s'envoie.
 
 ## htmx
 
