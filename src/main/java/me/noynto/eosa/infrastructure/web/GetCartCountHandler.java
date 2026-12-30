@@ -6,12 +6,16 @@ import me.noynto.eosa.application.ReadCart;
 import me.noynto.eosa.shared.CartId;
 
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * La pastille du panier dans l'en-tête. Elle ne crée jamais de panier : sans cookie, ou avec un panier disparu,
  * elle est vide.
  */
 public record GetCartCountHandler(ReadCart readCart) implements Handler {
+
+    private static final Logger LOGGER = Logger.getLogger(GetCartCountHandler.class.getName());
 
     @Override
     public void handle(Context ctx) {
@@ -26,6 +30,7 @@ public record GetCartCountHandler(ReadCart readCart) implements Handler {
         try {
             return readCart.handle(new ReadCart.Command(new CartId(cartId))).cart().getItems().stream().mapToInt(item -> item.quantity()).sum();
         } catch (RuntimeException e) {
+            LOGGER.log(Level.WARNING, "Le panier n'a pas pu être lu : la pastille reste vide.", e);
             return 0;
         }
     }

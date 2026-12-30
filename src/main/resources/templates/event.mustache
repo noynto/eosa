@@ -26,33 +26,37 @@
 {{/bookedElsewhere}}
 {{#notOpenYet}}
 <div id="me-prevenir"></div>
-    <div id="waitlist-box" class="stack">
+    <div class="stack">
         {{> partials/event-date}}
         <h1 class="headline">Bientôt</h1>
         <p>{{eventName}} · les réservations ouvrent le {{bookingOpensAt}}. Nous vous écrirons à l’ouverture.</p>
-        <form class="stack" method="post" action="/events/{{eventId}}/waitlist"
-              hx-post="/events/{{eventId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
-            <div class="field"><label for="openingFirstName">Prénom</label><input id="openingFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
-            <div class="field"><label for="openingEmail">Adresse e-mail</label><input id="openingEmail" name="email" type="email" required autocomplete="email"></div>
-            <div class="trap" aria-hidden="true"><label for="openingWebsite">Ne pas remplir</label><input id="openingWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-            <div id="form-error" role="alert"></div>
-            <button type="submit" class="btn filled">Me prévenir à l’ouverture</button>
-        </form>
+        <div id="waitlist-box">
+            <form class="stack" method="post" action="/events/{{eventId}}/waitlist"
+                  hx-post="/events/{{eventId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
+                <div class="field"><label for="openingFirstName">Prénom</label><input id="openingFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
+                <div class="field"><label for="openingEmail">Adresse e-mail</label><input id="openingEmail" name="email" type="email" required autocomplete="email"></div>
+                <div class="trap" aria-hidden="true"><label for="openingWebsite">Ne pas remplir</label><input id="openingWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                <div id="form-error" role="alert"></div>
+                <button type="submit" class="btn filled">Me prévenir à l’ouverture</button>
+            </form>
+        </div>
     </div>
 {{/notOpenYet}}
 {{#full}}
-    <div id="waitlist-box" class="stack">
+    <div class="stack">
         {{> partials/event-date}}
         <h1 class="headline">Complet</h1>
         <p>{{eventName}} · si une place se libère, toute la liste d’attente est prévenue, et la première personne qui réserve l’obtient.</p>
-        <form class="stack" method="post" action="/events/{{eventId}}/waitlist"
-              hx-post="/events/{{eventId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
-            <div class="field"><label for="waitlistFirstName">Prénom</label><input id="waitlistFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
-            <div class="field"><label for="waitlistEmail">Adresse e-mail</label><input id="waitlistEmail" name="email" type="email" required autocomplete="email"></div>
-            <div class="trap" aria-hidden="true"><label for="waitlistWebsite">Ne pas remplir</label><input id="waitlistWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-            <div id="form-error" role="alert"></div>
-            <button type="submit" class="btn filled">Rejoindre la liste d’attente</button>
-        </form>
+        <div id="waitlist-box">
+            <form class="stack" method="post" action="/events/{{eventId}}/waitlist"
+                  hx-post="/events/{{eventId}}/waitlist" hx-target="#waitlist-box" hx-swap="outerHTML">
+                <div class="field"><label for="waitlistFirstName">Prénom</label><input id="waitlistFirstName" name="firstName" required maxlength="100" autocomplete="given-name"></div>
+                <div class="field"><label for="waitlistEmail">Adresse e-mail</label><input id="waitlistEmail" name="email" type="email" required autocomplete="email"></div>
+                <div class="trap" aria-hidden="true"><label for="waitlistWebsite">Ne pas remplir</label><input id="waitlistWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                <div id="form-error" role="alert"></div>
+                <button type="submit" class="btn filled">Rejoindre la liste d’attente</button>
+            </form>
+        </div>
     </div>
 {{/full}}
 {{#open}}

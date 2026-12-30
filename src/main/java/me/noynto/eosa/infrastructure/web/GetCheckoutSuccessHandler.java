@@ -7,6 +7,8 @@ import me.noynto.eosa.checkout.CheckoutStatus;
 import me.noynto.eosa.shared.CheckoutSessionId;
 
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +35,8 @@ public record GetCheckoutSuccessHandler(
             LOGGER.log(Level.WARNING, "La commande n'a pas pu être confirmée.", e);
             Map<String, Object> model = model(ctx, "Eosa — Commande non confirmée");
             model.put("isCompleted", false);
+            // Recharger suffit souvent : la confirmation est idempotente.
+            model.put("retryUrl", "/checkout/success?session_id=" + URLEncoder.encode(String.valueOf(stripeSessionId), StandardCharsets.UTF_8));
             ctx.render("checkout/success.mustache", model);
             return;
         }

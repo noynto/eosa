@@ -4,6 +4,8 @@
     var form = document.getElementById('gift-form');
     var other = document.getElementById('amount');
     var title = document.title;
+    // Le montant coché à l'arrivée : il revient si l'on vide le champ « autre montant ».
+    var initial = form.querySelector('input[name=preset]:checked');
     form.noValidate = true;
 
     function chosen() {
@@ -36,7 +38,15 @@
         if (event.target.name === 'preset') other.value = '';
         preview();
     });
-    other.addEventListener('input', preview);
+    // Un montant saisi décoche les montants proposés : un seul choix reste visible.
+    other.addEventListener('input', function () {
+        if (other.value.trim()) {
+            form.querySelectorAll('input[name=preset]').forEach(function (radio) { radio.checked = false; });
+        } else if (initial) {
+            initial.checked = true;
+        }
+        preview();
+    });
     form.addEventListener('submit', function (event) {
         var summary = document.getElementById('errors');
         var list = summary.querySelector('ul');

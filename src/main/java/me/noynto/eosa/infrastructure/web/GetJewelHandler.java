@@ -72,7 +72,7 @@ public record GetJewelHandler(ReadJewel readJewel, String baseUrl) implements Ha
             model.put("hasVideo", hasVideo);
             model.put("videoId", hasVideo ? jewel.getVideoId().value() : "");
             // Une seule photo sans vidéo : pas de vignettes à choisir.
-            model.put("hasThumbs", hasVideo || images.size() > 1);
+            model.put("hasThumbs", images.size() + (hasVideo ? 1 : 0) > 1);
             model.put("hasMedia", hasImages || hasVideo);
 
             ctx.render("jewel.mustache", model);

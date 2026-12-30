@@ -159,7 +159,7 @@ summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:n
 /* Fiche d'un bijou */
 .jewel-page{gap:24px}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:.8125rem;color:var(--on-surface-v)}
-.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 .product{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
 .gallery,.info{display:flex;flex-direction:column;gap:16px;min-width:0}
 .stage{position:relative;aspect-ratio:1;border-radius:32px;overflow:hidden;background:var(--sc)}
@@ -314,6 +314,7 @@ main.home{max-width:1120px;gap:48px}
 .presets input:checked+span{background:var(--primary);color:var(--on-primary);border-radius:32px}
 .presets input:focus-visible+span{outline:3px solid var(--on-surface);outline-offset:2px}
 .err-sum ul{list-style:none}
+.err-sum a{display:inline-flex;align-items:center;min-height:44px}
 @media (min-width:840px){
   .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
   .preview{position:sticky;top:24px;min-height:360px}

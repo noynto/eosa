@@ -29,9 +29,10 @@
     {{/isCompleted}}
     {{^isCompleted}}
         <h1 class="headline">Commande non confirmée</h1>
-        <p>Nous n'avons pas pu confirmer votre paiement. Votre panier est conservé.</p>
+        <p>Nous n'avons pas pu confirmer votre commande pour le moment. Réessayez dans un instant.</p>
         <p>Si le montant a été débité, ne payez pas une seconde fois : <a href="/contact">écrivez-nous</a>, nous répondons sous 48 h.</p>
-        <a class="btn filled" href="/cart">Retourner au panier</a>
+        <a class="btn filled" href="{{retryUrl}}">Réessayer</a>
+        <a class="textbtn" href="/cart">Retourner au panier</a>
     {{/isCompleted}}
     </div>
 </main>
