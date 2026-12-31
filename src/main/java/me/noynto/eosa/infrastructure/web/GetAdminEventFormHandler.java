@@ -8,10 +8,7 @@ import me.noynto.eosa.event.Event;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Fragment de l'administration : le contenu de la fenêtre « Nouvel évènement », chargé à son ouverture avec les
- * lieux actifs et leurs valeurs par défaut.
- */
+/** La page « Nouvel évènement » : les collaborateurs actifs et leurs valeurs par défaut. */
 public record GetAdminEventFormHandler(ReadCollaborators readCollaborators) implements Handler {
 
     @Override
@@ -37,7 +34,8 @@ public record GetAdminEventFormHandler(ReadCollaborators readCollaborators) impl
         model.put("firstCollaboratorCapacity", collaborators.isEmpty() ? "" : collaborators.getFirst().get("defaultCapacity"));
         model.put("firstCollaboratorDuration", collaborators.isEmpty() ? "" : collaborators.getFirst().get("defaultDurationMinutes"));
         model.put("firstCollaboratorBookingAmount", collaborators.isEmpty() ? "" : collaborators.getFirst().get("defaultBookingAmount"));
-        ctx.render("admin/partials/event-create-form.mustache", model);
+        model.put("title", "Nouvel évènement");
+        ctx.render("admin/event-new.mustache", model);
     }
 
 }

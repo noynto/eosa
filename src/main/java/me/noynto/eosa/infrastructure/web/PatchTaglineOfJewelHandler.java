@@ -14,7 +14,8 @@ public record PatchTaglineOfJewelHandler(UpdateTaglineOfJewel updateTaglineOfJew
                     new JewelId(ctx.pathParam("jewel-id")),
                     ctx.formParam("tagline")
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/jewels/" + ctx.pathParam("jewel-id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

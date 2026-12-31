@@ -1,156 +1,50 @@
-{{> ../partials/header-admin}}
-
-<div class="max-w-2xl">
-
-    <div class="flex flex-wrap items-center gap-3 mb-8">
-        <a href="/events" class="text-xs text-muted hover:text-secondary transition-colors">← Évènements</a>
-        <span class="text-muted">/</span>
-        <h1 class="text-xl font-medium">{{date}}</h1>
-        {{#cancelled}}<span class="text-xs text-muted border border-bg-border rounded-full px-2 py-0.5">Annulée</span>{{/cancelled}}
-    </div>
-
-    <!-- Résumé -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-            <div class="text-xs text-muted mb-1">Collaborateur</div>
-            <a href="/collaborators/{{collaboratorId}}" class="text-sm font-medium hover:underline underline-offset-4">{{collaboratorName}}</a>
-            <div class="text-xs text-secondary">{{collaboratorAddress}}</div>
-        </div>
-        <div>
-            <div class="text-xs text-muted mb-1">Horaire</div>
-            <div class="text-sm font-medium">{{timeRange}}</div>
-            <div class="text-xs text-secondary">{{status}}</div>
-        </div>
-        <div>
-            <div class="text-xs text-muted mb-1">Places réservées</div>
-            <div class="text-sm font-medium">{{occupiedPlaces}} / {{capacity}}</div>
-            <div class="text-xs text-secondary">Ouverture : {{bookingOpensAt}}</div>
-        </div>
-    </section>
-
-    {{#editable}}
-    <!-- Modification -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Modifier l'évènement</h2>
-            <span id="toast-session" class="text-xs"></span>
-        </div>
-        {{#hasBookings}}
-        <p class="text-xs text-muted mb-3">Des places sont déjà réservées : le collaborateur ne peut plus changer. Un changement de date, d'heure ou de durée prévient les inscrites par e-mail.</p>
-        {{/hasBookings}}
-        {{^hasBookings}}
-        <p class="text-xs text-muted mb-3">Le collaborateur ne pourra plus changer une fois une place réservée.</p>
-        {{/hasBookings}}
-        <form hx-patch="/events/{{eventId}}"
-              hx-target="#toast-session" hx-swap="innerHTML"
-              class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1.5">
-                <label for="collaboratorId" class="text-xs text-secondary">Collaborateur</label>
-                <!-- Le collaborateur actuel suffit pour enregistrer ; les autres collaborateurs se chargent à part. hx-target et hx-swap
-                     sont ceux du formulaire par héritage : on les redéfinit ici. -->
-                <select id="collaboratorId" name="collaboratorId" required
-                        hx-get="/collaborators/options?selected={{collaboratorId}}" hx-trigger="load" hx-target="this" hx-swap="innerHTML"
-                        class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary">
-                    <option value="{{collaboratorId}}" selected>{{collaboratorName}}</option>
-                </select>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="flex flex-col gap-1.5 col-span-2 sm:col-span-1">
-                    <label for="date" class="text-xs text-secondary">Date</label>
-                    <input id="date" name="date" type="date" required value="{{dateInput}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-                <div class="flex flex-col gap-1.5 col-span-2 sm:col-span-1">
-                    <label for="time" class="text-xs text-secondary">Début</label>
-                    <input id="time" name="time" type="time" required step="300" value="{{timeInput}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="durationMinutes" class="text-xs text-secondary">Durée (min)</label>
-                    <input id="durationMinutes" name="durationMinutes" type="number" min="15" max="480" step="15" required value="{{durationMinutes}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="capacity" class="text-xs text-secondary">Places</label>
-                    <input id="capacity" name="capacity" type="number" min="1" max="50" step="1" required value="{{capacity}}"
-                           class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                </div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label for="bookingAmount" class="text-xs text-secondary">Acompte bijoux par place (€)</label>
-                <input id="bookingAmount" name="bookingAmount" type="text" inputmode="decimal" placeholder="Non fixé" value="{{bookingAmount}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-            </div>
-            <fieldset class="flex flex-col gap-3 border-t border-bg-border pt-3">
-                <legend class="text-xs text-secondary pr-2">Activité du collaborateur <span class="text-muted">(facultative)</span></legend>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="flex flex-col gap-1.5">
-                        <label for="activityName" class="text-xs text-secondary">Nom de l'activité</label>
-                        <input id="activityName" name="activityName" type="text" maxlength="60" placeholder="Yoga" value="{{activityName}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                    </div>
-                    <div class="flex flex-col gap-1.5">
-                        <label for="activityAmount" class="text-xs text-secondary">Réservation par place (€)</label>
-                        <input id="activityAmount" name="activityAmount" type="text" inputmode="decimal" value="{{activityAmount}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                    </div>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label for="activityDescription" class="text-xs text-secondary">Description</label>
-                    <textarea id="activityDescription" name="activityDescription" rows="2" maxlength="500" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">{{activityDescription}}</textarea>
-                </div>
-                <span class="text-xs text-muted">Sans nom, c'est une création de bijoux seule.</span>
-            </fieldset>
-            <div class="flex flex-col gap-1.5">
-                <label for="cancellationHours" class="text-xs text-secondary">Annulation remboursée jusqu'à (heures avant)</label>
-                <input id="cancellationHours" name="cancellationHours" type="number" min="0" max="720" required value="{{cancellationHours}}" class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-            </div>
-                        <div class="flex flex-col gap-1.5">
-                <label for="externalBookingUrl" class="text-xs text-secondary">Inscriptions sur le site du collaborateur <span class="text-muted">(facultatif)</span></label>
-                <input id="externalBookingUrl" name="externalBookingUrl" type="url" maxlength="500" placeholder="https://" value="{{externalBookingUrl}}"
-                       class="bg-bg-soft border border-outline rounded-lg px-3 py-2 text-sm text-primary focus:border-secondary w-full">
-                <span class="text-xs text-muted">Si renseigné, le site renvoie vers ce lien : pas de réservation, de compte à rebours ni de liste d'attente ici. Impossible une fois une place réservée sur ce site.</span>
-            </div>
-            <div class="flex justify-end">
-                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                    Enregistrer
-                </button>
-            </div>
-        </form>
-    </section>
-    {{/editable}}
-
-    <!-- Inscrites : se chargent à part, avec la session (ce qu'on peut faire de chaque réservation en dépend). -->
-    <div hx-get="/events/{{eventId}}/bookings" hx-trigger="load" hx-swap="outerHTML">
-        <section class="bg-bg border border-bg-border rounded-xl p-5 mb-4">
-            <h2 class="text-sm font-medium mb-3">Inscrites</h2>
-            <div class="flex flex-col gap-3">
-                <div class="h-10 rounded-lg bg-bg-soft animate-pulse"></div>
-                <div class="h-10 rounded-lg bg-bg-soft animate-pulse"></div>
-            </div>
-        </section>
-    </div>
-
-    <!-- Liste d'attente : se charge à part, et n'apparaît que si quelqu'un attend. -->
-    <div hx-get="/events/{{eventId}}/waitlist" hx-trigger="load" hx-swap="outerHTML"></div>
-
-    <!-- Part du collaborateur : se charge à part, et n'apparaît que pour un évènement avec activité. -->
-    <div hx-get="/events/{{eventId}}/payout" hx-trigger="load" hx-swap="outerHTML"></div>
-
-    {{#editable}}
-    <!-- Annulation -->
-    <section class="bg-bg border border-bg-border rounded-xl p-5">
-        <div class="flex items-center justify-between mb-1">
-            <h2 class="text-sm font-medium">Annulation</h2>
-            <span id="toast-cancel" class="text-xs"></span>
-        </div>
-        <p class="text-xs text-muted mb-3">L'évènement n'est plus proposé à la réservation, et ses inscrites sont prévenues par e-mail. Cette action est irréversible.</p>
-        <button hx-post="/events/{{eventId}}/cancel"
-                hx-target="#toast-cancel" hx-swap="innerHTML"
-                hx-confirm="Annuler l'évènement du {{date}} chez {{collaboratorName}} ? Les inscrites seront prévenues par e-mail."
-                class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm text-secondary hover:border-error hover:text-error transition-colors">
-            Annuler l'évènement
-        </button>
-    </section>
-    {{/editable}}
-
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="{{back}}" aria-label="Retour">←</a><h1 class="headline">{{day}}</h1></div>
 </div>
-
-{{> ../partials/footer-admin}}
+<p class="muted">{{collaboratorName}} · {{date}}, {{timeRange}}</p>
+{{#cancelled}}<div class="chips-row"><span class="state CANCELLED">Annulé</span></div>{{/cancelled}}
+{{#full}}<div class="chips-row"><span class="state PAID">Complet</span></div>{{/full}}
+{{#upcoming}}
+<div class="next">
+    <h2>{{placesTitle}}</h2>
+    <progress class="meter" max="100" value="{{fill}}">{{fill}} %</progress>
+    <a class="btn filled big-btn" href="/events/{{eventId}}/bookings">Voir les inscrites</a>
+</div>
+{{/upcoming}}
+{{#toPay}}
+<div class="next"><h2>Part du collaborateur à verser</h2><span class="big-amount">{{due}}</span><a class="btn filled big-btn" href="/events/{{eventId}}/payout">Voir et verser</a></div>
+{{/toPay}}
+{{#started}}
+<div class="next"><h2>Qui est là ?</h2><a class="btn {{^toPay}}filled big-btn{{/toPay}}{{#toPay}}outlined{{/toPay}}" href="/events/{{eventId}}/attendance">Pointer les présentes</a></div>
+{{/started}}
+<ul class="items recap">
+    <li><a class="item" href="/events/{{eventId}}/bookings"><span class="mid"><span>Inscrites</span><b>{{bookedLabel}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+{{#waiting}}
+    <li><a class="item" href="/events/{{eventId}}/waitlist"><span class="mid"><span>Liste d'attente</span><b>{{waiting}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+{{/waiting}}
+{{#hasActivity}}
+    <li><a class="item" href="/events/{{eventId}}/payout"><span class="mid"><span>Part du collaborateur</span><b>{{payoutLabel}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+{{/hasActivity}}
+</ul>
+{{#upcoming}}
+<h2>Réglages</h2>
+<ul class="items recap">
+    <li><a class="item" href="/events/{{eventId}}/edit/collaborator"><span class="mid"><span>Collaborateur</span><b>{{collaboratorName}}, {{collaboratorCity}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/events/{{eventId}}/edit/date"><span class="mid"><span>Date et horaire</span><b>{{date}} · {{timeRange}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/events/{{eventId}}/edit/places"><span class="mid"><span>Places et acompte</span><b>{{placesValue}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/events/{{eventId}}/edit/activity"><span class="mid"><span>Activité</span><b>{{activityValue}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+    <li><a class="item" href="/events/{{eventId}}/edit/booking"><span class="mid"><span>Réservations</span><b>{{bookingValue}}</b></span><span class="go" aria-hidden="true">›</span></a></li>
+</ul>
+<a class="btn tonal" href="{{publicUrl}}/events/{{eventId}}" target="_blank" rel="noopener">Voir sur le site</a>
+<details class="card">
+    <summary class="danger-text">Annuler l'évènement</summary>
+    <p class="help">Il n'est plus proposé et les inscrites sont prévenues par e-mail. Cette action est irréversible.</p>
+    <button type="button" class="btn outlined danger-text" hx-post="/events/{{eventId}}/cancel" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Annuler l'évènement du {{day}} chez {{collaboratorName}} ? Les inscrites seront prévenues par e-mail." data-ok="Annuler l'évènement" data-done="Évènement annulé" data-danger>Annuler l'évènement</button>
+    <div id="form-error" class="form-error" role="alert"></div>
+</details>
+{{/upcoming}}
+{{^upcoming}}
+<a class="btn tonal" href="/collaborators/{{collaboratorId}}">Voir le collaborateur</a>
+{{/upcoming}}
+{{> ../partials/admin-foot}}

@@ -8,7 +8,9 @@ Principes :
 - **Jetons uniquement** : couleurs, tailles de texte, arrondis et ombres viennent des jetons ci-dessous (déclarés dans `src/main/resources/public/tailwind.config.js`) ; jamais de valeur arbitraire (`text-[13px]`, `rounded-[20px]`, `red-600`). L'échelle d'espacement par défaut de Tailwind (`w-14`, `min-h-16`, `gap-3`…) est permise : seules les valeurs entre crochets et les couleurs en dur sont interdites.
 - **Accessible par défaut** : contrastes WCAG AA, focus toujours visible, cibles tactiles confortables, messages annoncés aux lecteurs d'écran.
 
-**Boutique passée au socle Material 3** : les pages publiques prennent leurs couleurs et la police Google Sans Flex de `public/shell.css`. Les tableaux ci-dessous décrivent `tailwind.config.js`, qui reste la référence de l’administration.
+**Boutique passée au socle Material 3** : les pages publiques prennent leurs couleurs et la police Google Sans Flex de `public/shell.css`. Les tableaux ci-dessous décrivent `tailwind.config.js`, qui reste la référence des pages de l’administration pas encore [migrées](admin.md).
+
+**Tailwind n'est plus utilisé** : l'administration est elle aussi passée au socle de `public/shell.css`. Les tableaux et règles ci-dessous qui citent `tailwind.config.js` restent à réécrire, et ses fichiers à retirer.
 
 ## Couleurs
 

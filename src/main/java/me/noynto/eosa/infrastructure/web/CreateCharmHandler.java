@@ -12,14 +12,18 @@ public record CreateCharmHandler(CreateCharm createCharm) implements Handler {
     public void handle(Context ctx) {
         BigDecimal price;
         try {
-            price = new BigDecimal(ctx.formParam("price"));
+            price = new BigDecimal(ctx.formParam("price").strip().replace(',', '.'));
         } catch (NumberFormatException | NullPointerException e) {
             InlineError.render(ctx, "Le prix de la breloque est invalide.");
             return;
         }
-        createCharm.handle(new CreateCharm.Command(ctx.formParam("name"), price));
-        ctx.header("HX-Redirect", "/charms");
-        ctx.status(200);
+        try {
+            var charm = createCharm.handle(new CreateCharm.Command(ctx.formParam("name"), price)).charm();
+            ctx.header("HX-Redirect", "/charms/" + charm.getId().value());
+            ctx.status(200);
+        } catch (RuntimeException e) {
+            InlineError.render(ctx, e);
+        }
     }
 
 }

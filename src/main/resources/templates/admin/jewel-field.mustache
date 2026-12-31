@@ -1,0 +1,67 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/jewels/{{jewelId}}" aria-label="Retour">←</a><h1 class="headline">{{heading}}</h1></div>
+</div>
+{{#isName}}
+<form class="stack" hx-patch="/jewels/{{jewelId}}/name" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Nom enregistré">
+    <div class="field "><label for="name">Nom du bijou</label><input id="name" name="name" value="{{name}}" type="text" required autocomplete="off"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isName}}
+{{#isTagline}}
+<form class="stack" hx-patch="/jewels/{{jewelId}}/tagline" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Accroche enregistrée">
+    <div class="field"><label for="tagline">Une courte description</label><textarea id="tagline" name="tagline" rows="3">{{tagline}}</textarea></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isTagline}}
+{{#isPrice}}
+<form class="stack" hx-patch="/jewels/{{jewelId}}/price" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Prix enregistré">
+    <div class="field price-field"><label for="price">Prix (€)</label><input id="price" name="price" value="{{price}}" type="text" inputmode="decimal" required autocomplete="off"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isPrice}}
+{{#isCategory}}
+<form class="stack" hx-patch="/jewels/{{jewelId}}/category" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Catégorie enregistrée">
+    <fieldset class="choice"><legend class="sr">Catégorie</legend>
+        <label><input type="radio" name="category" value="NECKLACE" required {{#necklace}}checked{{/necklace}}>Collier</label>
+        <label><input type="radio" name="category" value="BRACELET" {{#bracelet}}checked{{/bracelet}}>Bracelet</label>
+    </fieldset>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isCategory}}
+{{#isPublishedAt}}
+<form class="stack" hx-patch="/jewels/{{jewelId}}/published-at" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Date enregistrée">
+    <div class="field price-field"><label for="publishedOn">Publié le</label><input id="publishedOn" name="publishedOn" value="{{publishedOn}}" type="date" required></div>
+    <p class="help">Les bijoux les plus récemment publiés passent en premier dans la boutique.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{/isPublishedAt}}
+{{#isPhotos}}
+<form class="stack upload" hx-post="/jewels/{{jewelId}}/images" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#images-section" hx-swap="outerHTML" data-done="Photos ajoutées">
+    <label class="file"><span>Ajouter des photos</span><input type="file" name="images" accept="image/*" multiple></label>
+    <p class="sending" role="status">Envoi en cours…</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+{{> partials/jewel-images}}
+<p class="help">La première photo est celle des listes. Une photo choisie est envoyée aussitôt.</p>
+{{/isPhotos}}
+{{#isVideo}}
+{{#hasVideo}}
+<video class="wide-img" src="/videos/{{videoId}}" controls muted playsinline preload="metadata"></video>
+{{/hasVideo}}
+<form class="stack upload" hx-post="/jewels/{{jewelId}}/video" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Vidéo enregistrée">
+    <label class="file"><span>{{#hasVideo}}Remplacer la vidéo{{/hasVideo}}{{^hasVideo}}Choisir une vidéo{{/hasVideo}}</span><input type="file" name="video" accept="video/mp4"></label>
+    <p class="sending" role="status">Envoi en cours…</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">MP4 en H.264, 8 Mo au plus, sans son. Montrée en premier sur la fiche et dans le catalogue ; la première photo sert d'affiche. Une vidéo choisie est envoyée aussitôt.</p>
+{{#hasVideo}}
+<button type="button" class="btn outlined danger-text" hx-delete="/jewels/{{jewelId}}/video" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Supprimer définitivement cette vidéo ?" data-ok="Supprimer" data-danger data-done="Vidéo supprimée">Supprimer la vidéo</button>
+{{/hasVideo}}
+{{/isVideo}}
+{{> ../partials/admin-foot}}

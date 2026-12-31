@@ -1,0 +1,17 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events/{{eventId}}" aria-label="Retour">←</a><h1 class="headline">Liste d'attente</h1></div>
+</div>
+{{#hasWaitlist}}
+<button type="button" class="btn filled big-btn" hx-post="/events/{{eventId}}/waitlist/remind" hx-target="#reminder" hx-swap="innerHTML"
+        hx-confirm="Envoyer « Il reste des places » aux personnes en attente ({{waitlistCount}}) ? Les personnes prévenues il y a moins de 6 h sont ignorées." data-ok="Relancer">Relancer la liste d'attente</button>
+<div id="reminder" class="help" role="status"></div>
+<ul class="items">
+    {{#waitlist}}
+    <li><div class="item"><span class="mid"><b>{{firstName}}</b><span><a href="mailto:{{email}}">{{email}}</a></span><span class="due">{{#notified}}Prévenue le {{notifiedAt}}{{/notified}}{{^notified}}En attente depuis le {{joinedAt}}{{/notified}}</span></span></div></li>
+    {{/waitlist}}
+</ul>
+<p class="help">Elles sont aussi prévenues automatiquement dès qu'une place se libère. Pas deux e-mails à moins de 6 h d'écart.</p>
+{{/hasWaitlist}}
+{{^hasWaitlist}}<div class="empty"><p>Personne en liste d'attente.</p></div>{{/hasWaitlist}}
+{{> ../partials/admin-foot}}

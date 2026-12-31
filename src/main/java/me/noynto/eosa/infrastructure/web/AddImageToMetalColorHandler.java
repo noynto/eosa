@@ -23,7 +23,7 @@ public record AddImageToMetalColorHandler(AddImageToMetalColor addImageToMetalCo
                     new MetalColorId(ctx.pathParam("id")),
                     image
             ));
-            ctx.header("HX-Redirect", "/metal-colors");
+            ctx.header("HX-Redirect", "/metal-colors/" + ctx.pathParam("id"));
             ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);

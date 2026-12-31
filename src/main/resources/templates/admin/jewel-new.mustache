@@ -1,0 +1,11 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/jewels?state=drafts" aria-label="Retour">←</a><h1 class="headline">Nouveau bijou</h1></div>
+</div>
+<form class="stack" hx-post="/jewels" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Bijou créé">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="" type="text" required autofocus autocomplete="off"></div>
+    <p class="help">Il est créé en brouillon : vous ajoutez ensuite le reste.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Créer le bijou</button>
+</form>
+{{> ../partials/admin-foot}}

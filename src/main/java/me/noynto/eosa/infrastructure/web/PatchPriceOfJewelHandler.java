@@ -13,8 +13,8 @@ public record PatchPriceOfJewelHandler(UpdatePriceOfJewel updatePriceOfJewel) im
     public void handle(Context ctx) throws Exception {
         BigDecimal price;
         try {
-            price = new BigDecimal(ctx.formParam("price"));
-        } catch (NumberFormatException e) {
+            price = new BigDecimal(ctx.formParam("price").strip().replace(',', '.'));
+        } catch (NumberFormatException | NullPointerException e) {
             price = null;
         }
         try {
@@ -22,7 +22,8 @@ public record PatchPriceOfJewelHandler(UpdatePriceOfJewel updatePriceOfJewel) im
                     new JewelId(ctx.pathParam("jewel-id")),
                     price
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/jewels/" + ctx.pathParam("jewel-id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

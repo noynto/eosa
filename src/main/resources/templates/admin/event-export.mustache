@@ -1,0 +1,10 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events?when=past" aria-label="Retour">←</a><h1 class="headline">Reversements du mois</h1></div>
+</div>
+<form class="stack" method="get" action="/events/activities.csv">
+    <div class="field price-field"><label for="month">Mois (vide : le mois en cours)</label><input id="month" name="month" type="month"></div>
+    <p class="help">Les montants d'activité encaissés, moins les remboursements, au format CSV.</p>
+    <button type="submit" class="btn filled big-btn">Télécharger le fichier</button>
+</form>
+{{> ../partials/admin-foot}}

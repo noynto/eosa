@@ -13,7 +13,7 @@ public record UpdateCharmHandler(UpdateCharm updateCharm) implements Handler {
     public void handle(Context ctx) {
         BigDecimal price;
         try {
-            price = new BigDecimal(ctx.formParam("price"));
+            price = new BigDecimal(ctx.formParam("price").strip().replace(',', '.'));
         } catch (NumberFormatException | NullPointerException e) {
             price = null;
         }
@@ -23,7 +23,8 @@ public record UpdateCharmHandler(UpdateCharm updateCharm) implements Handler {
                     ctx.formParam("name"),
                     price
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/charms");
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

@@ -1,0 +1,37 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/promo-codes/{{promoCodeId}}" aria-label="Retour">←</a><h1 class="headline">{{sectionTitle}}</h1></div>
+</div>
+<form class="stack" hx-patch="/promo-codes/{{promoCodeId}}" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Enregistré">
+{{#isDiscount}}
+    <div class="field"><label for="type">Type de remise</label>
+        <select id="type" name="type">
+            <option value="PERCENT" {{#isPercent}}selected{{/isPercent}}>Pourcentage (%)</option>
+            <option value="AMOUNT" {{#isAmount}}selected{{/isAmount}}>Montant fixe (€)</option>
+        </select>
+    </div>
+    <div class="field price-field"><label for="value">Remise</label><input id="value" name="value" value="{{value}}" type="text" inputmode="decimal" required></div>
+{{/isDiscount}}
+{{^isDiscount}}
+    <input type="hidden" name="type" value="{{type}}"><input type="hidden" name="value" value="{{value}}">
+{{/isDiscount}}
+{{#isValidity}}
+    <div class="field"><label for="startsOn">Valable dès le</label><input id="startsOn" name="startsOn" value="{{startsOn}}" type="date"></div>
+    <div class="field"><label for="endsOn">Jusqu'au (inclus)</label><input id="endsOn" name="endsOn" value="{{endsOn}}" type="date"></div>
+{{/isValidity}}
+{{^isValidity}}
+    <input type="hidden" name="startsOn" value="{{startsOn}}"><input type="hidden" name="endsOn" value="{{endsOn}}">
+{{/isValidity}}
+{{#isLimits}}
+    <div class="field price-field"><label for="minimumAmount">Minimum de bijoux (€)</label><input id="minimumAmount" name="minimumAmount" value="{{minimumAmount}}" type="text" inputmode="decimal"></div>
+    <div class="field price-field"><label for="maxUses">Usages au plus</label><input id="maxUses" name="maxUses" value="{{maxUses}}" type="number" min="1" step="1"></div>
+    <p class="help">Vide : pas de limite.</p>
+{{/isLimits}}
+{{^isLimits}}
+    <input type="hidden" name="minimumAmount" value="{{minimumAmount}}"><input type="hidden" name="maxUses" value="{{maxUses}}">
+{{/isLimits}}
+    <p class="help">Les commandes déjà passées gardent la remise reçue.</p>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{> ../partials/admin-foot}}

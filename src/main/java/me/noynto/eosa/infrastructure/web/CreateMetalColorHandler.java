@@ -8,9 +8,13 @@ public record CreateMetalColorHandler(CreateMetalColor createMetalColor) impleme
 
     @Override
     public void handle(Context ctx) {
-        createMetalColor.handle(new CreateMetalColor.Command(ctx.formParam("name")));
-        ctx.header("HX-Redirect", "/metal-colors");
-        ctx.status(200);
+        try {
+            var metalColor = createMetalColor.handle(new CreateMetalColor.Command(ctx.formParam("name"))).metalColor();
+            ctx.header("HX-Redirect", "/metal-colors/" + metalColor.getId().value());
+            ctx.status(200);
+        } catch (RuntimeException e) {
+            InlineError.render(ctx, e);
+        }
     }
 
 }

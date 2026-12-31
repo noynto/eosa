@@ -13,8 +13,8 @@ public record UpdateContactOfCollaboratorHandler(UpdateContactOfCollaborator upd
             updateContactOfCollaborator.handle(new UpdateContactOfCollaborator.Command(
                     new CollaboratorId(ctx.pathParam("id")),
                     ctx.formParam("contactName"), ctx.formParam("contactEmail"), ctx.formParam("contactPhone")));
-            ctx.header("HX-Trigger", "stripe-account-changed");
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collaborators/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

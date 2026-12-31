@@ -23,7 +23,7 @@ public record AddImageToCharmHandler(AddImageToCharm addImageToCharm) implements
                     new CharmId(ctx.pathParam("id")),
                     image
             ));
-            ctx.header("HX-Redirect", "/charms");
+            ctx.header("HX-Redirect", "/charms/" + ctx.pathParam("id"));
             ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);

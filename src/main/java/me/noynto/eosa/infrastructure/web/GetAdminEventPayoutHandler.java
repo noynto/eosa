@@ -10,7 +10,7 @@ import me.noynto.eosa.event.EventState;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Fragment : la section « Part du collaborateur » de la page d'un évènement ; vide s'il n'y a pas lieu. */
+/** La page « Part du collaborateur » d'un évènement avec activité. */
 public record GetAdminEventPayoutHandler(ReadEventPayout readEventPayout) implements Handler {
 
     @Override
@@ -24,7 +24,7 @@ public record GetAdminEventPayoutHandler(ReadEventPayout readEventPayout) implem
         }
         var event = result.event();
         if (!event.hasActivity() || event.getState() == EventState.CANCELLED) {
-            ctx.html("");
+            ctx.status(404);
             return;
         }
         boolean paidOut = event.isPaidOut();
@@ -32,6 +32,7 @@ public record GetAdminEventPayoutHandler(ReadEventPayout readEventPayout) implem
         boolean hasAccount = result.collaborator().getStripeAccountId() != null;
         Map<String, Object> model = new HashMap<>();
         model.put("eventId", event.getId().value());
+        model.put("title", "Part du collaborateur");
         model.put("collaboratorId", result.collaborator().getId().value());
         model.put("collaboratorName", result.collaborator().getName());
         model.put("activityName", event.getActivityName());

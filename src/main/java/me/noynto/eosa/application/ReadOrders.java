@@ -26,7 +26,7 @@ public record ReadOrders(
         List<Entry> entries = orderProvider.readIds(null, command.states, null, null)
                 .map(id -> orderProvider.read(id).orElseThrow())
                 .filter(order -> matches(order, search))
-                .map(order -> new Entry(order, isOverdue(order, now)))
+                .map(order -> new Entry(order, isOverdue(order, now), deadline(order)))
                 .toList();
         return new Result(entries);
     }
@@ -52,6 +52,17 @@ public record ReadOrders(
                 && BusinessTime.isOverdue(order.getCraftedAt(), Order.SHIPPING_HOURS, now);
     }
 
+    /** Échéance de la prochaine action : fabriquer, ou expédier ; null s'il n'y en a pas. */
+    private static Instant deadline(Order order) {
+        if (order.getState() == OrderState.PAID) {
+            return BusinessTime.deadline(order.getPaidAt(), Order.CRAFTING_HOURS);
+        }
+        if (order.getState() == OrderState.CRAFTED && !order.isHandDelivery() && order.getCraftedAt() != null) {
+            return BusinessTime.deadline(order.getCraftedAt(), Order.SHIPPING_HOURS);
+        }
+        return null;
+    }
+
     /**
      * @param states états recherchés, tous si null
      * @param search morceau du numéro, du nom ou de l'e-mail, ignoré s'il est vide ou null
@@ -69,7 +80,8 @@ public record ReadOrders(
 
     public record Entry(
             Order order,
-            boolean overdue
+            boolean overdue,
+            Instant deadline
     ) {
     }
 

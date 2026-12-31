@@ -1,0 +1,26 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events/{{eventId}}/bookings" aria-label="Retour">←</a><h1 class="headline">{{name}}</h1></div>
+</div>
+<div class="chips-row"><span class="state{{#good}} DELIVERED{{/good}}">{{state}}</span></div>
+<div class="card">
+    <dl class="kv">
+        <dt>Places</dt><dd>{{seatsLabel}}</dd>
+        {{#hasPayment}}<dt>Payé en ligne</dt><dd>{{paymentLabel}}</dd>{{/hasPayment}}
+        <dt>Réservée le</dt><dd>{{bookedAt}}</dd>
+        <dt>E-mail</dt><dd><a href="mailto:{{email}}">{{email}}</a></dd>
+        {{#hasPhone}}<dt>Téléphone</dt><dd><a href="tel:{{phone}}">{{phone}}</a></dd>{{/hasPhone}}
+        {{#hasRefundLabel}}<dt>Remboursement</dt><dd>{{refundLabel}}</dd>{{/hasRefundLabel}}
+    </dl>
+</div>
+{{#canSpendGiftCard}}
+<a class="btn tonal" href="{{#hasGiftCard}}/gift-cards/{{giftCardId}}{{/hasGiftCard}}{{^hasGiftCard}}/gift-cards{{/hasGiftCard}}">{{#hasGiftCard}}Voir la carte cadeau utilisée{{/hasGiftCard}}{{^hasGiftCard}}Débiter une carte cadeau{{/hasGiftCard}}</a>
+{{/canSpendGiftCard}}
+<div id="form-error" class="form-error" role="alert"></div>
+<details class="card">
+    <summary class="danger-text">Annuler ou rembourser</summary>
+    {{#canCancel}}<button type="button" class="btn outlined danger-text" hx-post="/events/{{eventId}}/bookings/{{id}}/cancel" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Annuler la réservation de {{name}} ? Elle sera prévenue par e-mail." data-ok="Annuler la réservation" data-done="Réservation annulée" data-danger>Annuler la réservation</button>{{/canCancel}}
+    {{#canRefund}}<button type="button" class="btn outlined" hx-post="/events/{{eventId}}/bookings/{{id}}/refund" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Rembourser {{name}} de tout ce qu'elle a versé en ligne ? La part payée par carte bancaire est remboursée par Stripe, la part payée par carte cadeau est recréditée sur la carte." data-ok="Rembourser" data-done="Remboursement demandé">{{refundButton}}</button>{{/canRefund}}
+    {{^canCancel}}{{^canRefund}}<p class="help">Rien à annuler ni à rembourser.</p>{{/canRefund}}{{/canCancel}}
+</details>
+{{> ../partials/admin-foot}}

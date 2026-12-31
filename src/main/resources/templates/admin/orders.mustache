@@ -1,44 +1,39 @@
-{{> ../partials/header-admin}}
-
-<div class="flex items-center justify-between gap-3 mb-6">
-    <h1 class="text-xl font-medium">Commandes</h1>
+{{> ../partials/admin-head}}
+<div class="head">
+    <h1 class="headline">Commandes</h1>
+    <button type="button" class="icon-btn" data-search aria-controls="search" aria-expanded="{{#hasSearch}}true{{/hasSearch}}{{^hasSearch}}false{{/hasSearch}}" aria-label="Chercher une commande"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 </div>
-
-<form method="get" action="/orders" class="flex flex-wrap gap-3 mb-4">
-    <label for="state" class="sr-only">État</label>
-    <select id="state" name="state" onchange="this.form.submit()"
-            class="w-full sm:w-auto bg-bg border border-outline rounded-lg px-3 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
-        {{#filters}}
-        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>
-        {{/filters}}
-    </select>
-    <label for="q" class="sr-only">Rechercher</label>
-    <input id="q" name="q" type="search" value="{{search}}" placeholder="Numéro, nom ou e-mail"
-           class="flex-1 min-w-0 bg-bg border border-outline rounded-lg px-3 min-h-11 md:min-h-9 text-sm text-primary focus:border-secondary">
-    <button type="submit"
-            class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-        Rechercher
-    </button>
+<form id="search" class="search" role="search" method="get" action="/orders" {{^hasSearch}}hidden{{/hasSearch}}>
+    <div class="field"><label for="q">Numéro, nom ou e-mail</label><input id="q" name="q" type="search" value="{{search}}"></div>
+    <button type="submit" class="btn tonal">Rechercher</button>
 </form>
-
-<div class="bg-bg border border-bg-border rounded-xl overflow-hidden">
+<nav class="seg" aria-label="Commandes à afficher">
+    <a href="/orders" {{#tabActive}}aria-current="page"{{/tabActive}}>À traiter</a>
+    <a href="/orders?state=SHIPPED" {{#tabShipped}}aria-current="page"{{/tabShipped}}>En route</a>
+    <a href="/orders?state=all" {{#tabAll}}aria-current="page"{{/tabAll}}>Toutes</a>
+</nav>
+{{#groups}}
+{{#heading}}<h2 class="group-title">{{heading}} <span>{{count}}</span></h2>{{/heading}}
+<ul class="items">
     {{#orders}}
-    <a href="/orders/{{id}}"
-       class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-4 py-3 border-b border-bg-border last:border-0 hover:bg-bg-soft transition-colors">
-        <div class="flex-1 min-w-0">
-            <div class="text-sm font-medium">{{number}}</div>
-            <div class="text-xs text-secondary truncate">{{customer}} · {{paidAt}}</div>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end gap-4 shrink-0">
-            {{#overdue}}<span class="text-xs font-medium text-error">En retard</span>{{/overdue}}
-            <span class="text-xs text-secondary">{{state}}{{#handDelivery}} · main propre{{/handDelivery}}</span>
-            <span class="text-sm font-medium w-24 text-right">{{total}}</span>
-        </div>
-    </a>
+    <li>
+        <a class="item" href="/orders/{{id}}">
+            {{#imageId}}<img src="/images/{{imageId}}" alt="" loading="lazy">{{/imageId}}{{^imageId}}<span class="no-image"></span>{{/imageId}}
+            <span class="mid">
+                <b>{{jewel}}</b>
+                <span>{{customer}}{{#showNumber}} · {{number}}{{/showNumber}}</span>
+                <span class="due{{#overdue}} over{{/overdue}}">{{due}}</span>
+            </span>
+            {{#chip}}<span class="state {{stateCode}}">{{state}}</span>{{/chip}}
+        </a>
+    </li>
     {{/orders}}
-    {{^hasOrders}}
-    <p class="px-4 py-8 text-sm text-muted text-center">Aucune commande.</p>
-    {{/hasOrders}}
+</ul>
+{{/groups}}
+{{^hasOrders}}
+<div class="empty">
+    <p>{{emptyMessage}}</p>
+    {{^tabAll}}<a class="btn tonal" href="/orders?state=all">Voir toutes les commandes</a>{{/tabAll}}
 </div>
-
-{{> ../partials/footer-admin}}
+{{/hasOrders}}
+{{> ../partials/admin-foot}}

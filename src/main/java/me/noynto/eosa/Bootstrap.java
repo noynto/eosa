@@ -148,6 +148,7 @@ public class Bootstrap {
         ReadRelatedJewels readRelatedJewels = new ReadRelatedJewels(jewelProvider);
         ReadSitemap readSitemap =new ReadSitemap(jewelProvider, eventProvider, clock);
         ReadJewel readJewel = new ReadJewel(jewelProvider);
+        ReadJewels readJewels = new ReadJewels(jewelProvider);
         UpdateTaglineOfJewel updateTaglineOfJewel = new UpdateTaglineOfJewel(
             jewelProvider
         );
@@ -265,6 +266,7 @@ public class Bootstrap {
             metalColorProvider,
             imageProvider
         );
+        ReadMetalColor readMetalColor = new ReadMetalColor(metalColorProvider);
         ReadMetalColors readMetalColors = new ReadMetalColors(
             metalColorProvider
         );
@@ -273,6 +275,7 @@ public class Bootstrap {
             charmProvider,
             imageProvider
         );
+        ReadCharm readCharm = new ReadCharm(charmProvider);
         ReadCharms readCharms = new ReadCharms(charmProvider);
         ReadJewelSelection readJewelSelection = new ReadJewelSelection(jewelProvider, metalColorProvider, charmProvider);
         UpdateCharm updateCharm = new UpdateCharm(charmProvider);
@@ -355,14 +358,6 @@ public class Bootstrap {
         ReadDashboardTodo readDashboardTodo = new ReadDashboardTodo(orderProvider, clock);
         ReadDashboardAlerts readDashboardAlerts = new ReadDashboardAlerts(orderProvider, giftCardProvider, clock);
         ReadDashboardMonth readDashboardMonth = new ReadDashboardMonth(orderProvider, clock);
-        ReadDashboardLatestOrders readDashboardLatestOrders = new ReadDashboardLatestOrders(orderProvider);
-        ReadDashboardEvents readDashboardEvents = new ReadDashboardEvents(
-            eventProvider,
-            collaboratorProvider,
-            eventBookingProvider,
-            eventWaitlistEntryProvider,
-            clock
-        );
         ReadDashboardOffers readDashboardOffers = new ReadDashboardOffers(
             giftCardProvider,
             promoCodeProvider,
@@ -1054,15 +1049,11 @@ public class Bootstrap {
             });
             javalinConfig.routes.before(SecureRequestHandler.of(properties.adminBaseUrl()));
             javalinConfig.routes.get("/", new GetAdminDashboardHandler(clock));
+            javalinConfig.routes.get("/figures", new GetAdminFiguresHandler());
             // Les blocs du tableau de bord, chargés par htmx : un cas d'usage par bloc.
             javalinConfig.routes.get("/dashboard/alerts", new GetAdminDashboardAlertsHandler(readDashboardAlerts));
             javalinConfig.routes.get("/dashboard/todo", new GetAdminDashboardTodoHandler(readDashboardTodo));
             javalinConfig.routes.get("/dashboard/month", new GetAdminDashboardMonthHandler(readDashboardMonth));
-            javalinConfig.routes.get("/dashboard/orders", new GetAdminDashboardOrdersHandler(readDashboardLatestOrders));
-            javalinConfig.routes.get(
-                "/dashboard/events",
-                new GetAdminDashboardEventsHandler(readDashboardEvents, clock)
-            );
             javalinConfig.routes.get("/dashboard/offers", new GetAdminDashboardOffersHandler(readDashboardOffers));
             javalinConfig.routes.get(
                 "/images/{id}",
@@ -1125,19 +1116,17 @@ public class Bootstrap {
             );
             javalinConfig.routes.get(
                 "/jewels",
-                new GetAdminJewelsHandler(readJewelIds)
+                new GetAdminJewelsHandler(readJewels)
             );
             javalinConfig.routes.post(
                 "/jewels",
                 new CreateJewelHandler(createJewel)
             );
+            javalinConfig.routes.get("/jewels/new", new GetAdminFormHandler("admin/jewel-new.mustache", "Nouveau bijou"));
+            javalinConfig.routes.get("/jewels/{id}/edit/{field}", new GetAdminJewelFieldHandler(readJewel));
             javalinConfig.routes.get(
                 "/jewels/{id}",
                 new GetAdminJewelHandler(readJewel)
-            );
-            javalinConfig.routes.get(
-                "/jewels/{id}/row",
-                new GetAdminJewelRowHandler(readJewel)
             );
             javalinConfig.routes.post("/jewels/{id}/video", new UploadVideoOfJewelHandler(uploadVideoOfJewel));
             javalinConfig.routes.delete("/jewels/{id}/video", new DeleteVideoOfJewelHandler(removeVideoFromJewel));
@@ -1173,6 +1162,8 @@ public class Bootstrap {
                 "/jewels/{jewel-id}/state",
                 new PatchStateOfJewelHandler(updateStateOfJewel)
             );
+            javalinConfig.routes.get("/metal-colors/new", new GetAdminFormHandler("admin/metal-color-new.mustache", "Nouvelle couleur"));
+            javalinConfig.routes.get("/metal-colors/{id}", new GetAdminMetalColorHandler(readMetalColor));
             javalinConfig.routes.get(
                 "/metal-colors",
                 new GetAdminMetalColorsHandler(readMetalColors)
@@ -1185,6 +1176,8 @@ public class Bootstrap {
                 "/metal-colors/{id}/image",
                 new AddImageToMetalColorHandler(addImageToMetalColor)
             );
+            javalinConfig.routes.get("/charms/new", new GetAdminFormHandler("admin/charm-new.mustache", "Nouvelle breloque"));
+            javalinConfig.routes.get("/charms/{id}", new GetAdminCharmHandler(readCharm));
             javalinConfig.routes.get(
                 "/charms",
                 new GetAdminCharmsHandler(readCharms)
@@ -1213,10 +1206,10 @@ public class Bootstrap {
                 "/promo-codes",
                 new CreatePromoCodeHandler(createPromoCode)
             );
-            javalinConfig.routes.get(
-                "/promo-codes/{id}",
-                new GetAdminPromoCodeHandler(readPromoCode, clock)
-            );
+            javalinConfig.routes.get("/promo-codes/new", new GetAdminFormHandler("admin/promo-code-new.mustache", "Nouveau code"));
+            javalinConfig.routes.get("/promo-codes/{id}", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code.mustache"));
+            javalinConfig.routes.get("/promo-codes/{id}/usages", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code-usages.mustache"));
+            javalinConfig.routes.get("/promo-codes/{id}/edit/{section}", new GetAdminPromoCodeHandler(readPromoCode, clock, "admin/promo-code-edit.mustache"));
             javalinConfig.routes.patch(
                 "/promo-codes/{id}",
                 new UpdatePromoCodeHandler(updatePromoCode)
@@ -1241,10 +1234,13 @@ public class Bootstrap {
                 "/gift-cards",
                 new IssueGiftCardHandler(issueGiftCardByAdmin)
             );
-            javalinConfig.routes.get(
-                "/gift-cards/{id}",
-                new GetAdminGiftCardHandler(readGiftCard, clock)
-            );
+            javalinConfig.routes.get("/gift-cards/new", new GetAdminFormHandler("admin/gift-card-new.mustache", "Offrir une carte"));
+            javalinConfig.routes.get("/gift-cards/{id}", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/use", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-use.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/restore", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-restore.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/journal", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-journal.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/orders", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-orders.mustache"));
+            javalinConfig.routes.get("/gift-cards/{id}/recipient", new GetAdminGiftCardHandler(readGiftCard, clock, "admin/gift-card-recipient.mustache"));
             javalinConfig.routes.post(
                 "/gift-cards/{id}/void",
                 new VoidGiftCardHandler(voidGiftCard)
@@ -1258,8 +1254,10 @@ public class Bootstrap {
                 new SpendGiftCardAtEventHandler(spendGiftCardAtEvent)
             );
             javalinConfig.routes.get("/videos/{id}", new GetVideoHandler(downloadVideoRange));
-            javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections, clock));
+            javalinConfig.routes.get("/collections", new GetAdminCollectionsHandler(readCollections));
             javalinConfig.routes.post("/collections", new CreateCollectionHandler(createCollection));
+            javalinConfig.routes.get("/collections/new", new GetAdminNewCollectionHandler(clock));
+            javalinConfig.routes.get("/collections/{id}/edit/{section}", new GetAdminCollectionHandler(readCollection));
             javalinConfig.routes.get("/collections/{id}", new GetAdminCollectionHandler(readCollection));
             javalinConfig.routes.patch("/collections/{id}", new UpdateCollectionHandler(updateCollection));
             javalinConfig.routes.delete("/collections/{id}", new DeleteCollectionHandler(deleteCollection));
@@ -1281,6 +1279,8 @@ public class Bootstrap {
                 "/collaborators/options",
                 new GetAdminCollaboratorOptionsHandler(readCollaborators)
             );
+            javalinConfig.routes.get("/collaborators/new", new GetAdminFormHandler("admin/collaborator-new.mustache", "Nouveau collaborateur"));
+            javalinConfig.routes.get("/collaborators/{id}/edit/{section}", new GetAdminCollaboratorHandler(readCollaborator));
             javalinConfig.routes.get(
                 "/collaborators/{id}",
                 new GetAdminCollaboratorHandler(readCollaborator)
@@ -1329,7 +1329,10 @@ public class Bootstrap {
                 "/events",
                 new CreateEventHandler(createEvent)
             );
-            javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo));
+            javalinConfig.routes.get("/page-videos/{page}", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/add", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-add.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/video", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-video.mustache"));
+            javalinConfig.routes.get("/page-videos/{page}/poster", new GetAdminPageVideoHandler(readPageVideo, "admin/page-video-poster.mustache"));
             javalinConfig.routes.post("/page-videos/{page}", new UploadPageVideoHandler(uploadPageVideo));
             javalinConfig.routes.delete("/page-videos/{page}", new DeletePageVideoHandler(removePageVideo));
             // Avant « /events/{id} » : « new » ne doit pas être pris pour un identifiant.
@@ -1341,13 +1344,17 @@ public class Bootstrap {
                 "/events/new",
                 new GetAdminEventFormHandler(readCollaborators)
             );
+            javalinConfig.routes.get("/events/export", new GetAdminFormHandler("admin/event-export.mustache", "Reversements du mois"));
+            javalinConfig.routes.get("/events/{id}/edit/{section}", new GetAdminEventEditHandler(readEvent, clock));
+            javalinConfig.routes.get("/events/{id}/attendance", new GetAdminEventBookingsHandler(readEventBookings, clock, "event-attendance"));
+            javalinConfig.routes.get("/events/{id}/bookings/{bookingId}", new GetAdminEventBookingsHandler(readEventBookings, clock, "event-booking"));
             javalinConfig.routes.get(
                 "/events/{id}",
                 new GetAdminEventHandler(readEvent, clock)
             );
             javalinConfig.routes.get(
                 "/events/{id}/bookings",
-                new GetAdminEventBookingsHandler(readEventBookings, clock)
+                new GetAdminEventBookingsHandler(readEventBookings, clock, "event-bookings")
             );
             javalinConfig.routes.get(
                 "/events/{id}/waitlist",

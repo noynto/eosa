@@ -50,32 +50,32 @@ Les pages d'aide (`/faq`, `/terms`, `/privacy`, `/returns`, `/contact`, `/legal`
 |---|---|---|
 | GET/POST | `/sign-in` | Connexion (pose le cookie `identity-session-id`) |
 | GET | `/` | Tableau de bord : une coquille dont chaque bloc se charge par htmx, avec son propre cas d'usage |
-| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/orders`, `/dashboard/events`, `/dashboard/offers` | Blocs du tableau de bord (fragments htmx) : e-mails non partis (204 quand tout va bien), à faire (fabriquer, expédier, suivre), chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues), dernières commandes, prochains ateliers, cartes cadeau, codes de promotion et catalogue |
-| * | `/jewels*`, `/metal-colors*`, `/charms*` | Catalogue ; `PATCH /jewels/{id}/name` renomme un bijou (nom non vide, espaces retirés ; le titre de la fiche est remplacé par `hx-swap-oob`) ; `PATCH /jewels/{id}/published-at` corrige la date de publication d'un bijou déjà publié (un jour, jamais dans le futur) ; `POST` et `DELETE /jewels/{id}/video` envoient (multipart, MP4 en H.264 de 8 Mo au plus) ou retirent la vidéo d'un bijou |
-| GET | `/orders`, `/orders/{id}`, `/orders/badge` | Commandes : liste filtrée (état, recherche), détail, pastille « à fabriquer » du menu (fragment htmx) |
+| GET | `/dashboard/alerts`, `/dashboard/todo`, `/dashboard/month`, `/dashboard/offers` | Fragments htmx : e-mails non partis (204 quand tout va bien) et à faire (fabriquer, expédier, suivre) pour le tableau de bord ; chiffres du mois (livraison comprise, part de carte cadeau comprise, annulées exclues) puis cartes cadeau, codes de promotion et catalogue pour « Chiffres » |
+| GET | `/figures` | Page « Chiffres » |
+| * | `/jewels*` | Bijoux : liste par état (`?state=drafts` ou `archived`), création (`/jewels/new`), récapitulatif d'un bijou, et une page par information (`/jewels/{id}/edit/{name,category,tagline,price,photos,video,published-at}`). `PATCH /jewels/{id}/…` enregistre puis ramène au récapitulatif (`name` : non vide, espaces retirés ; `price` : virgule acceptée ; `published-at` : un jour, jamais dans le futur ; `state`) ; `POST` et `DELETE /jewels/{id}/images` et `/video` (multipart, vidéo MP4 en H.264 de 8 Mo au plus) |
+| * | `/metal-colors*`, `/charms*` | Couleurs de métal et breloques : liste, création (`…/new`), page d'un élément (image, nom, prix), suppression d'une breloque |
+| GET | `/orders`, `/orders/{id}`, `/orders/badge` | Commandes : liste filtrée (état, recherche), détail, pastille « à traiter » du menu (à fabriquer et à expédier) (fragment htmx) |
 | POST | `/orders/{id}/craft` | « Pièce fabriquée » : crée l'étiquette Mondial Relay (poids et dimensions du colis saisis) et passe la commande à fabriquée ; en cas d'échec, message en fragment (422) et la commande reste à fabriquer |
 | POST | `/orders/{id}/craft-hand-delivery`, `/orders/{id}/hand-over` | Remise en main propre : « Pièce fabriquée, remise en main propre » (fabriquée sans étiquette ni e-mail) puis « Remise effectuée » (fabriquée → livrée, sans expédition) ; en cas de refus, message en fragment (422) |
 | POST | `/orders/{id}/ship`, `/orders/{id}/deliver` | « Colis remis » (fabriquée → expédiée, e-mail de suivi à la cliente) et « Livrée » (expédiée → livrée) ; en cas de refus, message en fragment (422) |
 | POST | `/orders/{id}/cancel` | Annule une commande à fabriquer, fabriquée ou expédiée, avec un motif ; ni e-mail, ni remboursement |
 | GET | `/orders/{id}/label` | PDF de l'étiquette (redirection vers l'adresse protégée du transporteur), commande fabriquée ou expédiée ; ne modifie rien |
-| * | `/promo-codes*` | Codes de promotion : liste, création, modification des règles (`PATCH`), activation et désactivation (`POST .../activate`, `.../deactivate`), suppression d'un code jamais utilisé (`DELETE`) ; la page d'un code liste les commandes qui l'ont utilisé |
-| * | `/collections*` | Collections : liste, création, modification (`PATCH`), vidéo et affiche (`POST .../media`, multipart, MP4 en H.264 de 8 Mo au plus), bijoux (`PATCH .../jewels`), publication et archivage (`POST .../publish`, `.../archive` ; la publication publie les bijoux en brouillon et est refusée si l'un est incomplet), suppression d'une collection non publiée (`DELETE`) ; `GET .../jewels` est le fragment htmx de la liste à cocher |
-| * | `/page-videos/{events,home,story}` | Vidéo d'une page (ateliers, section « Fabrication » de l'accueil, histoire) : consultation, envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
+| * | `/promo-codes*` | Codes de promotion : en cours ou terminés (`?when=past`), création en deux étapes (`/promo-codes/new`), page d'un code, ses usages (`/promo-codes/{id}/usages`), une page par groupe de règles (`/promo-codes/{id}/edit/{discount,validity,limits}`, `PATCH`), activation et désactivation (`POST .../activate`, `.../deactivate`), suppression d'un code jamais utilisé (`DELETE`) |
+| * | `/collections*` | Collections : liste, création (`/collections/new`), récapitulatif, une page par partie (`/collections/{id}/edit/{info,media,jewels}`), modification (`PATCH`), vidéo et affiche (`POST .../media`, multipart, MP4 en H.264 de 8 Mo au plus), bijoux (`PATCH .../jewels`), publication et archivage (`POST .../publish`, `.../archive` ; la publication publie les bijoux en brouillon et est refusée si l'un est incomplet), suppression d'une collection non publiée (`DELETE`) ; `GET .../jewels` est le fragment htmx de la liste à cocher |
+| * | `/page-videos/{events,home,story}` | Vidéo d'une page (évènements, section « Fabrication » de l'accueil, histoire) : consultation, pages d'envoi (`.../add` pour l'accueil, `.../video`, `.../poster`), envoi (`POST`, multipart, MP4 en H.264 de 8 Mo au plus, avec l'affiche pour l'accueil) et suppression (`DELETE`) |
 | GET | `/videos/{id}` | Vidéo d'une collection, par plage (même handler que la boutique), pour l'aperçu de la fiche |
-| * | `/gift-cards*` | Cartes cadeau : liste, émission d'une carte offerte (`POST`), détail avec journal, recrédit (`POST .../restore`), débit à un atelier (`POST .../event`) et annulation (`POST .../void`) |
-| * | `/collaborators*` | Lieux des ateliers : création, modification, photo, archivage |
-| * | `/events*` | Sessions (évènements) : création, modification (acompte, activité du collaborateur, délai d'annulation), annulation, export CSV des montants d'activité par mois (`/events/activities.csv`) ; réservations (annulation, présente, absente) et liste d'attente |
-| GET | `/events/new` | Fragment : le formulaire « Nouvelle session », chargé à l'ouverture de la fenêtre |
-| GET | `/events/{id}/bookings` | Fragment : la section « Inscrites » de la page d'une session |
-| POST | `/events/{id}/bookings/{bookingId}/refund` | Demande le remboursement d'une réservation payée (geste commercial, ou nouvel essai après un échec) ; la tâche périodique l'exécute |
-| GET | `/events/{id}/waitlist` | Fragment : la section « Liste d'attente » de la page d'une session |
-| POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si la session est annulée, commencée, pas encore ouverte ou complète ; les personnes prévenues il y a moins de 6 h sont ignorées |
-| PATCH | `/collaborators/{id}/contact` | Contact du collaborateur |
-| GET | `/collaborators/{id}/events` | Fragment : ses évènements et sa part de chacun |
+| * | `/gift-cards*` | Cartes cadeau : actives ou terminées (`?when=past`), carte offerte (`/gift-cards/new`, `POST`), page d'une carte, sous-pages `/gift-cards/{id}/{use,restore,journal,orders,recipient}`, recrédit (`POST .../restore`), débit à un évènement (`POST .../event`) et annulation (`POST .../void`) |
+| * | `/collaborators*` | Collaborateurs : liste, création (`/collaborators/new`), récapitulatif, une page par information (`/collaborators/{id}/edit/{info,address,contact,defaults,photo,account}`), `PATCH` (identité, `contact`, `defaults`, `stripe-account`), photo, archivage |
+| GET | `/collaborators/{id}/events` | Ses évènements et sa part de chacun |
 | POST | `/collaborators/{id}/stripe-account/invite` | Crée le compte connecté et le lien d'inscription |
-| GET, PATCH | `/collaborators/{id}/stripe-account` | Compte Stripe connecté du lieu : saisie, et fragment de son état chez Stripe |
-| GET, POST | `/events/{id}/payout` | Fragment « Part du collaborateur », et son versement par transfert Stripe après l'évènement |
-| GET | `/collaborators/options` | Fragment : les lieux de la liste de choix du lieu (paramètre `selected` : lieu actuel) |
+| GET | `/collaborators/{id}/stripe-account` | Fragment : l'état du compte chez Stripe et le lien d'inscription |
+| GET | `/collaborators/options` | Fragment : les collaborateurs de la liste de choix (paramètre `selected` : celui de l'évènement) |
+| * | `/events*` | Évènements : à venir ou passés (`?when=past`), création en étapes (`/events/new`), page d'un évènement, une page par réglage (`/events/{id}/edit/{collaborator,date,places,activity,booking}`), `PATCH`, annulation |
+| GET | `/events/{id}/bookings`, `/events/{id}/bookings/{bookingId}`, `/events/{id}/attendance`, `/events/{id}/waitlist` | Les inscrites, la page d'une personne, le pointage et la liste d'attente |
+| POST | `/events/{id}/bookings/{bookingId}/{cancel,refund,attended,no-show}`, `/events/{id}/attended` | Annulation, demande de remboursement (la tâche périodique l'exécute) et pointage |
+| POST | `/events/{id}/waitlist/remind` | Relance de la liste d'attente : e-mail « Il reste des places » aux inscrites, refusé si l'évènement est annulé, commencé, pas encore ouvert ou complet ; les personnes prévenues il y a moins de 6 h sont ignorées |
+| GET, POST | `/events/{id}/payout` | Part du collaborateur, et son versement par transfert Stripe après l'évènement |
+| GET | `/events/export`, `/events/activities.csv` | Export CSV des montants d'activité d'un mois |
 | GET | `/images/{id}` | Images (miniatures) |
 
 L'administration est une PWA installable : son service worker (`public/sw.js`) ne met jamais les pages en cache, seulement les fichiers statiques et les images.
@@ -85,10 +85,10 @@ L'administration est une PWA installable : son service worker (`public/sw.js`) n
 - Les modèles passés à `ctx.render(...)` sont des `Map<String, Object>` construites à la main dans chaque handler, sans classe de vue.
 - Mustache n'a pas de logique : tout ce qui se calcule (dates en français, comparaisons, pluriels, classes CSS conditionnelles) est préparé en Java avant le rendu.
 - Un `{{> partial}}` se résout depuis le dossier du template qui l'inclut : un template de `admin/` écrit `{{> ../partials/header-admin}}`.
-- Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
+- Chaque page inclut son propre en-tête et pied de page (`partials/m3-head`, `m3-foot`, `admin-head`, `admin-foot`, `header-admin`, `footer-admin`), sans gabarit englobant.
 - Les templates de la boutique reçoivent `currentYear` (l'année de l'horloge, fuseau de Paris) pour le pied de page, ajoutée à chaque modèle par le `FileRenderer` de `Bootstrap`.
 - Les prix de la boutique (fiche, carte, panier, breloques, livraison) se préparent par `PriceFormat.price` : « 42 » pour un montant rond, « 4,90 » sinon (virgule, deux décimales).
-- Les styles sont en Tailwind, chargé dans la page (`public/tailwind.min.js` + `tailwind.config.js` pour les couleurs et polices de la marque).
+- Les pages de l'administration ont leurs propres feuilles, sans Tailwind (voir [administration](../design/admin.md#socle)).
 
 ## Socle des pages publiques
 
@@ -105,9 +105,9 @@ Toutes les pages publiques ont leur propre en-tête (`partials/m3-head`), leur s
 ## htmx
 
 - **Fragments** : une liste charge chaque carte par `hx-get=".../card" hx-trigger="load"` ; une carte peut se recharger d'elle-même (`hx-trigger="every 30s"`, cartes des sessions).
-- **Réponses de l'administration** : succès → `HX-Redirect` (aller sur une page) ou `HX-Refresh` (recharger) ; refus métier → statut 422 avec le fragment `partials/inline-error` rendu par `InlineError.render(ctx, e)`, affiché dans la cible (`hx-target`). Jamais de message concaténé dans du HTML en Java (voir [sécurité](security.md)). La configuration `htmx.config.responseHandling` de `header-admin` laisse afficher les réponses 422.
+- **Réponses de l'administration** : succès → `HX-Redirect` (aller sur une page) ou `HX-Refresh` (recharger) ; refus métier → statut 422 avec le fragment `partials/inline-error` rendu par `InlineError.render(ctx, e)`, affiché dans la cible (`hx-target`). Jamais de message concaténé dans du HTML en Java (voir [sécurité](security.md)). La configuration `htmx.config.responseHandling` de `public/admin-shell.js` laisse afficher les réponses 422.
 - **Appels complémentaires** : le handler d'une page n'appelle qu'un cas d'usage ; les informations d'un autre cas d'usage se chargent par un fragment htmx (voir [architecture](architecture.md#pages-composées-avec-htmx)).
-- **Confirmations** : `hx-confirm` ouvre la boîte de dialogue maison de `footer-admin` au lieu du `confirm()` du navigateur.
+- **Confirmations** : `hx-confirm` ouvre la boîte de dialogue maison d'`admin-end` au lieu du `confirm()` du navigateur.
 - **Formulaires publics** (réservation et liste d'attente d'une session) : envoyés par htmx (`hx-post`, `hx-target` sur leur bloc, `hx-swap="outerHTML"`). Un refus s'affiche sous le formulaire (`#form-error`, statut 422 et en-têtes `HX-Retarget` / `HX-Reswap` posés par `EventFormResponse`), et ce qui a été saisi reste en place ; un succès remplace le formulaire par sa confirmation. Le site a besoin de JavaScript pour s'afficher (Tailwind est compilé dans le navigateur), mais le formulaire garde `method="post"` : sans htmx, la même réponse arrive sur une page simple (`event-form-result`) avec un lien de retour. La page d'une session déclare `htmx.config.responseHandling` pour accepter les 422, comme l'administration.
 
 ## Liens envoyés par e-mail

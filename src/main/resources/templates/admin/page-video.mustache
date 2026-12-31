@@ -1,48 +1,47 @@
-{{> ../partials/header-admin}}
-
-<div class="max-w-2xl">
-    <h1 class="text-xl font-medium mb-6">{{title}}</h1>
-
-    <section class="bg-bg border border-bg-border rounded-xl p-5">
-        <div class="flex items-center justify-between gap-3 mb-1">
-            <h2 class="text-sm font-medium">Vidéo</h2>
-            <span id="toast-video" class="text-xs text-right" aria-live="polite"></span>
-        </div>
-        <p class="text-xs text-muted mb-4">{{help}} MP4 en H.264, 8 Mo au plus, sans son. Les personnes reconnaissables doivent avoir donné leur accord.</p>
-
-        {{#hasVideo}}
-        <video src="/videos/{{videoId}}" {{#hasPoster}}poster="/images/{{posterId}}"{{/hasPoster}} controls muted playsinline preload="metadata" class="w-full max-w-xs rounded-lg bg-bg-soft mb-3"></video>
-        <button type="button"
-                hx-delete="{{path}}"
-                hx-confirm="Supprimer définitivement cette vidéo ?"
-                hx-target="#toast-video" hx-swap="innerHTML"
-                class="border border-outline px-4 min-h-11 md:min-h-9 inline-flex items-center rounded-lg text-sm text-error hover:border-error transition-colors mb-4">
-            Supprimer la vidéo
-        </button>
-        {{/hasVideo}}
-
-        <form hx-post="{{path}}"
-              hx-target="#toast-video" hx-swap="innerHTML"
-              hx-encoding="multipart/form-data"
-              hx-disabled-elt="find button"
-              class="flex flex-col gap-3">
-            <div class="flex flex-col gap-1.5">
-                <label for="page-video" class="text-xs text-secondary">{{#hasVideo}}Remplacer la vidéo{{/hasVideo}}{{^hasVideo}}Ajouter une vidéo{{/hasVideo}}</label>
-                <input id="page-video" type="file" name="video" accept="video/mp4" class="text-xs text-secondary w-full min-h-11 md:min-h-9">
-            </div>
-            {{#hasOwnPoster}}
-            <div class="flex flex-col gap-1.5">
-                <label for="page-poster" class="text-xs text-secondary">{{#hasPoster}}Remplacer l'affiche{{/hasPoster}}{{^hasPoster}}Affiche (JPEG, PNG, WebP ou AVIF){{/hasPoster}}</label>
-                <input id="page-poster" type="file" name="poster" accept="image/jpeg,image/png,image/webp,image/avif" class="text-xs text-secondary w-full min-h-11 md:min-h-9">
-            </div>
-            {{/hasOwnPoster}}
-            <div class="flex justify-end">
-                <button type="submit" class="bg-primary text-accent px-4 min-h-11 md:min-h-9 inline-flex items-center justify-center rounded-lg text-sm font-medium hover:bg-primary-dark transition-colors">
-                    Envoyer
-                </button>
-            </div>
-        </form>
-    </section>
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><h1 class="headline">{{title}}</h1></div>
 </div>
-
-{{> ../partials/footer-admin}}
+{{#hasVideo}}
+<video src="/videos/{{videoId}}" {{#posterId}}poster="/images/{{posterId}}"{{/posterId}}{{^posterId}}{{#photo}}poster="{{photo}}"{{/photo}}{{/posterId}} controls muted playsinline preload="metadata" class="wide-img"></video>
+<div class="next">
+    <h2>En ligne</h2>
+    <p>{{#hasOwnPoster}}Dans {{target}}.{{/hasOwnPoster}}{{^hasOwnPoster}}En plein écran, en tête de {{target}}. La photo sert d'affiche.{{/hasOwnPoster}}</p>
+    <a class="btn tonal" href="{{publicUrl}}{{shopPath}}" target="_blank" rel="noopener">Voir la page</a>
+</div>
+<ul class="items recap">
+    <li><a class="item" href="{{path}}/video"><span class="mid"><span>Vidéo</span><b>Remplacer</b></span><span class="go" aria-hidden="true">›</span></a></li>
+{{#hasOwnPoster}}
+    <li><a class="item" href="{{path}}/poster"><span class="mid"><span>Affiche</span><b>Remplacer</b></span><span class="go" aria-hidden="true">›</span></a></li>
+{{/hasOwnPoster}}
+</ul>
+<details class="card">
+    <summary class="danger-text">Supprimer la vidéo</summary>
+    <p class="help">{{#hasOwnPoster}}La section « Fabrication » disparaît de l'accueil.{{/hasOwnPoster}}{{^hasOwnPoster}}La page montre de nouveau la photo.{{/hasOwnPoster}}</p>
+    <button type="button" class="btn outlined danger-text" hx-delete="{{path}}" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Supprimer définitivement cette vidéo ?" data-ok="Supprimer" data-done="Vidéo supprimée" data-danger>Supprimer</button>
+    <div id="form-error" class="form-error" role="alert"></div>
+</details>
+{{/hasVideo}}
+{{^hasVideo}}
+{{#hasOwnPoster}}
+<div class="next">
+    <h2>Pas encore de vidéo</h2>
+    <p>La section « Fabrication » de l'accueil n'apparaît qu'avec une vidéo.</p>
+    <a class="btn filled big-btn" href="{{path}}/add">Ajouter la vidéo</a>
+</div>
+{{/hasOwnPoster}}
+{{^hasOwnPoster}}
+<img class="wide-img" src="{{photo}}" alt="Photo actuelle de la page">
+<div class="next">
+    <h2>La page montre la photo</h2>
+    <p>Une vidéo la remplacera en plein écran, en tête de {{target}}. Filmez à l'horizontale, sujet au centre.</p>
+</div>
+<form class="stack upload" hx-post="{{path}}" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Vidéo en ligne">
+    <label class="file drop"><span>Choisir la vidéo</span><small data-picked="MP4 (H.264), 8 Mo au plus, sans son">MP4 (H.264), 8 Mo au plus, sans son</small><input type="file" name="video" accept="video/mp4"></label>
+    <p class="sending" role="status">Envoi en cours… Gardez la page ouverte.</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">Les personnes qu'on reconnaît à l'image doivent avoir donné leur accord.</p>
+{{/hasOwnPoster}}
+{{/hasVideo}}
+{{> ../partials/admin-foot}}

@@ -1,0 +1,12 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="{{path}}" aria-label="Retour">←</a><h1 class="headline">Remplacer la vidéo</h1></div>
+</div>
+<form class="stack upload" hx-post="{{path}}" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#form-error" hx-swap="innerHTML" data-done="Vidéo remplacée">
+    <label class="file drop"><span>Choisir la nouvelle vidéo</span><small data-picked="MP4 (H.264), 8 Mo au plus, sans son">MP4 (H.264), 8 Mo au plus, sans son</small><input type="file" name="video" accept="video/mp4"></label>
+    <p class="sending" role="status">Envoi en cours… Gardez la page ouverte.</p>
+</form>
+<div id="form-error" class="form-error" role="alert"></div>
+<p class="help">Elle est envoyée dès que vous la choisissez.</p>
+<p class="help">Les personnes qu'on reconnaît à l'image doivent avoir donné leur accord.</p>
+{{> ../partials/admin-foot}}

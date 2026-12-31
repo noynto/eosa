@@ -1,0 +1,22 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/charms" aria-label="Retour">←</a><h1 class="headline">{{name}}</h1></div>
+</div>
+{{#imageId}}<img class="big-img" src="/images/{{imageId}}" alt="{{name}}">{{/imageId}}
+<form class="stack upload" hx-post="/charms/{{id}}/image" hx-encoding="multipart/form-data" hx-trigger="change" hx-disabled-elt="find input" hx-target="#image-error" hx-swap="innerHTML" data-done="Image enregistrée">
+    <label class="file"><span>{{#imageId}}Remplacer l'image{{/imageId}}{{^imageId}}Choisir une image{{/imageId}}</span><input type="file" name="image" accept="image/*"></label>
+    <p class="sending" role="status">Envoi en cours…</p>
+</form>
+<div id="image-error" class="form-error" role="alert"></div>
+<p class="help">L'image choisie est envoyée aussitôt.</p>
+<form class="stack" hx-patch="/charms/{{id}}" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button" data-done="Breloque enregistrée">
+    <div class="field "><label for="name">Nom</label><input id="name" name="name" value="{{name}}" type="text" required autocomplete="off"></div>
+    <div class="field price-field"><label for="price">Prix ajouté (€)</label><input id="price" name="price" value="{{price}}" type="text" inputmode="decimal" required autocomplete="off"></div>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+<details class="card">
+    <summary class="danger-text">Supprimer la breloque</summary>
+    <button type="button" class="btn outlined danger-text" hx-delete="/charms/{{id}}" hx-confirm="Supprimer « {{name}} » ? Cette action est irréversible." data-ok="Supprimer" data-danger data-done="Breloque supprimée">Supprimer</button>
+</details>
+{{> ../partials/admin-foot}}

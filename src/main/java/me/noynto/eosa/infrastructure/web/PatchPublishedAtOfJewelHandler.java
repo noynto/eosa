@@ -17,7 +17,8 @@ public record PatchPublishedAtOfJewelHandler(UpdatePublishedAtOfJewel updatePubl
                     new JewelId(ctx.pathParam("jewel-id")),
                     date(ctx.formParam("publishedOn"))
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/jewels/" + ctx.pathParam("jewel-id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

@@ -1,0 +1,16 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events/{{eventId}}" aria-label="Retour">←</a><h1 class="headline">Inscrites</h1></div>
+</div>
+<ul class="items">
+    {{#bookings}}
+    <li>
+        <a class="item" href="/events/{{eventId}}/bookings/{{id}}">
+            <span class="mid"><b>{{name}}</b><span>{{seatsLabel}}{{#hasPayment}} · {{paymentLabel}}{{/hasPayment}}</span>{{#hasRefundLabel}}<span class="due{{#refundFailed}} over{{/refundFailed}}">{{refundLabel}}</span>{{/hasRefundLabel}}</span>
+            {{^quiet}}<span class="state{{#good}} DELIVERED{{/good}}">{{state}}</span>{{/quiet}}
+        </a>
+    </li>
+    {{/bookings}}
+</ul>
+{{^hasBookingRows}}<div class="empty"><p>Aucune inscrite pour l'instant.</p></div>{{/hasBookingRows}}
+{{> ../partials/admin-foot}}

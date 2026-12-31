@@ -5,23 +5,27 @@ import me.noynto.eosa.pagevideo.PageVideoPlacement;
 
 /** Les emplacements de vidéo dans l'administration : leur adresse et leurs textes. */
 enum AdminPageVideo {
-    EVENTS("events", PageVideoPlacement.EVENTS, "Vidéo de la page Évènements",
-            "Montrée en plein écran en tête de la page Évènements, à la place de la photo, qui sert d'affiche. Filmez à l'horizontale, sujet au centre."),
-    HOME("home", PageVideoPlacement.HOME_MAKING, "Vidéo de fabrication de l'accueil",
-            "Montrée dans la section « Fabrication » de l'accueil, qui n'apparaît qu'avec une vidéo. Envoyez-la avec son affiche, l'image montrée avant la lecture. Sujet au centre : l'image est recadrée."),
-    STORY("story", PageVideoPlacement.STORY, "Vidéo de la page Notre histoire",
-            "Montrée en plein écran en tête de la page Notre histoire, à la place de la photo, qui sert d'affiche. Filmez à l'horizontale, sujet au centre.");
+    EVENTS("events", PageVideoPlacement.EVENTS, "Vidéo des évènements", "la page « Évènements »", "/events", "/workshops.webp"),
+    HOME("home", PageVideoPlacement.HOME_MAKING, "Vidéo de l'accueil", "la section « Fabrication » de l'accueil", "/", null),
+    STORY("story", PageVideoPlacement.STORY, "Vidéo de l'histoire", "la page « Notre histoire »", "/about", "/story.webp");
 
     final String slug;
     final PageVideoPlacement placement;
     final String title;
-    final String help;
+    /** L'endroit de la boutique qui montre la vidéo, au milieu d'une phrase. */
+    final String target;
+    /** La page de la boutique qui la montre. */
+    final String shopPath;
+    /** La photo que la page montre sans vidéo, ou null quand il n'y en a pas. */
+    final String photo;
 
-    AdminPageVideo(String slug, PageVideoPlacement placement, String title, String help) {
+    AdminPageVideo(String slug, PageVideoPlacement placement, String title, String target, String shopPath, String photo) {
         this.slug = slug;
         this.placement = placement;
         this.title = title;
-        this.help = help;
+        this.target = target;
+        this.shopPath = shopPath;
+        this.photo = photo;
     }
 
     /** L'emplacement de l'adresse ({@code {page}}) ; refuse un nom inconnu. */

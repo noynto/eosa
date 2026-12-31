@@ -1,0 +1,12 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/gift-cards/{{giftCardId}}" aria-label="Retour">←</a><h1 class="headline">Commandes</h1></div>
+</div>
+<p class="help">Annuler une commande ne rend pas la part de la carte : il faut la recréditer.</p>
+<ul class="items">
+    {{#orders}}
+    <li><a class="item" href="/orders/{{id}}"><span class="mid"><b>{{number}}</b><span>{{paidAt}}</span><span>{{amount}} payés par la carte</span></span><span class="state {{stateStyle}}">{{state}}</span></a></li>
+    {{/orders}}
+</ul>
+{{^hasOrders}}<div class="empty"><p>Aucune commande n'a encore utilisé cette carte.</p></div>{{/hasOrders}}
+{{> ../partials/admin-foot}}

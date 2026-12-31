@@ -18,7 +18,8 @@ public record UpdateCollectionHandler(UpdateCollection updateCollection) impleme
                     ctx.formParam("headline"),
                     ctx.formParam("blurb")
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collections/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

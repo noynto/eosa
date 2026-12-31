@@ -47,12 +47,7 @@ public record PublishCollection(
             if (jewel.getState() == JewelState.ARCHIVED || jewel.getState() == JewelState.PUBLISHED) {
                 continue;
             }
-            List<String> missing = new ArrayList<>();
-            if (jewel.getName() == null || jewel.getName().isBlank()) missing.add("un nom");
-            if (jewel.getCategory() == null) missing.add("une catégorie");
-            if (jewel.getTagline() == null) missing.add("une accroche");
-            if (jewel.getPrice() == null) missing.add("un prix");
-            if (jewel.getImageIds() == null || jewel.getImageIds().isEmpty()) missing.add("au moins une image");
+            var missing = jewel.missingForPublication().stream().map(Jewel.Requirement::label).toList();
             if (!missing.isEmpty()) {
                 String name = jewel.getName() == null || jewel.getName().isBlank() ? jewel.getId().value() : "« " + jewel.getName() + " »";
                 incomplete.add(name + " (il lui faut " + String.join(", ", missing) + ")");

@@ -59,6 +59,11 @@ final class PromoCodeFormat {
         return "Sans limite de date";
     }
 
+    /** « Jusqu'au … » au milieu d'une phrase. */
+    static String lowerFirst(String text) {
+        return Character.toLowerCase(text.charAt(0)) + text.substring(1);
+    }
+
     /** Ce que la cliente verrait si elle saisissait le code maintenant. */
     static String status(PromoCode promoCode, Instant now) {
         if (!promoCode.isActive()) {

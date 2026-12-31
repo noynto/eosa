@@ -1,0 +1,11 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/gift-cards/{{giftCardId}}" aria-label="Retour">←</a><h1 class="headline">Journal</h1></div>
+</div>
+<p class="muted">Le solde est la somme de ces mouvements.</p>
+<ul class="items">
+    {{#movements}}
+    <li><div class="item"><span class="mid"><b>{{kind}}</b><span>{{date}}{{#noEffect}} · sans effet sur le solde{{/noEffect}}</span>{{#hasReason}}<span>{{reason}}</span>{{/hasReason}}</span><b class="end">{{sign}}{{amount}}</b></div></li>
+    {{/movements}}
+</ul>
+{{> ../partials/admin-foot}}

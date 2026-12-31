@@ -23,6 +23,32 @@ public class Jewel {
     public Jewel() {
     }
 
+    /** Ce qui empêche de publier le bijou, dans l'ordre où on le complète ; vide quand il peut l'être. */
+    public List<Requirement> missingForPublication() {
+        List<Requirement> missing = new ArrayList<>();
+        if (name == null || name.isBlank()) missing.add(Requirement.NAME);
+        if (category == null) missing.add(Requirement.CATEGORY);
+        if (tagline == null) missing.add(Requirement.TAGLINE);
+        if (price == null) missing.add(Requirement.PRICE);
+        if (imageIds == null || imageIds.isEmpty()) missing.add(Requirement.IMAGE);
+        return missing;
+    }
+
+    /** Ce qu'il faut à un bijou pour être publié ; le libellé complète « il lui faut ». */
+    public enum Requirement {
+        NAME("un nom"), CATEGORY("une catégorie"), TAGLINE("une accroche"), PRICE("un prix"), IMAGE("au moins une image");
+
+        private final String label;
+
+        Requirement(String label) {
+            this.label = label;
+        }
+
+        public String label() {
+            return label;
+        }
+    }
+
     /**
      * Date de la première publication, qui ordonne les nouveautés ; null tant que le bijou n'a jamais été publié.
      * Un bijou archivé puis republié garde sa date : il ne redevient pas une nouveauté.

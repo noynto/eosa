@@ -1,0 +1,26 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events/{{eventId}}" aria-label="Retour">←</a><h1 class="headline">{{heading}}</h1></div>
+</div>
+<form class="stack" hx-patch="/events/{{eventId}}" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Évènement enregistré">
+    {{#isCollaborator}}
+    <div class="field"><label for="collaboratorId">Collaborateur</label>
+        <select id="collaboratorId" name="collaboratorId" required hx-get="/collaborators/options?selected={{collaboratorId}}" hx-trigger="load" hx-target="this" hx-swap="innerHTML"><option value="{{collaboratorId}}" selected>{{collaboratorName}}</option></select></div>
+    <p class="help">{{#hasBookings}}Des places sont réservées : le collaborateur ne peut plus changer.{{/hasBookings}}{{^hasBookings}}Il ne pourra plus changer une fois une place réservée.{{/hasBookings}}</p>
+    {{/isCollaborator}}{{^isCollaborator}}<input type="hidden" name="collaboratorId" value="{{collaboratorId}}">{{/isCollaborator}}
+    {{#isDate}}
+    <div class="field "><label for="date">Date</label><input id="date" name="date" value="{{dateInput}}" type="date" required></div><div class="field "><label for="time">Heure de début</label><input id="time" name="time" value="{{timeInput}}" type="time" step="300" required></div><div class="field price-field"><label for="durationMinutes">Durée (minutes)</label><input id="durationMinutes" name="durationMinutes" value="{{durationMinutes}}" type="number" min="15" max="480" step="15" required></div>{{#hasBookings}}<p class="help">Les inscrites sont prévenues du changement par e-mail.</p>{{/hasBookings}}
+    {{/isDate}}{{^isDate}}<input type="hidden" name="date" value="{{dateInput}}"><input type="hidden" name="time" value="{{timeInput}}"><input type="hidden" name="durationMinutes" value="{{durationMinutes}}">{{/isDate}}
+    {{#isPlaces}}
+    <div class="field price-field"><label for="capacity">Places</label><input id="capacity" name="capacity" value="{{capacity}}" type="number" min="1" max="50" required></div><div class="field price-field"><label for="bookingAmount">Acompte bijoux par place (€)</label><input id="bookingAmount" name="bookingAmount" value="{{bookingAmount}}" type="text" inputmode="decimal"></div>
+    {{/isPlaces}}{{^isPlaces}}<input type="hidden" name="capacity" value="{{capacity}}"><input type="hidden" name="bookingAmount" value="{{bookingAmount}}">{{/isPlaces}}
+    {{#isActivity}}
+    <div class="field "><label for="activityName">Nom (facultatif)</label><input id="activityName" name="activityName" value="{{activityName}}" type="text" maxlength="60"></div><div class="field price-field"><label for="activityAmount">Réservation par place (€)</label><input id="activityAmount" name="activityAmount" value="{{activityAmount}}" type="text" inputmode="decimal"></div><div class="field"><label for="activityDescription">Description</label><textarea id="activityDescription" name="activityDescription" rows="3" maxlength="500">{{activityDescription}}</textarea></div><p class="help">Sans nom, c'est une création de bijoux seule.</p>
+    {{/isActivity}}{{^isActivity}}<input type="hidden" name="activityName" value="{{activityName}}"><input type="hidden" name="activityAmount" value="{{activityAmount}}"><textarea name="activityDescription" hidden>{{activityDescription}}</textarea>{{/isActivity}}
+    {{#isBooking}}
+    <div class="field price-field"><label for="cancellationHours">Remboursée jusqu'à (heures avant)</label><input id="cancellationHours" name="cancellationHours" value="{{cancellationHours}}" type="number" min="0" max="720" required></div><div class="field "><label for="externalBookingUrl">Inscriptions sur le site du collaborateur (facultatif)</label><input id="externalBookingUrl" name="externalBookingUrl" value="{{externalBookingUrl}}" type="url" maxlength="500"></div><p class="help">Avec un lien, le site y renvoie : pas de réservation ni de liste d'attente ici. Impossible une fois une place réservée.</p>
+    {{/isBooking}}{{^isBooking}}<input type="hidden" name="cancellationHours" value="{{cancellationHours}}"><input type="hidden" name="externalBookingUrl" value="{{externalBookingUrl}}">{{/isBooking}}
+    <div id="form-error" class="form-error" role="alert"></div>
+    <button type="submit" class="btn filled big-btn">Enregistrer</button>
+</form>
+{{> ../partials/admin-foot}}

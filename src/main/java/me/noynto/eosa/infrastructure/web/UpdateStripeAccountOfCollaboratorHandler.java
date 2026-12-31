@@ -14,9 +14,8 @@ public record UpdateStripeAccountOfCollaboratorHandler(
         try {
             updateStripeAccountOfCollaborator.handle(new UpdateStripeAccountOfCollaborator.Command(
                     new CollaboratorId(ctx.pathParam("id")), ctx.formParam("stripeAccountId")));
-            // L'état du compte, sous le formulaire, se relit.
-            ctx.header("HX-Trigger", "stripe-account-changed");
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/collaborators/" + ctx.pathParam("id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

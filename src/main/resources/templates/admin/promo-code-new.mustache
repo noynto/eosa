@@ -1,0 +1,30 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/promo-codes" aria-label="Retour" data-wizard-back>←</a><h1 class="headline">Nouveau code</h1></div>
+</div>
+<form class="stack" data-wizard hx-post="/promo-codes" hx-target="#form-error" hx-swap="innerHTML" hx-disabled-elt="find button[type=submit]" data-done="Code créé">
+    <fieldset class="wizard-step">
+        <legend><span class="help">Étape 1 sur 2</span><h2 tabindex="-1">Quel code, quelle remise ?</h2></legend>
+    <div class="field"><label for="code">Code (lettres, chiffres, tirets)</label><input id="code" name="code" value="" type="text" required maxlength="30" autocapitalize="characters" autocomplete="off"></div>
+    <div class="field"><label for="type">Type de remise</label>
+        <select id="type" name="type">
+            <option value="PERCENT" {{#isPercent}}selected{{/isPercent}}>Pourcentage (%)</option>
+            <option value="AMOUNT" {{#isAmount}}selected{{/isAmount}}>Montant fixe (€)</option>
+        </select>
+    </div>
+    <div class="field price-field"><label for="value">Remise</label><input id="value" name="value" value="" type="text" inputmode="decimal" required></div>
+        <p class="help">La remise porte sur les bijoux, jamais sur la livraison.</p>
+        <button type="button" class="btn filled big-btn" data-next>Continuer</button>
+    </fieldset>
+    <fieldset class="wizard-step">
+        <legend><span class="help">Étape 2 sur 2</span><h2 tabindex="-1">Des limites ?</h2></legend>
+        <p class="help">Tout est facultatif : vide, le code vaut toujours.</p>
+    <div class="field"><label for="startsOn">Valable dès le</label><input id="startsOn" name="startsOn" value="" type="date"></div>
+    <div class="field"><label for="endsOn">Jusqu'au (inclus)</label><input id="endsOn" name="endsOn" value="" type="date"></div>
+    <div class="field price-field"><label for="minimumAmount">Minimum de bijoux (€)</label><input id="minimumAmount" name="minimumAmount" value="" type="text" inputmode="decimal"></div>
+    <div class="field price-field"><label for="maxUses">Usages au plus</label><input id="maxUses" name="maxUses" value="" type="number" min="1" step="1"></div>
+        <div id="form-error" class="form-error" role="alert"></div>
+        <button type="submit" class="btn filled big-btn">Créer le code</button>
+    </fieldset>
+</form>
+{{> ../partials/admin-foot}}

@@ -14,7 +14,7 @@ public record InviteCollaboratorToStripeHandler(InviteCollaboratorToStripe invit
                     new InviteCollaboratorToStripe.Command(new CollaboratorId(ctx.pathParam("id")),
                             "true".equals(ctx.queryParam("renew")))
             ).collaborator();
-            ctx.header("HX-Redirect", "/collaborators/" + collaborator.getId().value());
+            ctx.header("HX-Redirect", "/collaborators/" + collaborator.getId().value() + "/edit/account");
             ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);

@@ -1,5 +1,7 @@
 package me.noynto.eosa.application;
 
+import me.noynto.eosa.event.EventBooking;
+import me.noynto.eosa.event.EventState;
 import me.noynto.eosa.service.EventPlaces;
 import me.noynto.eosa.event.EventBookingProvider;
 import me.noynto.eosa.event.Event;
@@ -38,7 +40,15 @@ public record ReadEvents(
                 .toList();
         int occupiedPlaces = EventPlaces.occupied(bookings, now);
         int waitlistCount = (int) eventWaitlistEntryProvider.readIds(event.getId(), null, null, true).count();
-        return new Overview(event, collaborator, occupiedPlaces, waitlistCount);
+        // Ce qui reste à verser au collaborateur une fois l'évènement passé.
+        int dueCents = 0;
+        if (event.hasActivity() && !event.isPaidOut() && event.getState() != EventState.CANCELLED && !event.getEndsAt().isAfter(now)) {
+            dueCents = eventBookingProvider.readIds(event.getId(), null, null, null)
+                    .map(id -> eventBookingProvider.read(id).orElseThrow())
+                    .mapToInt(EventBooking::keptActivityCents)
+                    .sum();
+        }
+        return new Overview(event, collaborator, occupiedPlaces, waitlistCount, dueCents);
     }
 
     public record Result(
@@ -50,7 +60,8 @@ public record ReadEvents(
             Event event,
             Collaborator collaborator,
             int occupiedPlaces,
-            int waitlistCount
+            int waitlistCount,
+            int dueCents
     ) {
     }
 

@@ -21,7 +21,8 @@ public record PatchCategoryOfJewelHandler(UpdateCategoryOfJewel updateCategoryOf
                     new JewelId(ctx.pathParam("jewel-id")),
                     category
             ));
-            ctx.html("<span class=\"text-success text-xs\">Sauvegardé</span>");
+            ctx.header("HX-Redirect", "/jewels/" + ctx.pathParam("jewel-id"));
+            ctx.status(200);
         } catch (RuntimeException e) {
             InlineError.render(ctx, e);
         }

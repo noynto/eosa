@@ -19,8 +19,13 @@ final class GiftCardFormat {
 
     /** Le code sans ses 4 derniers caractères en clair : « ••••••••AB3K ». */
     static String maskedCode(GiftCard giftCard) {
+        return "••••••••" + lastCharacters(giftCard);
+    }
+
+    /** Les 4 derniers caractères du code. */
+    static String lastCharacters(GiftCard giftCard) {
         String code = giftCard.getCode();
-        return "••••••••" + code.substring(Math.max(0, code.length() - 4));
+        return code.substring(Math.max(0, code.length() - 4));
     }
 
     static String status(GiftCard giftCard, Instant now) {

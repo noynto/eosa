@@ -1,0 +1,23 @@
+{{> ../partials/admin-head}}
+<div class="head">
+    <div class="head-title"><a class="icon-btn" href="/events/{{eventId}}" aria-label="Retour">←</a><h1 class="headline">Pointage</h1></div>
+</div>
+{{#hasBookingsToMark}}
+<button type="button" class="btn filled big-btn" hx-post="/events/{{eventId}}/attended" hx-target="#form-error" hx-swap="innerHTML" hx-confirm="Marquer présentes toutes les inscrites pas encore pointées ?" data-ok="Tout le monde est là" data-done="Pointage enregistré">Tout le monde est là</button>
+{{/hasBookingsToMark}}
+<div id="form-error" class="form-error" role="alert"></div>
+<ul class="points">
+    {{#bookings}}
+    <li>
+        <b>{{name}} · {{seatsLabel}}</b>
+        <div class="pair" role="group" aria-label="{{name}}">
+            <button type="button" aria-pressed="{{attended}}" {{#canMarkAttended}}hx-post="/events/{{eventId}}/bookings/{{id}}/attended" hx-target="#form-error" data-done="Pointage enregistré"{{/canMarkAttended}}>Présente</button>
+            <button type="button" aria-pressed="{{absent}}" {{^noShowAvailable}}disabled{{/noShowAvailable}} {{#canMarkNoShow}}{{#noShowAvailable}}hx-post="/events/{{eventId}}/bookings/{{id}}/no-show" hx-target="#form-error" hx-confirm="Marquer {{name}} absente ? Elle ne pourra plus réserver en ligne." data-ok="Marquer absente" data-done="Pointage enregistré"{{/noShowAvailable}}{{/canMarkNoShow}}>Absente</button>
+        </div>
+    </li>
+    {{/bookings}}
+</ul>
+{{^hasBookingRows}}<div class="empty"><p>Aucune inscrite.</p></div>{{/hasBookingRows}}
+{{#started}}<p class="help">« Absente » est possible à partir de {{noShowFrom}}. Une adresse marquée absente ne peut plus réserver en ligne pendant un an ; « Présente » corrige une erreur.</p>{{/started}}
+{{^started}}<p class="help">Le pointage s'ouvre au début de l'évènement.</p>{{/started}}
+{{> ../partials/admin-foot}}
